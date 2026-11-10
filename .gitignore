@@ -1,0 +1,28 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Node / TypeScript artifacts
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Repo-local tool binaries
+.tools/
+
+# Local databases & telemetry files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
