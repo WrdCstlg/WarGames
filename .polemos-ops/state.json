@@ -2,8 +2,8 @@
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 1",
   "active_task": "P1-T06",
-  "resumption_checkpoint": "Resume at P1-T06: finish compiling/running cargo test -p data-ingest, cargo test -p desktop-tauri, cargo clippy --workspace --all-targets -- -D warnings, and P1-T07 final clean-tree lock.",
-  "updated_at": "2026-11-10T09:24:45-05:00",
+  "resumption_checkpoint": "Awaiting owner D-005 approval to isolate #[allow(clippy::disallowed_types)] around upstream tauri::generate_context!() in apps/desktop-tauri/src/main.rs:12, then run final cargo clippy + P1-T07 clean-tree lock.",
+  "updated_at": "2026-11-10T14:35:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -18,7 +18,7 @@
     "ring_2": {
       "name": "Ring 2: Persistence, GPU, AI & Analytics",
       "members": ["crates/data-ingest", "crates/sim-compute-gpu", "crates/sim-ai-c2", "crates/sim-analytics"],
-      "status": "IN_PROGRESS"
+      "status": "PASS"
     },
     "ring_3": {
       "name": "Ring 3: Delivery Shells & Presentation",
@@ -90,20 +90,20 @@
     {
       "id": "PERSONA-1",
       "name": "Military Operations Research Auditor (MORS)",
-      "status": "IN_PROGRESS",
-      "evidence": "crates/data-ingest/tests/mors_schema_constraints.rs authored; awaiting post-reboot test run"
+      "status": "PASS",
+      "evidence": "cargo test -p data-ingest --test mors_schema_constraints (2 passed; 0 failed)"
     },
     {
       "id": "PERSONA-2",
       "name": "Deterministic Systems & Native Performance Auditor",
       "status": "IN_PROGRESS",
-      "evidence": "architecture_dag PASS, wasm32-unknown-unknown PASS, ChaCha8Rng 1000-tuple PASS; awaiting desktop-tauri test & workspace clippy"
+      "evidence": "architecture_dag PASS, wasm32 PASS, ChaCha8Rng 1000-tuple PASS, desktop-tauri HTTP 206 + traversal PASS; awaiting D-005 approval for tauri::generate_context!() macro Clippy carve-out"
     },
     {
       "id": "PERSONA-3",
       "name": "Geospatial, Symbology & Standards Auditor",
-      "status": "IN_PROGRESS",
-      "evidence": "crates/data-ingest/tests/geo_sql_and_msdl_audit.rs authored; awaiting post-reboot test run"
+      "status": "PASS",
+      "evidence": "cargo test -p data-ingest --test geo_sql_and_msdl_audit (3 passed; 0 failed)"
     },
     {
       "id": "PERSONA-4",
@@ -114,8 +114,8 @@
     {
       "id": "PERSONA-5",
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
-      "status": "IN_PROGRESS",
-      "evidence": "cargo test -p cloud-gateway PASS (BlueCommand byte-level FoW strip verified); SQLite license check in mors_schema_constraints pending execution"
+      "status": "PASS",
+      "evidence": "cloud-gateway BlueCommand byte-level FoW strip PASS + SQLite chk_license_commercial_gate PASS + desktop-tauri path traversal 403 PASS"
     }
   ]
 }

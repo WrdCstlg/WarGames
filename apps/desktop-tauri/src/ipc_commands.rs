@@ -5,7 +5,7 @@
 //! Every command runs asynchronously so the native OS WebView UI thread never blocks.
 
 use serde::{Deserialize, Serialize};
-use sim_core::{DeterministicWorldEcs, UnitEcsComponent};
+use sim_core::{DeterministicWorldEcs, UnitEcsComponent, UnitInitSpec};
 use sim_geodesy::Wgs84Coord;
 use sim_invariants::OrderValidator;
 use std::sync::Arc;
@@ -21,17 +21,17 @@ impl Default for DesktopSimHandle {
     fn default() -> Self {
         let mut world = DeterministicWorldEcs::new("desktop-local-run", 0x504F_4C45_4D4F_5301);
         if let Ok(origin) = Wgs84Coord::new(50.4501, 30.5234, 179.0) {
-            world.register_unit(UnitEcsComponent::new(
-                101,
-                1,
-                "10031000161211000000".to_string(),
-                origin,
-                1.0,
-                1.0,
-                2_500.0,
-                4,
-                120,
-            ));
+            world.register_unit(UnitEcsComponent::new(UnitInitSpec {
+                entity_id: 101,
+                faction_id: 1,
+                sidc_2525e: "10031000161211000000".to_string(),
+                position: origin,
+                readiness_pct: 1.0,
+                cohesion_pct: 1.0,
+                fuel_kg: 2_500.0,
+                hull_count: 4,
+                munition_rounds: 120,
+            }));
         }
         Self {
             world: Arc::new(Mutex::new(world)),

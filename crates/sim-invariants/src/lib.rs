@@ -110,9 +110,7 @@ impl OrderValidator {
         if envelope.faction_id == 0 {
             return Err(InvariantError::InvalidFactionId);
         }
-        if envelope.target_unit_ids.is_empty()
-            || envelope.target_unit_ids.iter().any(|&id| id == 0)
-        {
+        if envelope.target_unit_ids.is_empty() || envelope.target_unit_ids.contains(&0) {
             return Err(InvariantError::InvalidTargetUnits);
         }
         if envelope.payload_type != envelope.payload.kind_name() {

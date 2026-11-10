@@ -17,3 +17,9 @@
 {"ts":"2026-11-10T14:22:59.174Z","task_id":"P1-T06","cmd":"cargo test -p polemos-schemas --test cbml_fuzz_validation","duration_ms":7767,"exit_code":0,"dirty_file_count":18,"head_sha":"ce4aa7c"}
 {"ts":"2026-11-10T14:23:30.974Z","task_id":"P1-T06","cmd":"cargo test -p sim-core","duration_ms":1391,"exit_code":0,"dirty_file_count":18,"head_sha":"ce4aa7c"}
 {"ts":"2026-11-10T14:23:52.726Z","task_id":"P1-T06","cmd":"cargo test -p cloud-gateway","duration_ms":21603,"exit_code":0,"dirty_file_count":18,"head_sha":"ce4aa7c"}
+{"ts":"2026-11-10T18:42:28.155Z","task_id":"P1-T06","cmd":"cargo test -p data-ingest","duration_ms":195411,"exit_code":0,"dirty_file_count":2,"head_sha":"ec31ac7"}
+{"ts":"2026-11-10T18:46:07.682Z","task_id":"P1-T06","cmd":"cargo test -p desktop-tauri","duration_ms":207270,"exit_code":0,"dirty_file_count":4,"head_sha":"ec31ac7"}
+{"ts":"2026-11-10T18:46:37.147Z","task_id":"P1-T06","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":16498,"exit_code":101,"dirty_file_count":4,"head_sha":"ec31ac7"}
+{"ts":"2026-11-10T18:46:57.501Z","task_id":"P1-T06","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":2771,"exit_code":101,"dirty_file_count":5,"head_sha":"ec31ac7"}
+{"ts":"2026-11-10T18:50:42.738Z","task_id":"P1-T06","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":177911,"exit_code":101,"dirty_file_count":8,"head_sha":"ec31ac7"}
+{"ts":"2026-11-10T18:57:23.641Z","task_id":"P1-T06","cmd":"cargo test --workspace","duration_ms":216628,"exit_code":0,"dirty_file_count":8,"head_sha":"ec31ac7"}

@@ -247,7 +247,7 @@ pub fn build_gateway_router(state: GatewayAppState) -> Router {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sim_core::UnitEcsComponent;
+    use sim_core::{UnitEcsComponent, UnitInitSpec};
 
     fn contains_subslice(haystack: &[u8], needle: &[u8]) -> bool {
         haystack
@@ -264,17 +264,17 @@ mod tests {
 
         let red_pos =
             Wgs84Coord::new(secret_red_lat, secret_red_lon, secret_red_alt).expect("valid red pos");
-        world.register_unit(UnitEcsComponent::new(
-            9999,
-            2, // Red Faction
-            "10061000161211000000".to_string(),
-            red_pos,
-            0.95,
-            0.90,
-            1800.0,
-            10,
-            400,
-        ));
+        world.register_unit(UnitEcsComponent::new(UnitInitSpec {
+            entity_id: 9999,
+            faction_id: 2, // Red Faction
+            sidc_2525e: "10061000161211000000".to_string(),
+            position: red_pos,
+            readiness_pct: 0.95,
+            cohesion_pct: 0.90,
+            fuel_kg: 1800.0,
+            hull_count: 10,
+            munition_rounds: 400,
+        }));
 
         let blue_track_pos = Wgs84Coord::new(54.5000, 20.2000, 15.0).expect("valid track pos");
         let tracks = vec![PerceptualTrackInput {

@@ -1,6 +1,7 @@
 # Rust build artifacts
 /target/
 **/*.rs.bk
+apps/desktop-tauri/gen/
 
 # Node / TypeScript artifacts
 node_modules/

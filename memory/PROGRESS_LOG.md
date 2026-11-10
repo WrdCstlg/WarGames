@@ -49,3 +49,29 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
    node .polemos-ops/run-logged.mjs P1-T07 cargo test --workspace
    ```
 4. Mark `P1-T06` and `P1-T07` `DONE` and all 5 Personas `PASS` in `.polemos-ops/state.json`, commit atomically, and verify `git status --porcelain` is empty.
+
+---
+
+## Checkpoint: 2026-11-10T14:35:00-05:00 (Second Pre-Reboot Save)
+
+### 1. Post-Reboot Verification Completed & Saved
+- **Full Workspace Test Suite (`cargo test --workspace` -> `PASS`, exit 0):**
+  - `crates/data-ingest/tests/mors_schema_constraints.rs` (Persona 1 & Persona 5): `2 passed; 0 failed` (`libduckdb-sys` and `rusqlite` compiled and cached in `target/debug`).
+  - `crates/data-ingest/tests/geo_sql_and_msdl_audit.rs` (Persona 3): `3 passed; 0 failed`.
+  - `apps/desktop-tauri/src/asset_protocol.rs` (Persona 2 & Persona 5): `1 passed; 0 failed` (`serves_http_206_partial_content_and_blocks_path_traversal`).
+  - `packages/schemas/tests/cbml_fuzz_validation.rs` (Persona 4): `2 passed; 0 failed` (1,000 `proptest` adversarial cases).
+  - `services/cloud-gateway/src/lib.rs` (Persona 5): `1 passed; 0 failed` (`BlueCommand` byte-level Fog-of-War strip).
+  - `crates/sim-core` (`architecture_dag` + 1,000-tuple `ChaCha8Rng`) & `crates/sim-geodesy`: `4 passed; 0 failed`.
+- **Idiomatic Clippy Refactors Applied (Zero Lint Weakening):**
+  - `crates/sim-invariants/src/lib.rs`: Replaced `iter().any(|&id| id == 0)` with `contains(&0)`.
+  - `crates/sim-core/src/lib.rs`: Introduced `UnitInitSpec` struct so `UnitEcsComponent::new` takes 1 struct parameter instead of 9 positional arguments.
+
+### 2. Exact Resumption Point After System Restart (`STOP (S-4 / S-6)` -> `P1-T06` / `P1-T07`)
+1. **Pending Owner Decision (`D-005`):**
+   - Approve Option A (`D-005` overriding `R-NO-WEAKENING-CHECKS` solely for the upstream `tauri::generate_context!()` proc-macro expansion at `apps/desktop-tauri/src/main.rs:12`, where `tauri-utils-2.10.2/src/config.rs:4968` expands an internal `::std::collections::HashMap`).
+2. **Remaining Execution Steps Once `D-005` Is Approved (~1 Minute Warm Build):**
+   - Log `D-005` in `memory/DECISION_LOG.md` and `AGENTS.md` (with `R-BACKUP-FIRST`).
+   - Isolate `tauri::generate_context!()` inside a 3-line helper carrying `#[allow(clippy::disallowed_types)]` in `apps/desktop-tauri/src/main.rs`.
+   - Restart `node tools/mission-control.mjs` on `127.0.0.1:4400`.
+   - Run `node .polemos-ops/run-logged.mjs P1-T06 cargo clippy --workspace --all-targets -- -D warnings`.
+   - Run `P1-T07` clean-tree lock (`pnpm lint:boundaries`, `pnpm -r typecheck`, `cargo test --workspace`, `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`) and commit final `DONE` state on `main`.

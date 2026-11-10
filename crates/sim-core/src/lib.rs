@@ -88,29 +88,33 @@ pub struct UnitEcsComponent {
     ordered_speed_mps: f32,
 }
 
+/// Initialization parameters used to register a `UnitEcsComponent` without exposing internal mutable fields.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UnitInitSpec {
+    pub entity_id: u64,
+    pub faction_id: u16,
+    pub sidc_2525e: String,
+    pub position: Wgs84Coord,
+    pub readiness_pct: f32,
+    pub cohesion_pct: f32,
+    pub fuel_kg: f32,
+    pub hull_count: u32,
+    pub munition_rounds: u32,
+}
+
 impl UnitEcsComponent {
-    pub fn new(
-        entity_id: u64,
-        faction_id: u16,
-        sidc_2525e: String,
-        position: Wgs84Coord,
-        readiness_pct: f32,
-        cohesion_pct: f32,
-        fuel_kg: f32,
-        hull_count: u32,
-        munition_rounds: u32,
-    ) -> Self {
+    pub fn new(spec: UnitInitSpec) -> Self {
         Self {
-            entity_id,
-            faction_id,
-            sidc_2525e,
-            position,
+            entity_id: spec.entity_id,
+            faction_id: spec.faction_id,
+            sidc_2525e: spec.sidc_2525e,
+            position: spec.position,
             velocity_ecef: EcefVec3::ZERO,
-            readiness_pct,
-            cohesion_pct,
-            fuel_kg,
-            hull_count,
-            munition_rounds,
+            readiness_pct: spec.readiness_pct,
+            cohesion_pct: spec.cohesion_pct,
+            fuel_kg: spec.fuel_kg,
+            hull_count: spec.hull_count,
+            munition_rounds: spec.munition_rounds,
             ordered_speed_mps: 0.0,
         }
     }
