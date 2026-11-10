@@ -39,28 +39,28 @@
       "phase": "Phase 1",
       "title": "Compiler Determinism & Separation-of-Concerns Gates",
       "status": "DONE",
-      "commit_sha": "CHECKPOINT"
+      "commit_sha": "860fd1c"
     },
     {
       "id": "P1-T03",
       "phase": "Phase 1",
       "title": "FlatBuffers & JSON Interoperability Schemas",
       "status": "DONE",
-      "commit_sha": "CHECKPOINT"
+      "commit_sha": "860fd1c"
     },
     {
       "id": "P1-T04",
       "phase": "Phase 1",
       "title": "Triple-Engine Canonical SQL Schemas",
       "status": "DONE",
-      "commit_sha": "CHECKPOINT"
+      "commit_sha": "860fd1c"
     },
     {
       "id": "P1-T05",
       "phase": "Phase 1",
       "title": "Tauri v2 Shell, Cloud Gateway & UI Workspace",
       "status": "DONE",
-      "commit_sha": "CHECKPOINT"
+      "commit_sha": "860fd1c"
     },
     {
       "id": "P1-T06",
