@@ -1,0 +1,23 @@
+[package]
+name = "data-ingest"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 2 ETL pipeline interfaces, triple-engine SQL schema verifiers, and provenance licensing guard"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+sim-invariants = { workspace = true }
+sim-core = { workspace = true }
+rusqlite = { workspace = true }
+duckdb = { workspace = true }
+sqlparser = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

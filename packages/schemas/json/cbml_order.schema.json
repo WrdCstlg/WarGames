@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/cbml_order.schema.json",
+  "title": "OrderEnvelope",
+  "description": "Project Polemos C-BML grammar-constrained command order schema mirroring polemos.wire.OrderEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order_id",
+    "issuer_id",
+    "faction_id",
+    "target_unit_ids",
+    "issued_tick",
+    "c2_channel",
+    "payload_type",
+    "payload"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issuer_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "faction_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "target_unit_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "issued_tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "c2_channel": {
+      "type": "string",
+      "enum": ["Fiber", "Satcom", "VhfTactical", "HfBeyondLos", "AcousticSub"]
+    },
+    "payload_type": {
+      "type": "string",
+      "enum": [
+        "MoveOrder",
+        "EngageOrder",
+        "StrikePackageOrder",
+        "ResupplyOrder",
+        "IndustrialAllocationOrder",
+        "ROEChangeOrder",
+        "ScaleTransitionOrder"
+      ]
+    },
+    "payload": {
+      "oneOf": [
+        { "$ref": "#/$defs/MoveOrder" },
+        { "$ref": "#/$defs/EngageOrder" },
+        { "$ref": "#/$defs/StrikePackageOrder" },
+        { "$ref": "#/$defs/ResupplyOrder" },
+        { "$ref": "#/$defs/IndustrialAllocationOrder" },
+        { "$ref": "#/$defs/ROEChangeOrder" },
+        { "$ref": "#/$defs/ScaleTransitionOrder" }
+      ]
+    }
+  },
+  "$defs": {
+    "GeoCoordWgs84": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat_deg", "lon_deg", "alt_m"],
+      "properties": {
+        "lat_deg": {
+          "type": "number",
+          "minimum": -90.0,
+          "maximum": 90.0
+        },
+        "lon_deg": {
+          "type": "number",
+          "minimum": -180.0,
+          "maximum": 180.0
+        },
+        "alt_m": {
+          "type": "number",
+          "minimum": -15000.0,
+          "maximum": 100000000.0
+        }
+      }
+    },
+    "MoveOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "waypoints", "speed_limit_mps", "domain"],
+      "properties": {
+        "kind": { "const": "MoveOrder" },
+        "waypoints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": { "$ref": "#/$defs/GeoCoordWgs84" }
+        },
+        "speed_limit_mps": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 10000.0
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["Land", "Air", "MaritimeSurface", "Subsurface", "Space", "Cyber"]
+        }
+      }
+    },
+    "EngageOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target_track_or_node_id", "munition_sku_id", "salvo_count", "max_range_m"],
+      "properties": {
+        "kind": { "const": "EngageOrder" },
+        "target_track_or_node_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "munition_sku_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "salvo_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "max_range_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        }
+      }
+    },
+    "StrikePackageOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target_track_or_node_id",
+        "munition_sku_id",
+        "salvo_count",
+        "ingress_waypoints",
+        "egress_waypoints",
+        "time_on_target_tick"
+      ],
+      "properties": {
+        "kind": { "const": "StrikePackageOrder" },
+        "target_track_or_node_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "munition_sku_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "salvo_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "ingress_waypoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/GeoCoordWgs84" }
+        },
+        "egress_waypoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/GeoCoordWgs84" }
+        },
+        "time_on_target_tick": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ResupplyOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source_node_id", "receiving_unit_id", "supply_class", "quantity_kg", "speed_limit_mps"],
+      "properties": {
+        "kind": { "const": "ResupplyOrder" },
+        "source_node_id": { "type": "integer", "minimum": 1 },
+        "receiving_unit_id": { "type": "integer", "minimum": 1 },
+        "supply_class": {
+          "type": "string",
+          "enum": [
+            "ClassI_Subsistence",
+            "ClassIII_POL",
+            "ClassV_Munitions",
+            "ClassVIII_Medical",
+            "ClassIX_Spares"
+          ]
+        },
+        "quantity_kg": { "type": "number", "exclusiveMinimum": 0.0 },
+        "speed_limit_mps": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "IndustrialAllocationOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "factory_id", "munition_sku_id", "production_qty", "priority_rank"],
+      "properties": {
+        "kind": { "const": "IndustrialAllocationOrder" },
+        "factory_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "munition_sku_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "production_qty": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "priority_rank": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "ROEChangeOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "weapons_free", "max_collateral_tier", "auto_intercept_salvos"],
+      "properties": {
+        "kind": { "const": "ROEChangeOrder" },
+        "weapons_free": { "type": "boolean" },
+        "max_collateral_tier": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "auto_intercept_salvos": { "type": "boolean" }
+      }
+    },
+    "ScaleTransitionOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "formation_entity_id",
+        "target_scale",
+        "preserve_hull_count",
+        "preserve_fuel_kg",
+        "preserve_munition_rounds"
+      ],
+      "properties": {
+        "kind": { "const": "ScaleTransitionOrder" },
+        "formation_entity_id": { "type": "integer", "minimum": 1 },
+        "target_scale": { "type": "string", "enum": ["Tactical", "Operational", "Strategic"] },
+        "preserve_hull_count": { "type": "integer", "minimum": 1 },
+        "preserve_fuel_kg": { "type": "number", "minimum": 0.0 },
+        "preserve_munition_rounds": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[package]
+name = "polemos-schemas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 0 FlatBuffers wire schemas, C-BML order JSON schema, and SISO MSDL scenario validators"
+
+[lints]
+workspace = true
+
+[dependencies]
+flatbuffers = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+jsonschema = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+sim-invariants = { workspace = true }

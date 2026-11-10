@@ -1,0 +1,19 @@
+{
+  "name": "@polemos/symbology-msdl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@polemos/schemas": "workspace:*",
+    "milsymbol": "^2.2.0"
+  }
+}

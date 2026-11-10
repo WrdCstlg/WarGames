@@ -1,0 +1,55 @@
+// Project Polemos Ring 0 Wire Contract: Common Geodesy, Domain & C2 Primitives
+namespace polemos.wire;
+
+enum ScaleTier : ubyte {
+  Tactical = 0,
+  Operational = 1,
+  Strategic = 2
+}
+
+enum Domain : ubyte {
+  Land = 0,
+  Air = 1,
+  MaritimeSurface = 2,
+  Subsurface = 3,
+  Space = 4,
+  Cyber = 5
+}
+
+enum SupplyClass : ubyte {
+  ClassI_Subsistence = 1,
+  ClassIII_POL = 3,
+  ClassV_Munitions = 5,
+  ClassVIII_Medical = 8,
+  ClassIX_Spares = 9
+}
+
+enum C2Channel : ubyte {
+  Fiber = 0,
+  Satcom = 1,
+  VhfTactical = 2,
+  HfBeyondLos = 3,
+  AcousticSub = 4
+}
+
+struct GeoCoordWgs84 {
+  lat_deg: double;
+  lon_deg: double;
+  alt_m: double;
+}
+
+struct Vec3Ecef {
+  x_m: double;
+  y_m: double;
+  z_m: double;
+}
+
+struct UncertaintyEllipse {
+  semi_major_m: float;
+  semi_minor_m: float;
+  orientation_deg: float;
+}
+
+struct Sha256Digest {
+  bytes: [ubyte:32];
+}

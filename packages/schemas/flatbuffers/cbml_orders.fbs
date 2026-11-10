@@ -1,0 +1,78 @@
+// Project Polemos Ring 0 Wire Contract: C-BML Validated Command Orders
+include "common.fbs";
+
+namespace polemos.wire;
+
+table MoveOrder {
+  waypoints: [GeoCoordWgs84];
+  speed_limit_mps: float;
+  domain: Domain;
+}
+
+table EngageOrder {
+  target_track_or_node_id: ulong;
+  munition_sku_id: string;
+  salvo_count: uint;
+  max_range_m: float;
+}
+
+table StrikePackageOrder {
+  target_track_or_node_id: ulong;
+  munition_sku_id: string;
+  salvo_count: uint;
+  ingress_waypoints: [GeoCoordWgs84];
+  egress_waypoints: [GeoCoordWgs84];
+  time_on_target_tick: ulong;
+}
+
+table ResupplyOrder {
+  source_node_id: ulong;
+  receiving_unit_id: ulong;
+  supply_class: SupplyClass = ClassI_Subsistence;
+  quantity_kg: float;
+  speed_limit_mps: float;
+}
+
+table IndustrialAllocationOrder {
+  factory_id: string;
+  munition_sku_id: string;
+  production_qty: uint;
+  priority_rank: ushort;
+}
+
+table ROEChangeOrder {
+  weapons_free: bool;
+  max_collateral_tier: ubyte;
+  auto_intercept_salvos: bool;
+}
+
+table ScaleTransitionOrder {
+  formation_entity_id: ulong;
+  target_scale: ScaleTier;
+  preserve_hull_count: uint;
+  preserve_fuel_kg: float;
+  preserve_munition_rounds: uint;
+}
+
+union OrderPayload {
+  MoveOrder,
+  EngageOrder,
+  StrikePackageOrder,
+  ResupplyOrder,
+  IndustrialAllocationOrder,
+  ROEChangeOrder,
+  ScaleTransitionOrder
+}
+
+table OrderEnvelope {
+  order_id: string;
+  issuer_id: string;
+  faction_id: ushort;
+  target_unit_ids: [ulong];
+  issued_tick: ulong;
+  c2_channel: C2Channel;
+  payload: OrderPayload;
+}
+
+root_type OrderEnvelope;
+file_identifier "PLOD";

@@ -1,0 +1,82 @@
+// Project Polemos Ring 0 Wire Contract: World State Frame & Perceptual Fog-of-War Filter
+include "common.fbs";
+
+namespace polemos.wire;
+
+enum PerceptualFilterMode : ubyte {
+  WhiteCellGroundTruth = 0,
+  FactionSensorFiltered = 1
+}
+
+table EntityTruthRecord {
+  entity_id: ulong;
+  faction_id: ushort;
+  sidc_2525e: string;
+  scale_tier: ScaleTier;
+  pos_wgs84: GeoCoordWgs84;
+  vel_mps: Vec3Ecef;
+  readiness_pct: float;
+  cohesion_pct: float;
+  fuel_kg: float;
+  suppression_pct: float;
+  parent_formation_id: ulong;
+}
+
+table PerceptualTrackRecord {
+  track_id: ulong;
+  observer_faction_id: ushort;
+  suspected_sidc_2525e: string;
+  classification_confidence: float;
+  estimated_pos: GeoCoordWgs84;
+  pos_uncertainty: UncertaintyEllipse;
+  estimated_vel_mps: Vec3Ecef;
+  last_detected_tick: ulong;
+  sensor_modality_mask: uint;
+}
+
+table SalvoVectorEvent {
+  salvo_id: ulong;
+  shooter_track_or_entity_id: ulong;
+  target_track_or_entity_id: ulong;
+  munition_sku_id: string;
+  origin_wgs84: GeoCoordWgs84;
+  impact_wgs84: GeoCoordWgs84;
+  salvo_count: uint;
+  launch_tick: ulong;
+  impact_tick: ulong;
+}
+
+table SupplyFlowDelta {
+  edge_id: ulong;
+  source_node_id: ulong;
+  dest_node_id: ulong;
+  supply_class: SupplyClass = ClassI_Subsistence;
+  transferred_kg: float;
+  interdicted_kg: float;
+}
+
+table StrategicNodeDelta {
+  node_id: ulong;
+  controlling_faction_id: ushort;
+  pos_wgs84: GeoCoordWgs84;
+  structural_hp_pct: float;
+  throughput_tons_day: float;
+}
+
+table WorldStateFrame {
+  run_id: string;
+  tick_index: ulong;
+  sim_epoch_ms: long;
+  scale_tier: ScaleTier;
+  filter_mode: PerceptualFilterMode;
+  viewer_faction_id: ushort;
+  state_hash: Sha256Digest;
+  truth_entities: [EntityTruthRecord];
+  perceptual_tracks: [PerceptualTrackRecord];
+  salvos: [SalvoVectorEvent];
+  supply_deltas: [SupplyFlowDelta];
+  strategic_nodes: [StrategicNodeDelta];
+}
+
+root_type WorldStateFrame;
+file_identifier "PLWS";

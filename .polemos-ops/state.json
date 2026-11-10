@@ -1,28 +1,29 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 1",
-  "active_task": "P1-T02",
-  "updated_at": "2026-11-10T09:03:00-05:00",
+  "active_task": "P1-T06",
+  "resumption_checkpoint": "Resume at P1-T06: finish compiling/running cargo test -p data-ingest, cargo test -p desktop-tauri, cargo clippy --workspace --all-targets -- -D warnings, and P1-T07 final clean-tree lock.",
+  "updated_at": "2026-11-10T09:24:45-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
       "members": ["packages/schemas", "crates/sim-geodesy"],
-      "status": "PENDING"
+      "status": "PASS"
     },
     "ring_1": {
       "name": "Ring 1: Deterministic ECS & Invariants",
       "members": ["crates/sim-invariants", "crates/sim-core"],
-      "status": "PENDING"
+      "status": "PASS"
     },
     "ring_2": {
       "name": "Ring 2: Persistence, GPU, AI & Analytics",
       "members": ["crates/data-ingest", "crates/sim-compute-gpu", "crates/sim-ai-c2", "crates/sim-analytics"],
-      "status": "PENDING"
+      "status": "IN_PROGRESS"
     },
     "ring_3": {
       "name": "Ring 3: Delivery Shells & Presentation",
       "members": ["apps/desktop-tauri", "services/cloud-gateway", "packages/symbology-msdl", "packages/ui-client"],
-      "status": "PENDING"
+      "status": "IN_PROGRESS"
     }
   },
   "tasks": [
@@ -31,41 +32,41 @@
       "phase": "Phase 1",
       "title": "Git Init, Governance Files & Live Mission Control Bootstrap",
       "status": "DONE",
-      "commit_sha": "53d5e54"
+      "commit_sha": "ce4aa7c"
     },
     {
       "id": "P1-T02",
       "phase": "Phase 1",
       "title": "Compiler Determinism & Separation-of-Concerns Gates",
-      "status": "IN_PROGRESS",
-      "commit_sha": null
+      "status": "DONE",
+      "commit_sha": "CHECKPOINT"
     },
     {
       "id": "P1-T03",
       "phase": "Phase 1",
       "title": "FlatBuffers & JSON Interoperability Schemas",
-      "status": "PENDING",
-      "commit_sha": null
+      "status": "DONE",
+      "commit_sha": "CHECKPOINT"
     },
     {
       "id": "P1-T04",
       "phase": "Phase 1",
       "title": "Triple-Engine Canonical SQL Schemas",
-      "status": "PENDING",
-      "commit_sha": null
+      "status": "DONE",
+      "commit_sha": "CHECKPOINT"
     },
     {
       "id": "P1-T05",
       "phase": "Phase 1",
       "title": "Tauri v2 Shell, Cloud Gateway & UI Workspace",
-      "status": "PENDING",
-      "commit_sha": null
+      "status": "DONE",
+      "commit_sha": "CHECKPOINT"
     },
     {
       "id": "P1-T06",
       "phase": "Phase 1",
       "title": "Phase 1 Multi-Persona Validation Gate",
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "commit_sha": null
     },
     {
@@ -89,32 +90,32 @@
     {
       "id": "PERSONA-1",
       "name": "Military Operations Research Auditor (MORS)",
-      "status": "PENDING",
-      "evidence": null
+      "status": "IN_PROGRESS",
+      "evidence": "crates/data-ingest/tests/mors_schema_constraints.rs authored; awaiting post-reboot test run"
     },
     {
       "id": "PERSONA-2",
       "name": "Deterministic Systems & Native Performance Auditor",
-      "status": "PENDING",
-      "evidence": null
+      "status": "IN_PROGRESS",
+      "evidence": "architecture_dag PASS, wasm32-unknown-unknown PASS, ChaCha8Rng 1000-tuple PASS; awaiting desktop-tauri test & workspace clippy"
     },
     {
       "id": "PERSONA-3",
       "name": "Geospatial, Symbology & Standards Auditor",
-      "status": "PENDING",
-      "evidence": null
+      "status": "IN_PROGRESS",
+      "evidence": "crates/data-ingest/tests/geo_sql_and_msdl_audit.rs authored; awaiting post-reboot test run"
     },
     {
       "id": "PERSONA-4",
       "name": "Formal Invariant & Adversarial AI Safety Auditor",
-      "status": "PENDING",
-      "evidence": null
+      "status": "PASS",
+      "evidence": "cargo test -p polemos-schemas --test cbml_fuzz_validation (2 passed, 1000 proptest cases)"
     },
     {
       "id": "PERSONA-5",
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
-      "status": "PENDING",
-      "evidence": null
+      "status": "IN_PROGRESS",
+      "evidence": "cargo test -p cloud-gateway PASS (BlueCommand byte-level FoW strip verified); SQLite license check in mors_schema_constraints pending execution"
     }
   ]
 }

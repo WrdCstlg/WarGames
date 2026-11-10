@@ -1,0 +1,23 @@
+[package]
+name = "cloud-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 3 Axum WebSocket gateway with server-side RBAC Perceptual Fog-of-War FlatBuffers serializer"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+sim-invariants = { workspace = true }
+sim-core = { workspace = true }
+axum = { workspace = true }
+flatbuffers = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }

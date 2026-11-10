@@ -1,0 +1,19 @@
+[package]
+name = "sim-ai-c2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 2 HTN doctrine planner and grammar-constrained LLM C-BML order adapter"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-invariants = { workspace = true }
+sim-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

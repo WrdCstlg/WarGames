@@ -1,0 +1,19 @@
+[package]
+name = "sim-analytics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 2 DuckDB OLAP telemetry adapter and Monte Carlo sweep runner"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+sim-core = { workspace = true }
+duckdb = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

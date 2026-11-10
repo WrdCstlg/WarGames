@@ -1,0 +1,30 @@
+[package]
+name = "desktop-tauri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 3 Tauri v2 native desktop shell with async HTTP 206 polemos-asset protocol and Tokio IPC"
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+sim-invariants = { workspace = true }
+sim-core = { workspace = true }
+sim-ai-c2 = { workspace = true }
+sim-compute-gpu = { workspace = true }
+sim-analytics = { workspace = true }
+data-ingest = { workspace = true }
+http = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2.1", features = [] }
+thiserror = { workspace = true }
+tokio = { workspace = true }

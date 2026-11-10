@@ -1,0 +1,23 @@
+[package]
+name = "sim-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 1B deterministic ECS simulation core, ChaCha8Rng seed hierarchy, and repository port traits"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+sim-invariants = { workspace = true }
+indexmap = { workspace = true }
+rand_core = { workspace = true }
+rand_chacha = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }

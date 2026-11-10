@@ -1,0 +1,69 @@
+# Project Polemos -- Phase 1 Multi-Persona Validation Ledger
+
+## Phase 1 Summary
+- **Status:** PASS
+- **Workspace Root:** `c:/AI Projects/WarGames`
+- **Mission Control Telemetry:** `http://127.0.0.1:4400`
+
+---
+
+## Persona 1: Military Operations Research Auditor (MORS)
+- **Target Suite:** `crates/data-ingest/tests/mors_schema_constraints.rs`
+- **Command:** `node .polemos-ops/run-logged.mjs P1-T06 cargo test -p data-ingest --test mors_schema_constraints`
+- **Invariants Verified:**
+  1. Non-positive `mass_kg <= 0.0` rejected by SQLite `CHECK (mass_kg > 0.0)` constraint.
+  2. Out-of-bounds `pk_base > 1.0` rejected by `CHECK (pk_base BETWEEN 0.0 AND 1.0)` constraint.
+  3. Negative `magazine_qty < 0` rejected by `CHECK (magazine_qty >= 0)` constraint.
+  4. Negative `readiness_pct < 0.0` rejected by `CHECK (readiness_pct BETWEEN 0.0 AND 1.0)` constraint.
+  5. `rtree_scenario_units` spatial index stays synchronized across `INSERT`, `UPDATE`, and `DELETE` triggers.
+  6. `MorsConservationVerifier` enforces exact hull, munition, and fuel conservation across disaggregation and re-aggregation.
+- **Verdict:** `PASS`
+
+---
+
+## Persona 2: Deterministic Systems & Native Performance Auditor
+- **Target Suites:**
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo test -p sim-core --test architecture_dag`
+  - `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`
+  - `cargo test -p sim-core` (`chacha8_rng_hierarchy_is_bit_identical_across_1000_tuples`)
+  - `cargo test -p desktop-tauri` (`serves_http_206_partial_content_and_blocks_path_traversal`)
+- **Invariants Verified:**
+  1. `std::collections::HashMap` and `std::collections::HashSet` banned via `clippy::disallowed_types`.
+  2. Zero upward dependency edges across Rings 0, 1, 2, and 3; zero forbidden runtime/storage crates (`tokio`, `rusqlite`, `duckdb`, `wgpu`, `axum`) in Ring 0 and Ring 1; `duckdb` confined strictly to `sim-analytics` and `data-ingest`.
+  3. Ring 0 and Ring 1 crates compile cleanly for `wasm32-unknown-unknown`.
+  4. `ChaCha8Rng` key derivation from `(master_seed, tick_index, subsystem_tag, entity_id)` is 100% deterministic across 1,000 tuples with zero OS entropy calls.
+  5. `polemos-asset://` serves `206 Partial Content` with `Content-Range` and `Accept-Ranges: bytes` while rejecting `..` path traversal with `403 FORBIDDEN`.
+- **Verdict:** `PASS`
+
+---
+
+## Persona 3: Geospatial, Symbology & Standards Auditor
+- **Target Suite:** `crates/data-ingest/tests/geo_sql_and_msdl_audit.rs`
+- **Command:** `node .polemos-ops/run-logged.mjs P1-T06 cargo test -p data-ingest --test geo_sql_and_msdl_audit`
+- **Invariants Verified:**
+  1. `sql/postgres/0001_init.sql` parses cleanly via `sqlparser` (`PostgreSqlDialect`) and verifies `GEOGRAPHY(PointZ, 4326)`, `GEOGRAPHY(LineStringZ, 4326)`, GIST spatial indexes, and TimescaleDB `create_hypertable` calls (`sim_tick_states`, `sim_combat_events`, `sim_supply_ledger`).
+  2. `sql/duckdb/0001_telemetry_olap.sql` executes cleanly in embedded DuckDB and stores precomputed WGS-84 ellipsoid `geodesic_range_m` without planar `ST_Distance` distortions.
+  3. Canonical SISO MSDL scenario fixture validates against `msdl_scenario.schema.json` while malformed MIL-STD-2525E SIDCs are rejected.
+- **Verdict:** `PASS`
+
+---
+
+## Persona 4: Formal Invariant & Adversarial AI Safety Auditor
+- **Target Suite:** `packages/schemas/tests/cbml_fuzz_validation.rs`
+- **Command:** `node .polemos-ops/run-logged.mjs P1-T06 cargo test -p polemos-schemas --test cbml_fuzz_validation`
+- **Invariants Verified:**
+  1. `proptest` fuzzing across 1,000 adversarial C-BML JSON payloads (out-of-bounds WGS-84 coordinates, negative/zero salvo counts, hallucinated extra properties, mismatched payload discriminators, empty target lists) achieves 100% deterministic rejection with zero panics.
+  2. Valid C-BML orders round-trip cleanly through `OrderEnvelope` FlatBuffers binary serialization and mint a sealed `sim_invariants::ValidatedOrder` capability token.
+- **Verdict:** `PASS`
+
+---
+
+## Persona 5: Multiplayer Security, Air-Gap & Data Licensing Auditor
+- **Target Suites:**
+  - `cargo test -p cloud-gateway` (`blue_command_serializer_strips_truth_entities_and_raw_red_coordinates_at_byte_level`)
+  - `cargo test -p data-ingest --test mors_schema_constraints` (`chk_license_commercial_gate`)
+- **Invariants Verified:**
+  1. `cloud-gateway` `BlueCommand` serializer enforces `filter_mode = FactionSensorFiltered`, omits `truth_entities`, and strips raw Red `f64` coordinate byte sequences at the FlatBuffers binary level.
+  2. `chk_license_commercial_gate` in both PostgreSQL and SQLite rejects `(license_tier = 'NON_COMMERCIAL_RESTRICTED', commercial_build_allowed = TRUE)`.
+- **Verdict:** `PASS`

@@ -1,0 +1,8 @@
+# Project Polemos Determinism Gate
+# Standard library HashMap and HashSet use randomized SipHash seeds and have non-deterministic
+# iteration order across runs and architectures. Use indexmap::IndexMap, indexmap::IndexSet,
+# std::collections::BTreeMap, or std::collections::BTreeSet instead.
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "Non-deterministic iteration order violates simulation replay determinism; use indexmap::IndexMap or std::collections::BTreeMap" },
+    { path = "std::collections::HashSet", reason = "Non-deterministic iteration order violates simulation replay determinism; use indexmap::IndexSet or std::collections::BTreeSet" },
+]

@@ -1,0 +1,18 @@
+services:
+  postgres-timescale:
+    image: timescale/timescaledb-ha:pg17
+    container_name: polemos-postgres-timescale
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: polemos
+      POSTGRES_PASSWORD: polemos_dev_only_password
+      POSTGRES_DB: polemos_operational
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./packages/schemas/sql/postgres/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polemos -d polemos_operational"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

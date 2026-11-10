@@ -1,0 +1,17 @@
+[package]
+name = "sim-invariants"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Ring 1A sealed ValidatedOrder capability token and MORS conservation invariant gates (native + wasm32)"
+
+[lints]
+workspace = true
+
+[dependencies]
+polemos-schemas = { workspace = true }
+sim-geodesy = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

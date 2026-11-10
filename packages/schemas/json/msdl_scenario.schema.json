@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/msdl_scenario.schema.json",
+  "title": "MsdlScenario",
+  "description": "SISO-STD-007 Military Scenario Definition Language (MSDL) scenario interchange contract for Project Polemos",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ScenarioId",
+    "Options",
+    "ForceSides",
+    "Organizations",
+    "EquipmentItems",
+    "Installations",
+    "Overlays"
+  ],
+  "properties": {
+    "ScenarioId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "modification_date", "security_classification"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "modification_date": { "type": "string", "minLength": 10 },
+        "security_classification": {
+          "type": "string",
+          "enum": ["UNCLASSIFIED", "RESTRICTED_SIM", "EXERCISE_ONLY"]
+        }
+      }
+    },
+    "Options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinate_system", "symbology_standard", "sim_epoch_iso"],
+      "properties": {
+        "coordinate_system": { "const": "WGS84_GDC" },
+        "symbology_standard": {
+          "type": "string",
+          "enum": ["MIL_STD_2525E", "STANAG_APP_6E"]
+        },
+        "sim_epoch_iso": { "type": "string", "minLength": 10 }
+      }
+    },
+    "ForceSides": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object_handle", "faction_id", "name", "allegiance"],
+        "properties": {
+          "object_handle": { "type": "string", "minLength": 1 },
+          "faction_id": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "name": { "type": "string", "minLength": 1 },
+          "allegiance": { "type": "string", "enum": ["BLUE", "RED", "GREEN", "WHITE"] }
+        }
+      }
+    },
+    "Organizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Units"],
+      "properties": {
+        "Units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "object_handle",
+              "unit_id",
+              "force_side_handle",
+              "name",
+              "sidc_2525e",
+              "echelon",
+              "location_wgs84",
+              "readiness_pct",
+              "cohesion_pct"
+            ],
+            "properties": {
+              "object_handle": { "type": "string", "minLength": 1 },
+              "unit_id": { "type": "integer", "minimum": 1 },
+              "force_side_handle": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "sidc_2525e": {
+                "type": "string",
+                "pattern": "^[0-9A-Z]{20,30}$"
+              },
+              "echelon": {
+                "type": "string",
+                "enum": ["TEAM", "SQUAD", "PLATOON", "COMPANY", "BATTALION", "BRIGADE", "DIVISION", "CORPS", "THEATER"]
+              },
+              "location_wgs84": { "$ref": "#/$defs/Wgs84Location" },
+              "readiness_pct": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "cohesion_pct": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+            }
+          }
+        }
+      }
+    },
+    "EquipmentItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object_handle", "owner_unit_handle", "platform_code", "hull_count", "fuel_kg"],
+        "properties": {
+          "object_handle": { "type": "string", "minLength": 1 },
+          "owner_unit_handle": { "type": "string", "minLength": 1 },
+          "platform_code": { "type": "string", "minLength": 1 },
+          "hull_count": { "type": "integer", "minimum": 1 },
+          "fuel_kg": { "type": "number", "minimum": 0.0 }
+        }
+      }
+    },
+    "Installations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "name", "node_type", "location_wgs84", "max_throughput_tons_day", "structural_hp"],
+        "properties": {
+          "node_id": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "node_type": { "type": "string", "enum": ["AIRBASE", "SEAPORT", "RAIL_HUB", "DEPOT", "FACTORY", "RADAR_SITE"] },
+          "location_wgs84": { "$ref": "#/$defs/Wgs84Location" },
+          "max_throughput_tons_day": { "type": "number", "minimum": 0.0 },
+          "structural_hp": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "Overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["overlay_id", "name", "control_measures"],
+        "properties": {
+          "overlay_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "control_measures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["measure_id", "measure_type", "vertices"],
+              "properties": {
+                "measure_id": { "type": "string", "minLength": 1 },
+                "measure_type": { "type": "string", "enum": ["FEBA", "PHASE_LINE", "ROZ", "NAI", "TAI"] },
+                "vertices": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": { "$ref": "#/$defs/Wgs84Location" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Wgs84Location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat_deg", "lon_deg", "alt_m"],
+      "properties": {
+        "lat_deg": { "type": "number", "minimum": -90.0, "maximum": 90.0 },
+        "lon_deg": { "type": "number", "minimum": -180.0, "maximum": 180.0 },
+        "alt_m": { "type": "number", "minimum": -15000.0, "maximum": 100000000.0 }
+      }
+    }
+  }
+}

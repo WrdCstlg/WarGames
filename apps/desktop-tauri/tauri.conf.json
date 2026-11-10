@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Polemos",
+  "version": "0.1.0",
+  "identifier": "local.polemos.desktop",
+  "build": {
+    "frontendDist": "../../packages/ui-client/dist",
+    "devUrl": "http://localhost:1420"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main-map",
+        "title": "PROJECT POLEMOS // Primary C4ISR Tactical & Theater Map",
+        "width": 1600,
+        "height": 960,
+        "resizable": true
+      },
+      {
+        "label": "orbat-logistics",
+        "title": "PROJECT POLEMOS // ORBAT & Theater Logistics Sustainment",
+        "width": 1280,
+        "height": 840,
+        "resizable": true,
+        "visible": false
+      },
+      {
+        "label": "monte-carlo-aar",
+        "title": "PROJECT POLEMOS // Monte Carlo Sweeps & After-Action Review",
+        "width": 1280,
+        "height": 840,
+        "resizable": true,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' polemos-asset: ipc: http://ipc.localhost; img-src 'self' polemos-asset: data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' polemos-asset: ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}
