@@ -1,8 +1,8 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 1",
-  "active_task": "P1-T01",
-  "updated_at": "2026-11-10T09:01:00-05:00",
+  "active_task": "P1-T02",
+  "updated_at": "2026-11-10T09:03:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -30,14 +30,14 @@
       "id": "P1-T01",
       "phase": "Phase 1",
       "title": "Git Init, Governance Files & Live Mission Control Bootstrap",
-      "status": "IN_PROGRESS",
-      "commit_sha": null
+      "status": "DONE",
+      "commit_sha": "53d5e54"
     },
     {
       "id": "P1-T02",
       "phase": "Phase 1",
       "title": "Compiler Determinism & Separation-of-Concerns Gates",
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "commit_sha": null
     },
     {
