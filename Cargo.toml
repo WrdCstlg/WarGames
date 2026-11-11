@@ -18,7 +18,7 @@ version = "0.1.0"
 edition = "2021"
 license = "LicenseRef-Polemos-Proprietary"
 authors = ["Project Polemos Engineering"]
-rust-version = "1.80"
+rust-version = "1.90"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

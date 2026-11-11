@@ -75,3 +75,16 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
    - Restart `node tools/mission-control.mjs` on `127.0.0.1:4400`.
    - Run `node .polemos-ops/run-logged.mjs P1-T06 cargo clippy --workspace --all-targets -- -D warnings`.
    - Run `P1-T07` clean-tree lock (`pnpm lint:boundaries`, `pnpm -r typecheck`, `cargo test --workspace`, `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`) and commit final `DONE` state on `main`.
+
+---
+
+## Checkpoint: 2026-11-10T23:16:00-05:00 (Phase 1 Complete & Enterprise CI/CD Cycle Locked)
+
+### 1. Governance & Separation-of-Concerns Commits
+- **Commit 1 (`8b7866c`, `BP`):** Added `#[rustfmt::skip]` to generated FlatBuffers `include!` modules in `packages/schemas/src/lib.rs` and ran `cargo fmt --all` (`cargo fmt --all -- --check` exits `0`).
+- **Commit 2 (`BC`, `P1-T06` + `P1-T07` Lock):**
+  - Logged `D-005`, `D-006`, and `D-007` in `memory/DECISION_LOG.md` after SHA-256 backups outside the repo (`R-BACKUP-FIRST`).
+  - Isolated upstream `tauri::generate_context!()` inside `load_tauri_context()` in `apps/desktop-tauri/src/main.rs` (`cargo clippy --workspace --all-targets -- -D warnings` exits `0`).
+  - Configured `allowBuilds: { esbuild: true }` in `pnpm-workspace.yaml` (`pnpm install --frozen-lockfile --offline` exits `0`), updated `deny.toml` (`MIT-0`, `CDLA-Permissive-2.0`, `private = { ignore = true }`) and `Cargo.toml` (`rust-version = "1.90"`).
+  - Hardened `WsSessionQuery::parse_role` in `services/cloud-gateway/src/lib.rs` to fail closed (`400 Bad Request`, verified via `R-MUTATION-PROOF` failure-then-pass) and authored `.github/workflows/ci.yml`.
+  - Marked `P1-T06`, `P1-T07`, `ring_3`, `PERSONA-1..5`, and Milestone `Phase 1` as `DONE`/`PASS` in `.polemos-ops/state.json`.

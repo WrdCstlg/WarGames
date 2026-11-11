@@ -10,6 +10,7 @@ use axum::{
         ws::{Message, WebSocket, WebSocketUpgrade},
         Path, Query, State,
     },
+    http::StatusCode,
     response::IntoResponse,
     routing::get,
     Json, Router,
@@ -196,12 +197,14 @@ pub struct WsSessionQuery {
 }
 
 impl WsSessionQuery {
-    pub fn parse_role(&self) -> SessionRole {
+    /// Parses an explicit RBAC `SessionRole` and fails closed (`400 Bad Request`) if missing or unrecognized.
+    pub fn parse_role(&self) -> Result<SessionRole, StatusCode> {
         match self.role.as_deref() {
-            Some("WhiteCellAdjudicator") => SessionRole::WhiteCellAdjudicator,
-            Some("RedCommand") => SessionRole::RedCommand,
-            Some("GreenNeutral") => SessionRole::GreenNeutral,
-            _ => SessionRole::BlueCommand,
+            Some("BlueCommand") => Ok(SessionRole::BlueCommand),
+            Some("WhiteCellAdjudicator") => Ok(SessionRole::WhiteCellAdjudicator),
+            Some("RedCommand") => Ok(SessionRole::RedCommand),
+            Some("GreenNeutral") => Ok(SessionRole::GreenNeutral),
+            _ => Err(StatusCode::BAD_REQUEST),
         }
     }
 }
@@ -219,8 +222,13 @@ async fn ws_sim_handler(
     Query(query): Query<WsSessionQuery>,
     State(state): State<GatewayAppState>,
     ws: WebSocketUpgrade,
-) -> impl IntoResponse {
-    let role = query.parse_role();
+) -> axum::response::Response {
+    let role = match query.parse_role() {
+        Ok(role) => role,
+        Err(status) => {
+            return (status, "Missing or unrecognized RBAC session role").into_response();
+        }
+    };
     ws.on_upgrade(move |socket| handle_ws_session(socket, state, role))
 }
 
@@ -334,5 +342,34 @@ mod tests {
         );
         assert_eq!(white_frame.truth_entities().unwrap().len(), 1);
         assert!(contains_subslice(&white_bytes, &red_lat_bytes));
+    }
+
+    #[test]
+    fn ws_session_query_fails_closed_on_missing_or_unknown_role() {
+        assert_eq!(
+            WsSessionQuery {
+                role: Some("BlueCommand".to_string())
+            }
+            .parse_role(),
+            Ok(SessionRole::BlueCommand)
+        );
+        assert_eq!(
+            WsSessionQuery {
+                role: Some("WhiteCellAdjudicator".to_string())
+            }
+            .parse_role(),
+            Ok(SessionRole::WhiteCellAdjudicator)
+        );
+        assert_eq!(
+            WsSessionQuery { role: None }.parse_role(),
+            Err(StatusCode::BAD_REQUEST)
+        );
+        assert_eq!(
+            WsSessionQuery {
+                role: Some("AdminRoot".to_string())
+            }
+            .parse_role(),
+            Err(StatusCode::BAD_REQUEST)
+        );
     }
 }

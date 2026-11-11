@@ -1,0 +1,169 @@
+name: Polemos Enterprise CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  hygiene-and-frontend:
+    name: Ring Boundaries, Hygiene & Frontend Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Governance hygiene scan (no em dashes, no attribution trailers, no handwritten unsafe)
+        shell: pwsh
+        run: |
+          $emDashHits = @()
+          foreach ($f in (git ls-files)) {
+            if ($f -match '\.(png|ico|lock)$') { continue }
+            $txt = [System.IO.File]::ReadAllText($f)
+            if ($txt.Contains([char]0x2014)) { $emDashHits += $f }
+          }
+          if ($emDashHits.Count -gt 0) {
+            throw ("Em-dash violation in tracked files: " + ($emDashHits -join ", "))
+          }
+
+          $trailers = git log --format="%H %B" | Select-String -Pattern "Co-Authored-By|Generated with"
+          if ($trailers) {
+            throw "Attribution trailer violation detected in commit history"
+          }
+
+          foreach ($rs in (git ls-files "*.rs")) {
+            if ($rs -like "packages/schemas/src/generated/*") { continue }
+            if (Select-String -Path $rs -Pattern '\bunsafe\b') {
+              throw "Handwritten unsafe block detected in $rs"
+            }
+          }
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Enforce TypeScript 4-Ring boundaries
+        run: pnpm lint:boundaries
+
+      - name: Strict TypeScript compiler gate
+        run: pnpm -r typecheck
+
+      - name: Build production UI client bundle
+        run: pnpm -r build
+
+  rust-determinism-and-verification:
+    name: Rust Determinism, Supply Chain, WASM & Multi-Persona Matrix
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install frontend dependencies and build Tauri frontendDist
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -r build
+
+      - name: Setup Rust stable toolchain + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify deterministic FlatBuffers v24.3.25 codegen zero-drift
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path ".tools/bin" -Force | Out-Null
+          $zipPath = Join-Path $env:RUNNER_TEMP "flatc.zip"
+          Invoke-WebRequest -Uri "https://github.com/google/flatbuffers/releases/download/v24.3.25/Windows.flatc.binary.zip" -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath ".tools/bin" -Force
+          .\.tools\bin\flatc.exe --rust -I packages/schemas/flatbuffers -o packages/schemas/src/generated packages/schemas/flatbuffers/common.fbs packages/schemas/flatbuffers/state_delta.fbs packages/schemas/flatbuffers/cbml_orders.fbs
+          .\.tools\bin\flatc.exe --ts -I packages/schemas/flatbuffers -o packages/schemas/ts/generated packages/schemas/flatbuffers/common.fbs packages/schemas/flatbuffers/state_delta.fbs packages/schemas/flatbuffers/cbml_orders.fbs
+          git diff --exit-code packages/schemas/src/generated packages/schemas/ts/generated
+
+      - name: Supply-chain & license gate (cargo-deny)
+        uses: EmbarkStudios/cargo-deny-action@v2
+
+      - name: Rust formatting gate
+        run: cargo fmt --all -- --check
+
+      - name: Workspace Clippy determinism & lint gate
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Ring 0 & Ring 1 WASM portability gate
+        run: cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown
+
+      - name: Workspace unit, SQL, fuzz & 5-Persona test suite
+        run: cargo test --workspace
+
+      - name: Build native workspace binaries
+        run: cargo build --workspace
+
+      - name: Real-socket Cloud Gateway HTTP, fail-closed RBAC & WebSocket FlatBuffers smoke test
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "target\debug\cloud-gateway.exe" -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep -Seconds 1
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/healthz" -Method Get -TimeoutSec 5
+            if ($health.status -ne "ok") { throw "Unexpected /healthz response" }
+
+            # Verify fail-closed rejection on missing or unrecognized RBAC role over real WebSocket upgrade
+            foreach ($badUri in @("ws://127.0.0.1:8080/ws/sim/ci-smoke", "ws://127.0.0.1:8080/ws/sim/ci-smoke?role=AdminRoot")) {
+              $badWs = New-Object System.Net.WebSockets.ClientWebSocket
+              $rejected = $false
+              try {
+                $badWs.ConnectAsync([System.Uri]$badUri, [System.Threading.CancellationToken]::None).GetAwaiter().GetResult()
+              } catch {
+                $rejected = $true
+              } finally {
+                $badWs.Dispose()
+              }
+              if (-not $rejected) { throw "Expected fail-closed WebSocket rejection for $badUri" }
+            }
+
+            # Verify binary FlatBuffers frame over WebSocket
+            $ws = New-Object System.Net.WebSockets.ClientWebSocket
+            $ct = [System.Threading.CancellationToken]::None
+            $ws.ConnectAsync([System.Uri]"ws://127.0.0.1:8080/ws/sim/ci-smoke?role=BlueCommand", $ct).GetAwaiter().GetResult()
+            $buf = New-Object byte[] 4096
+            $seg = New-Object System.ArraySegment[byte]($buf, 0, $buf.Length)
+            $res = $ws.ReceiveAsync($seg, $ct).GetAwaiter().GetResult()
+            $magic = [System.Text.Encoding]::ASCII.GetString($buf, 4, 4)
+            if ($magic -ne "PLWS") { throw "Expected FlatBuffers file identifier PLWS, got $magic" }
+            $ws.Dispose()
+          } finally {
+            if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }

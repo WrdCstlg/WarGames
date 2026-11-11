@@ -61,9 +61,21 @@
 
 ## Persona 5: Multiplayer Security, Air-Gap & Data Licensing Auditor
 - **Target Suites:**
-  - `cargo test -p cloud-gateway` (`blue_command_serializer_strips_truth_entities_and_raw_red_coordinates_at_byte_level`)
+  - `cargo test -p cloud-gateway` (`blue_command_serializer_strips_truth_entities_and_raw_red_coordinates_at_byte_level`, `ws_session_query_fails_closed_on_missing_or_unknown_role`)
   - `cargo test -p data-ingest --test mors_schema_constraints` (`chk_license_commercial_gate`)
+  - `cargo test -p desktop-tauri` (`serves_http_206_partial_content_and_blocks_path_traversal`)
 - **Invariants Verified:**
   1. `cloud-gateway` `BlueCommand` serializer enforces `filter_mode = FactionSensorFiltered`, omits `truth_entities`, and strips raw Red `f64` coordinate byte sequences at the FlatBuffers binary level.
-  2. `chk_license_commercial_gate` in both PostgreSQL and SQLite rejects `(license_tier = 'NON_COMMERCIAL_RESTRICTED', commercial_build_allowed = TRUE)`.
+  2. `cloud-gateway` `WsSessionQuery::parse_role` fails closed (`400 Bad Request`, `SE-4` / `R-MUTATION-PROOF`) on missing or unrecognized RBAC session roles over HTTP and WebSocket upgrades.
+  3. `chk_license_commercial_gate` in both PostgreSQL and SQLite rejects `(license_tier = 'NON_COMMERCIAL_RESTRICTED', commercial_build_allowed = TRUE)`.
 - **Verdict:** `PASS`
+
+---
+
+## Enterprise CI/CD Pipeline Sign-Off (`P1-T07`)
+- **Workflow File:** `.github/workflows/ci.yml`
+- **Verified Stages (`100% PASS`):**
+  1. `Test-InstructionDisplacement.ps1`, zero em-dash scan (`EmDashHits: 0`), zero attribution-trailer/secret scan, zero handwritten `unsafe` scan, and `flatc v24.3.25` Rust/TS zero-drift verification (`FlatBuffersDriftFiles: 0`).
+  2. `pnpm install --frozen-lockfile --offline` (`allowBuilds: { esbuild: true }`), `pnpm lint:boundaries`, `pnpm -r typecheck`, and `pnpm -r build`.
+  3. `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (with isolated `D-005` `load_tauri_context()` wrapper), `deny.toml` SPDX allowlist + crates.io source check (`UnlistedLicenseCrates: 0`), and `Cargo.toml` `rust-version = "1.90"` alignment.
+  4. `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`, `cargo test --workspace` (`14 passed; 0 failed` + `10` doc-test suites), `cargo build --workspace`, and live-socket `cloud-gateway.exe` `/healthz` + fail-closed `400` + WebSocket `PLWS` binary frame verification.

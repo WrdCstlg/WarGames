@@ -21,6 +21,7 @@
 - **`P-5` NFR Budgets:**
   - Zero upward ring dependencies (`architecture_dag` test & `eslint-plugin-boundaries`).
   - Zero `unsafe` in handwritten Rust (`unsafe_code = "deny"` at workspace level; isolated `#[allow(unsafe_code)]` allowed only inside `packages/schemas/src/generated/`).
+  - Zero `HashMap`/`HashSet` in handwritten Rust (`disallowed_types = "deny"` at workspace level; isolated `#[allow(clippy::disallowed_types)]` permitted only on `load_tauri_context()` in `apps/desktop-tauri/src/main.rs` per `D-005`).
   - Zero synchronous blocking on Tauri IPC threads (`async` Tokio command handlers only).
 - **`P-6` External Dependencies:** Pinned `flatbuffers = "=24.3.25"`, `rand_chacha`, `indexmap`, `rusqlite` (bundled), `duckdb` (bundled), `sqlparser`, `jsonschema`, `proptest`, `axum`, `tokio`, `tauri` v2, React 19, TypeScript 5.
 - **`P-7` Corpus & Fixtures:** Canonical FlatBuffers `.fbs` schemas (`common.fbs`, `state_delta.fbs`, `cbml_orders.fbs`), Draft 2020-12 JSON Schemas (`cbml_order.schema.json`, `msdl_scenario.schema.json`), and triple-engine SQL DDL migrations (`postgres`, `sqlite`, `duckdb`).
@@ -28,9 +29,10 @@
 - **`P-9` QA Gates in Order:**
   1. `pnpm lint:boundaries` (ESLint Ring boundary gate)
   2. `pnpm -r typecheck` (Strict TypeScript compiler check across all packages)
-  3. `cargo clippy --workspace --all-targets -- -D warnings` (Determinism & `disallowed-types` lint gate)
-  4. `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown` (WASM portability gate)
-  5. `cargo test --workspace` (All 5 Persona validation test suites + unit/integration tests)
+  3. `cargo fmt --all -- --check` (Workspace Rust formatting gate; generated FlatBuffers modules skipped)
+  4. `cargo clippy --workspace --all-targets -- -D warnings` (Determinism & `disallowed-types` lint gate)
+  5. `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown` (WASM portability gate)
+  6. `cargo test --workspace` (All 5 Persona validation test suites + unit/integration tests)
 - **`P-10` Tooling Registry:**
   - `.polemos-ops/run-logged.mjs`: Flight-recorder wrapper logging every build/test command to `.polemos-ops/events.jsonl`.
   - `tools/mission-control.mjs`: Local SSE dashboard on `http://127.0.0.1:4400` (`pnpm ops:watch`).
