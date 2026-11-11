@@ -4,9 +4,7 @@
 //! Ring 2 Data Ingestion, Provenance Licensing Guard & Triple-Engine SQL Schema Verifier (`data-ingest`).
 
 use rusqlite::{params, Connection};
-use sim_core::{
-    DatasetProvenanceRecord, PortfolioStore, ScenarioUnitRecord, SimCoreError,
-};
+use sim_core::{DatasetProvenanceRecord, PortfolioStore, ScenarioUnitRecord, SimCoreError};
 use sim_geodesy::Wgs84Coord;
 use sqlparser::dialect::PostgreSqlDialect;
 use sqlparser::parser::Parser;
@@ -119,7 +117,8 @@ pub struct SqlitePortfolioStore {
 
 impl std::fmt::Debug for SqlitePortfolioStore {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SqlitePortfolioStore").finish_non_exhaustive()
+        f.debug_struct("SqlitePortfolioStore")
+            .finish_non_exhaustive()
     }
 }
 

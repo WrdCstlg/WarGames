@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+#[rustfmt::skip]
 #[allow(
     unsafe_code,
     dead_code,
@@ -22,6 +23,7 @@ pub mod common_generated {
     pub use self::polemos::wire::*;
 }
 
+#[rustfmt::skip]
 #[allow(
     unsafe_code,
     dead_code,
@@ -37,6 +39,7 @@ pub mod state_delta_generated {
     pub use self::polemos::wire::*;
 }
 
+#[rustfmt::skip]
 #[allow(
     unsafe_code,
     dead_code,
@@ -166,7 +169,9 @@ pub struct CbmlOrderEnvelope {
 }
 
 /// Validates a raw JSON string against `cbml_order.schema.json` and deserializes a `CbmlOrderEnvelope`.
-pub fn validate_cbml_order_json(raw_json: &str) -> Result<CbmlOrderEnvelope, SchemaValidationError> {
+pub fn validate_cbml_order_json(
+    raw_json: &str,
+) -> Result<CbmlOrderEnvelope, SchemaValidationError> {
     let instance: serde_json::Value = serde_json::from_str(raw_json)
         .map_err(|e| SchemaValidationError::InvalidJsonSyntax(e.to_string()))?;
 
@@ -178,7 +183,9 @@ pub fn validate_cbml_order_json(raw_json: &str) -> Result<CbmlOrderEnvelope, Sch
             .expect("compile cbml_order.schema.json validator");
         let mut errors = validator.iter_errors(&instance);
         if let Some(first_err) = errors.next() {
-            return Err(SchemaValidationError::SchemaViolation(first_err.to_string()));
+            return Err(SchemaValidationError::SchemaViolation(
+                first_err.to_string(),
+            ));
         }
     }
 
@@ -210,7 +217,9 @@ pub fn validate_msdl_scenario_json(
             .expect("compile msdl_scenario.schema.json validator");
         let mut errors = validator.iter_errors(&instance);
         if let Some(first_err) = errors.next() {
-            return Err(SchemaValidationError::SchemaViolation(first_err.to_string()));
+            return Err(SchemaValidationError::SchemaViolation(
+                first_err.to_string(),
+            ));
         }
     }
 

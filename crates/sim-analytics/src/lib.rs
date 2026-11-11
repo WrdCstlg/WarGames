@@ -18,7 +18,8 @@ pub struct DuckDbTelemetryStore {
 
 impl std::fmt::Debug for DuckDbTelemetryStore {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("DuckDbTelemetryStore").finish_non_exhaustive()
+        f.debug_struct("DuckDbTelemetryStore")
+            .finish_non_exhaustive()
     }
 }
 

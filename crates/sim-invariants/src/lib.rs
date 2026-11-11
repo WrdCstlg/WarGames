@@ -64,7 +64,9 @@ pub enum InvariantError {
     InvalidSupplyQuantity(f32),
     #[error("production_qty must be > 0 and priority_rank in [1, 100]")]
     InvalidIndustrialAllocation,
-    #[error("MORS hull conservation violated: parent={parent_hulls}, sum_children={children_hulls}")]
+    #[error(
+        "MORS hull conservation violated: parent={parent_hulls}, sum_children={children_hulls}"
+    )]
     HullConservationViolation {
         parent_hulls: u32,
         children_hulls: u32,

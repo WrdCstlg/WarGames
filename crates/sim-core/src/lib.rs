@@ -43,12 +43,7 @@ impl DeterministicRngHierarchy {
     }
 
     /// Derives an isolated 256-bit seed and constructs a `ChaCha8Rng` for `(master_seed, tick_index, subsystem_tag, entity_id)`.
-    pub fn stream_for(
-        &self,
-        tick_index: u64,
-        subsystem_tag: u32,
-        entity_id: u64,
-    ) -> ChaCha8Rng {
+    pub fn stream_for(&self, tick_index: u64, subsystem_tag: u32, entity_id: u64) -> ChaCha8Rng {
         let mut seed_bytes = [0u8; 32];
         seed_bytes[0..8].copy_from_slice(&self.master_seed.to_le_bytes());
         seed_bytes[8..16].copy_from_slice(&tick_index.to_le_bytes());
@@ -60,12 +55,7 @@ impl DeterministicRngHierarchy {
     }
 
     /// Draws a deterministic uniform `u64` sample for the given tuple.
-    pub fn sample_u64(
-        &self,
-        tick_index: u64,
-        subsystem_tag: u32,
-        entity_id: u64,
-    ) -> u64 {
+    pub fn sample_u64(&self, tick_index: u64, subsystem_tag: u32, entity_id: u64) -> u64 {
         let mut rng = self.stream_for(tick_index, subsystem_tag, entity_id);
         rng.next_u64()
     }
@@ -374,10 +364,8 @@ pub struct EngagementTelemetryRecord {
 
 /// Ring 1 Repository Port Trait for operational scenario and ORBAT persistence (implemented by Postgres and SQLite in Ring 2).
 pub trait PortfolioStore {
-    fn register_provenance(
-        &mut self,
-        record: &DatasetProvenanceRecord,
-    ) -> Result<(), SimCoreError>;
+    fn register_provenance(&mut self, record: &DatasetProvenanceRecord)
+        -> Result<(), SimCoreError>;
 
     fn upsert_scenario_unit(&mut self, unit: &ScenarioUnitRecord) -> Result<(), SimCoreError>;
 

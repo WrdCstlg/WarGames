@@ -42,7 +42,10 @@ fn mors_sqlite_schema_constraints_and_rtree_spatial_triggers() {
         ) VALUES ('PLT-BAD-MASS', 'Invalid Tank', 'Land', 0.0, 20.0, 450.0, 1500.0, 5000000.0, '{}', '{}', '{}', 'PROV-OPEN-01')",
         [],
     );
-    assert!(bad_mass.is_err(), "non-positive mass_kg must fail CHECK constraint");
+    assert!(
+        bad_mass.is_err(),
+        "non-positive mass_kg must fail CHECK constraint"
+    );
 
     // Insert valid reference platform
     store

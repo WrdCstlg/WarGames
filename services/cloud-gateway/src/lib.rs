@@ -124,11 +124,8 @@ pub fn serialize_world_state_frame_for_role(
             trk.estimated_pos.lon_deg,
             trk.estimated_pos.alt_m,
         );
-        let unc_struct = wire::UncertaintyEllipse::new(
-            trk.semi_major_m,
-            trk.semi_minor_m,
-            trk.orientation_deg,
-        );
+        let unc_struct =
+            wire::UncertaintyEllipse::new(trk.semi_major_m, trk.semi_minor_m, trk.orientation_deg);
         let vel_struct = wire::Vec3Ecef::new(
             trk.estimated_vel_mps.x_m,
             trk.estimated_vel_mps.y_m,

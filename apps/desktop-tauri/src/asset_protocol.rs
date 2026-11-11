@@ -209,10 +209,8 @@ mod tests {
 
     #[tokio::test]
     async fn serves_http_206_partial_content_and_blocks_path_traversal() {
-        let temp_dir = std::env::temp_dir().join(format!(
-            "polemos_asset_test_{}",
-            std::process::id()
-        ));
+        let temp_dir =
+            std::env::temp_dir().join(format!("polemos_asset_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&temp_dir);
         std::fs::create_dir_all(&temp_dir).expect("create sandbox temp dir");
 
@@ -224,12 +222,7 @@ mod tests {
         }
 
         // 1. Valid HTTP 206 Partial Content byte-range request
-        let resp = serve_asset_range(
-            &temp_dir,
-            "/theater_dem.pmtiles",
-            Some("bytes=16-31"),
-        )
-        .await;
+        let resp = serve_asset_range(&temp_dir, "/theater_dem.pmtiles", Some("bytes=16-31")).await;
         assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
         assert_eq!(
             resp.headers()

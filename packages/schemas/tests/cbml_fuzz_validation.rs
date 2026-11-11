@@ -29,7 +29,8 @@ fn valid_cbml_order_roundtrips_json_flatbuffers_and_mints_sealed_validated_order
     assert_eq!(validated.envelope().order_id, "ORD-2026-0001");
 
     let fb_bytes = encode_order_envelope_flatbuffer(validated.envelope());
-    let decoded = wire::root_as_order_envelope(&fb_bytes).expect("decode FlatBuffers OrderEnvelope");
+    let decoded =
+        wire::root_as_order_envelope(&fb_bytes).expect("decode FlatBuffers OrderEnvelope");
     assert_eq!(decoded.order_id(), Some("ORD-2026-0001"));
     assert_eq!(decoded.faction_id(), 1);
     assert_eq!(decoded.payload_type(), wire::OrderPayload::EngageOrder);
