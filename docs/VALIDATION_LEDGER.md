@@ -79,3 +79,56 @@
   2. `pnpm install --frozen-lockfile --offline` (`allowBuilds: { esbuild: true }`), `pnpm lint:boundaries`, `pnpm -r typecheck`, and `pnpm -r build`.
   3. `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (with isolated `D-005` `load_tauri_context()` wrapper), `deny.toml` SPDX allowlist + crates.io source check (`UnlistedLicenseCrates: 0`), and `Cargo.toml` `rust-version = "1.90"` alignment.
   4. `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`, `cargo test --workspace` (`14 passed; 0 failed` + `10` doc-test suites), `cargo build --workspace`, and live-socket `cloud-gateway.exe` `/healthz` + fail-closed `400` + WebSocket `PLWS` binary frame verification.
+
+
+---
+
+# Project Polemos -- Phase 2 Multi-Persona Validation Ledger (`P2-T01`..`P2-T05`)
+
+## Phase 2 Summary
+- **Status:** `PASS`
+- **Decision Reference:** `D-008 / ADR-0008` (`memory/DECISION_LOG.md`)
+
+### Persona 1: Military Operations Research Auditor (MORS)
+- **Target Suites:**
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-invariants` (`2 passed; 0 failed`)
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-core --test phase2_multiscale_simulation` (`4 passed; 0 failed`)
+- **Invariants Verified:**
+  1. Odd hull (`45`) and munition (`1,765`) formations partition deterministically via largest-remainder distribution (`[12, 11, 11, 11]` hulls) and re-aggregate with zero hull, round, or fuel mass loss (`R-MUTATION-PROOF`: `P2T02_MutationBrokenExitCode=101` -> `0`).
+  2. Multi-scale battalion disaggregation -> geodesic maneuver -> Hughes tactical salvo combat -> re-aggregation conserves exact global mass (`active + expended_or_destroyed == initial` to `< 1e-6 kg` fuel; `R-MUTATION-PROOF`: `P2T05_MutationBrokenExitCode=101` -> `0`).
+  3. 4th-order Runge-Kutta (`solve_lanchester_rk4`) conserves both Lanchester Aimed Square (`c_B B^2 - c_R R^2`) and Area Linear (`c_B B - c_R R`) invariants within `< 1e-8` across mid-battle and annihilation boundaries.
+- **Verdict:** `PASS`
+
+### Persona 2: Deterministic Systems & Native Performance Auditor
+- **Target Suites:**
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-core --test phase2_multiscale_simulation` (`persona2_independent_worlds_produce_bit_identical_sha256_hashes_across_multiscale_campaign`)
+  - `node .polemos-ops/run-logged.mjs P2-T03 cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`
+- **Invariants Verified:**
+  1. Independent `DeterministicWorldEcs` instances with identical seeds produce bit-identical `[u8; 32]` SHA-256 digests across every tick of multi-scale disaggregation, geodesic movement, salvo fire, re-aggregation, and Lanchester adjudication.
+  2. Canonical IEEE-754 bit hashing (`(val + 0.0).to_bits()`) normalizes signed zero without float equality comparisons, compiling cleanly on both `x86_64-pc-windows-msvc` and `wasm32-unknown-unknown`.
+- **Verdict:** `PASS`
+
+### Persona 3: Geospatial, Symbology & Standards Auditor
+- **Target Suites:**
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-geodesy` (`5 passed; 0 failed`, including 500 `proptest` direct/inverse reciprocity cases)
+  - `node .polemos-ops/run-logged.mjs P2-T04 cargo test -p data-ingest --test geo_sql_and_msdl_audit` (`4 passed; 0 failed`)
+- **Invariants Verified:**
+  1. `Wgs84GeodesicSolver` matches Geoscience Australia Flinders Peak -> Buninyong (`54,972.271 m` within `< 5 mm`), pole-to-pole meridian (`20,003,931.458 m`), 5-step Newton-Bowring `Wgs84Coord::from_ecef` (`< 0.1 mm`), and 500 `proptest` direct/inverse reciprocity vectors (`< 0.05 m`).
+  2. `hull_weighted_wgs84_centroid` prevents wide-area ECEF chord sag during formation re-aggregation.
+  3. `sim-core` Hughes salvo and Lanchester engagements emit exact Vincenty `geodesic_range_m` records directly into `DuckDbTelemetryStore`.
+- **Verdict:** `PASS`
+
+### Persona 4: Formal Invariant & Adversarial AI Safety Auditor
+- **Target Suites:**
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-invariants`
+  - `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p sim-core --test phase2_multiscale_simulation` (`persona3_and_persona4_geodesic_kinematics_fuel_clamp_and_tamper_rejection`)
+- **Invariants Verified:**
+  1. `ValidatedDisaggregation` and `ValidatedReaggregation` are sealed inside `sim-invariants` via private `SealedCapabilityToken`.
+  2. `DeterministicWorldEcs` rejects direct tactical orders to inactive disaggregated containers (`InactiveDisaggregatedContainer`), mismatched parent/child conservation snapshots (`ScaleConservationMismatch`), and partial/duplicate child re-aggregation (`InvalidReaggregationState`).
+- **Verdict:** `PASS`
+
+### Persona 5: Multiplayer Security, Air-Gap & Data Licensing Auditor
+- **Target Suite:** `node .polemos-ops/run-logged.mjs P2-T05 cargo test -p cloud-gateway` (`3 passed; 0 failed`)
+- **Invariants Verified:**
+  1. Disaggregated Red tactical sub-formations (`8001..=8004`) are stripped completely at the FlatBuffers byte level from `BlueCommand` `WorldStateFrame` payloads (zero raw `f64` coordinate byte leaks), while `WhiteCellAdjudicator` receives active children (`parent_formation_id = 8000`) and skips inactive parent container shells (`R-MUTATION-PROOF`: `P2T04_MutationBrokenExitCode=101` -> `0`).
+- **Verdict:** `PASS`

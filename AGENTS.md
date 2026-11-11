@@ -41,10 +41,10 @@
   - `SL-13`: Any attempt to expose `EntityTruthRecord` to non-White-Cell sessions (`FactionSensorFiltered` must omit ground truth).
   - `SL-14`: Any dependency edge violating the 4-Ring Inward Dependency DAG or importing `duckdb`, `rusqlite`, `tokio`, `wgpu`, or `axum` into Ring 0 or Ring 1.
   - `SL-15`: Any commercial build flag enabled on a `NON_COMMERCIAL_RESTRICTED` provenance dataset (`chk_license_commercial_gate`).
-- **`P-12` Open Items:** Phase 2 combat solvers, trajectory integrators, wgpu compute shaders, and MapLibre/Cesium rendering layers are deferred until Phase 1 gates are locked.
+- **`P-12` Open Items:** Phase 1 (`P1-T01`..`P1-T07`) and Phase 2 (`P2-T01`..`P2-T05`: WGS-84 ellipsoid Vincenty/Bowring geodesy, sealed MORS disaggregation/re-aggregation capability tokens, multi-scale waypoint kinematics, Hughes salvo & RK4 Lanchester combat solvers, and DuckDB ellipsoid telemetry) are locked; Phase 3+ `wgpu` terrain viewshed shaders, HTN AI sidecars, and MapLibre/Cesium rendering layers remain deferred until Phase 3 is initiated.
 
 ## 2. Atomic Task & Clean-Tree Protocol
 
-1. Claim one task ID at a time (`P1-T01` through `P1-T07`) in `.polemos-ops/state.json`.
+1. Claim one task ID at a time (`P1-T01` through `P1-T07`, `P2-T01` through `P2-T05`) in `.polemos-ops/state.json`.
 2. Execute build and verification checks via `node .polemos-ops/run-logged.mjs <TASK_ID> <CMD...>`.
 3. Commit atomically (local repository, no attribution trailers) once `git status --porcelain` is clean for the completed task.

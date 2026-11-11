@@ -32,3 +32,27 @@
 {"ts":"2026-11-11T04:15:06.868Z","task_id":"P1-T07","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":1325,"exit_code":0,"dirty_file_count":9,"head_sha":"8b7866c"}
 {"ts":"2026-11-11T04:15:26.577Z","task_id":"P1-T07","cmd":"cargo test --workspace","duration_ms":19565,"exit_code":0,"dirty_file_count":9,"head_sha":"8b7866c"}
 {"ts":"2026-11-11T04:15:32.451Z","task_id":"P1-T07","cmd":"cargo build --workspace","duration_ms":5734,"exit_code":0,"dirty_file_count":9,"head_sha":"8b7866c"}
+{"ts":"2026-11-11T22:26:09.536Z","task_id":"P2-T01","cmd":"cargo test -p sim-geodesy","duration_ms":7037,"exit_code":0,"dirty_file_count":6,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:26:12.869Z","task_id":"P2-T01","cmd":"cargo clippy -p sim-geodesy --all-targets -- -D warnings","duration_ms":3231,"exit_code":0,"dirty_file_count":7,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:26:13.634Z","task_id":"P2-T01","cmd":"cargo check -p sim-geodesy --target wasm32-unknown-unknown","duration_ms":663,"exit_code":0,"dirty_file_count":7,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:27:57.944Z","task_id":"P2-T02","cmd":"cargo test -p sim-invariants","duration_ms":949,"exit_code":0,"dirty_file_count":8,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:28:03.560Z","task_id":"P2-T02","cmd":"cargo clippy -p sim-invariants --all-targets -- -D warnings","duration_ms":5512,"exit_code":0,"dirty_file_count":8,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:28:04.294Z","task_id":"P2-T02","cmd":"cargo check -p sim-invariants --target wasm32-unknown-unknown","duration_ms":630,"exit_code":0,"dirty_file_count":8,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:36:01.173Z","task_id":"P2-T03","cmd":"cargo test -p sim-core","duration_ms":2364,"exit_code":0,"dirty_file_count":12,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:36:02.468Z","task_id":"P2-T03","cmd":"cargo clippy -p sim-core --all-targets -- -D warnings","duration_ms":1197,"exit_code":0,"dirty_file_count":12,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:36:03.371Z","task_id":"P2-T03","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":805,"exit_code":0,"dirty_file_count":12,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:38:04.101Z","task_id":"P2-T04","cmd":"cargo test -p cloud-gateway","duration_ms":4669,"exit_code":0,"dirty_file_count":14,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:38:18.530Z","task_id":"P2-T04","cmd":"cargo test -p data-ingest --test geo_sql_and_msdl_audit","duration_ms":14322,"exit_code":0,"dirty_file_count":14,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:38:21.636Z","task_id":"P2-T04","cmd":"cargo clippy -p cloud-gateway -p data-ingest --all-targets -- -D warnings","duration_ms":2996,"exit_code":0,"dirty_file_count":14,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:41:05.728Z","task_id":"P2-T05","cmd":"cargo test -p sim-core --test phase2_multiscale_simulation","duration_ms":1498,"exit_code":0,"dirty_file_count":15,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:41:53.093Z","task_id":"P2-T05","cmd":"cargo test -p sim-geodesy","duration_ms":244,"exit_code":0,"dirty_file_count":15,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:41:53.482Z","task_id":"P2-T05","cmd":"cargo test -p sim-invariants","duration_ms":280,"exit_code":0,"dirty_file_count":15,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:41:55.143Z","task_id":"P2-T05","cmd":"cargo test -p cloud-gateway","duration_ms":1546,"exit_code":0,"dirty_file_count":15,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:14.815Z","task_id":"P2-T05","cmd":"pnpm lint:boundaries","duration_ms":2983,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:16.733Z","task_id":"P2-T05","cmd":"pnpm -r typecheck","duration_ms":1814,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:19.968Z","task_id":"P2-T05","cmd":"pnpm -r build","duration_ms":3122,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:31.861Z","task_id":"P2-T05","cmd":"cargo fmt --all -- --check","duration_ms":161,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:39.112Z","task_id":"P2-T05","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":7152,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:39.994Z","task_id":"P2-T05","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":779,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:44:58.654Z","task_id":"P2-T05","cmd":"cargo test --workspace","duration_ms":18555,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-11T22:45:08.934Z","task_id":"P2-T05","cmd":"cargo build --workspace","duration_ms":10142,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}

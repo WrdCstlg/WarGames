@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 1",
-  "active_task": "COMPLETE (Phase 1 Locked)",
-  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07) and full 5-stage Enterprise CI/CD cycle completed with 100% PASS and clean working tree. Ready for Phase 2 upon owner authorization.",
-  "updated_at": "2026-11-10T23:16:00-05:00",
+  "active_phase": "Phase 2",
+  "active_task": "P2-T05",
+  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07) and Phase 2 (P2-T01..P2-T05) 100% DONE and verified across all 19 Enterprise CI/CD gates. Ready for Phase 3.",
+  "updated_at": "2026-11-11T17:45:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -67,19 +67,54 @@
       "phase": "Phase 1",
       "title": "Phase 1 Multi-Persona Validation Gate",
       "status": "DONE",
-      "commit_sha": "LOCKED_AT_HEAD"
+      "commit_sha": "c1696e5"
     },
     {
       "id": "P1-T07",
       "phase": "Phase 1",
       "title": "Final Clean-Tree Lock",
       "status": "DONE",
-      "commit_sha": "LOCKED_AT_HEAD"
+      "commit_sha": "c1696e5"
+    },
+    {
+      "id": "P2-T01",
+      "phase": "Phase 2",
+      "title": "WGS-84 Ellipsoid Direct/Inverse Geodesic Solver & ECEF Inversion",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "P2-T02",
+      "phase": "Phase 2",
+      "title": "Sealed Disaggregation/Re-aggregation Capability Tokens & Remainder Partitioning",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "P2-T03",
+      "phase": "Phase 2",
+      "title": "Multi-Scale Geodesic Kinematics, Hughes Salvo & RK4 Lanchester Solvers",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "P2-T04",
+      "phase": "Phase 2",
+      "title": "DuckDB Ellipsoid Telemetry & Cloud Gateway Multi-Scale Frame Wiring",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "P2-T05",
+      "phase": "Phase 2",
+      "title": "Phase 2 Multi-Persona Validation, Mutation Proof & 19-Gate CI Lock",
+      "status": "DONE",
+      "commit_sha": "HEAD"
     }
   ],
   "milestones": [
     { "phase": "Phase 1", "title": "Foundation, Schemas, SQL & Tauri Security Shell", "status": "DONE" },
-    { "phase": "Phase 2", "title": "Multi-Scale Kinematics, Salvo Solvers & Conservation Engine", "status": "PLANNED" },
+    { "phase": "Phase 2", "title": "Multi-Scale Kinematics, Salvo Solvers & Conservation Engine", "status": "DONE" },
     { "phase": "Phase 3", "title": "Terrain Viewshed wgpu Shaders & Geodesic Network Routing", "status": "PLANNED" },
     { "phase": "Phase 4", "title": "HTN Doctrine Planner & Constrained C-BML AI Sidecar", "status": "PLANNED" },
     { "phase": "Phase 5", "title": "MapLibre/Deck.gl/CesiumJS 2525E C4ISR Tactical Displays", "status": "PLANNED" },
@@ -91,31 +126,31 @@
       "id": "PERSONA-1",
       "name": "Military Operations Research Auditor (MORS)",
       "status": "PASS",
-      "evidence": "cargo test -p data-ingest --test mors_schema_constraints (2 passed; 0 failed)"
+      "evidence": "SQLite MORS constraints + Phase 2 disaggregation/salvo/re-aggregation exact mass conservation + RK4 Lanchester Square/Linear (< 1e-8) PASS"
     },
     {
       "id": "PERSONA-2",
       "name": "Deterministic Systems & Native Performance Auditor",
       "status": "PASS",
-      "evidence": "cargo clippy --workspace --all-targets -- -D warnings PASS (exit 0), cargo fmt --all -- --check PASS, architecture_dag PASS, wasm32 PASS, ChaCha8Rng 1000-tuple PASS, desktop-tauri HTTP 206 + traversal PASS"
+      "evidence": "0 clippy warnings, wasm32 clean, 1,000-tuple ChaCha8Rng + 12-tick multi-scale campaign SHA-256 replay determinism PASS"
     },
     {
       "id": "PERSONA-3",
       "name": "Geospatial, Symbology & Standards Auditor",
       "status": "PASS",
-      "evidence": "cargo test -p data-ingest --test geo_sql_and_msdl_audit (3 passed; 0 failed)"
+      "evidence": "PostGIS AST + Vincenty Flinders Peak/pole benchmarks + 500 proptest reciprocity cases + DuckDB ellipsoid telemetry PASS"
     },
     {
       "id": "PERSONA-4",
       "name": "Formal Invariant & Adversarial AI Safety Auditor",
       "status": "PASS",
-      "evidence": "cargo test -p polemos-schemas --test cbml_fuzz_validation (2 passed, 1000 proptest cases)"
+      "evidence": "1,000 proptest adversarial C-BML rejections + sealed ValidatedOrder / ValidatedDisaggregation / ValidatedReaggregation gates PASS"
     },
     {
       "id": "PERSONA-5",
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
       "status": "PASS",
-      "evidence": "cloud-gateway BlueCommand byte-level FoW strip PASS + fail-closed RBAC role guard (400 Bad Request) PASS + SQLite chk_license_commercial_gate PASS + desktop-tauri path traversal 403 PASS"
+      "evidence": "cloud-gateway fail-closed 400 + disaggregated Red child byte-level FoW strip + polemos-asset 206/403 + chk_license_commercial_gate PASS"
     }
   ]
 }

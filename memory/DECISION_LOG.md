@@ -52,3 +52,13 @@
 - **Evidence:** `pnpm install --frozen-lockfile --offline` exited `0` in `20ms` (`FrozenLockfileExit: 0`) once `allowBuilds: { esbuild: true }` was written to `pnpm-workspace.yaml`.
 - **Alternatives Rejected:** `pnpm 10`'s legacy `onlyBuiltDependencies` key (rejected by `pnpm 12.18.0` with `ERR_PNPM_IGNORED_BUILDS`).
 - **APPROVED BY:** "Comments on artifact URI: file:///c%3A/Users/SenanSumrein/.gemini/antigravity/brain/c7386b45-aa73-4348-b506-28e942c5c19c/enterprise_cicd_audit.md\n\nThe user has approved this document." (2026-11-10T23:10:21-05:00)
+
+## D-008 / ADR-0008: Phase 2 Multi-Scale Geodesics, Kinematics, Salvo/Lanchester Solvers & Conservation Engine
+- **Date:** 2026-11-11
+- **Decision:** Advance Project Polemos to Phase 2 (`P2-T01`..`P2-T05`) across Ring 0 (`sim-geodesy`), Ring 1A (`sim-invariants`), Ring 1B (`sim-core`), and Ring 2/3 telemetry/gateway wiring with zero new external dependencies (`SE-6` clean):
+  1. Implement `Wgs84GeodesicSolver` in `crates/sim-geodesy` (iterative Vincenty ellipsoid direct/inverse geodesic solver with antipodal convergence fallback and Bowring ECEF-to-WGS-84 geodetic inversion).
+  2. Seal `ValidatedDisaggregation` and `ValidatedReaggregation` capability tokens in `crates/sim-invariants` with deterministic largest-remainder integer partitioning so disaggregation and re-aggregation conserve exact hull counts, munition rounds, and fuel mass.
+  3. Implement multi-scale WGS-84 waypoint kinematics (`kinematics.rs`), `ChaCha8Rng`-seeded Hughes tactical salvo solver + RK4 operational Lanchester Square/Linear differential solver (`combat.rs`), and dynamic formation disaggregation/re-aggregation (`scale.rs`) in `crates/sim-core`, emitting `EngagementTelemetryRecord` rows with ellipsoid `geodesic_range_m` into `DuckDbTelemetryStore`.
+- **Evidence:** Phase 1 locked at `c1696e5` (`19/19` CI gates `PASS`); `AGENTS.md` `P-12` unlocked Phase 2 upon Phase 1 lock.
+- **Alternatives Rejected:** Planar Euclidean lat/lon kinematics (rejected due to high-latitude distortion); naive integer division during disaggregation (rejected because truncated munition/hull remainders violate MORS conservation laws); adding external geodesic C/Rust crates (rejected to keep Ring 0 dependency-free and 100% deterministic across native and `wasm32-unknown-unknown`).
+- **APPROVED BY:** "move to the next major stage. I want tthis to be ready" (2026-11-11T17:22:00-05:00)

@@ -88,3 +88,19 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
   - Configured `allowBuilds: { esbuild: true }` in `pnpm-workspace.yaml` (`pnpm install --frozen-lockfile --offline` exits `0`), updated `deny.toml` (`MIT-0`, `CDLA-Permissive-2.0`, `private = { ignore = true }`) and `Cargo.toml` (`rust-version = "1.90"`).
   - Hardened `WsSessionQuery::parse_role` in `services/cloud-gateway/src/lib.rs` to fail closed (`400 Bad Request`, verified via `R-MUTATION-PROOF` failure-then-pass) and authored `.github/workflows/ci.yml`.
   - Marked `P1-T06`, `P1-T07`, `ring_3`, `PERSONA-1..5`, and Milestone `Phase 1` as `DONE`/`PASS` in `.polemos-ops/state.json`.
+
+
+---
+
+## Checkpoint: 2026-11-11T17:45:00-05:00 (Phase 2 Complete & 19-Gate Enterprise CI/CD Locked)
+
+### 1. Governance & Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Backed up `AGENTS.md`, `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION_LEDGER.md`, and `.polemos-ops/state.json` outside the repository with verified SHA-256 hashes before Phase 2 edits.
+- Logged `D-008 / ADR-0008` in `memory/DECISION_LOG.md` covering Phase 2 (`P2-T01`..`P2-T05`) with zero new external dependencies (`SE-6`).
+
+### 2. Phase 2 Deliverables Completed (`P2-T01`..`P2-T05`)
+- **`P2-T01` (`crates/sim-geodesy`):** Implemented 5-step Newton-Bowring `Wgs84Coord::from_ecef` and `Wgs84GeodesicSolver` (iterative Vincenty 1975 direct/inverse ellipsoid solver with exact meridian-antipodal and spherical-authalic near-antipodal fallback; `5 passed` including Flinders Peak -> Buninyong benchmark and 500 `proptest` reciprocity cases).
+- **`P2-T02` (`crates/sim-invariants`):** Sealed `ValidatedDisaggregation` and `ValidatedReaggregation` capability tokens with largest-remainder hull and munition partitioning (`2 passed`, `R-MUTATION-PROOF` verified).
+- **`P2-T03` (`crates/sim-core`):** Authored `kinematics.rs` (`SimulationScaleTier`, `advance_geodesic_waypoints`), `combat.rs` (`resolve_tactical_salvo`, `solve_lanchester_rk4` with exact conservation-boundary projection), `scale.rs` (`disaggregate_positions_around_centroid`, chord-sag-free `hull_weighted_wgs84_centroid`), and wired multi-scale orchestration into `DeterministicWorldEcs`.
+- **`P2-T04` (`services/cloud-gateway`, `crates/data-ingest`):** Wired `scale_tier`, `suppression_pct`, `parent_formation_id`, and inactive-container filtering into `serialize_world_state_frame_for_role` while preserving strict byte-level Perceptual Fog-of-War (`R-MUTATION-PROOF` verified), and verified end-to-end Vincenty `geodesic_range_m` persistence into `DuckDbTelemetryStore`.
+- **`P2-T05` (`crates/sim-core/tests/phase2_multiscale_simulation.rs`):** Authored 4 multi-persona Phase 2 integration tests (`R-MUTATION-PROOF` verified), updated architecture/validation ledgers, and locked all 19 Enterprise CI/CD gates on local `main`.

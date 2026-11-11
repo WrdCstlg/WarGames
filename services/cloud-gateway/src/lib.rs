@@ -17,10 +17,18 @@ use axum::{
 };
 use polemos_schemas::wire;
 use serde::{Deserialize, Serialize};
-use sim_core::DeterministicWorldEcs;
+use sim_core::{DeterministicWorldEcs, SimulationScaleTier};
 use sim_geodesy::{EcefVec3, Wgs84Coord};
 use std::sync::Arc;
 use tokio::sync::RwLock;
+
+fn map_wire_scale_tier(tier: SimulationScaleTier) -> wire::ScaleTier {
+    match tier {
+        SimulationScaleTier::Tactical => wire::ScaleTier::Tactical,
+        SimulationScaleTier::Operational => wire::ScaleTier::Operational,
+        SimulationScaleTier::Strategic => wire::ScaleTier::Strategic,
+    }
+}
 
 /// Multiplayer RBAC session role governing perceptual Fog-of-War filtering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,6 +87,9 @@ pub fn serialize_world_state_frame_for_role(
     let (filter_mode, truth_entities_off) = if role.is_white_cell() {
         let mut truth_offsets = Vec::new();
         for (_, unit) in world.iter_units() {
+            if unit.is_disaggregated_container() {
+                continue;
+            }
             let sidc_off = fbb.create_string(unit.sidc_2525e());
             let pos = unit.position();
             let vel = unit.velocity_ecef();
@@ -91,14 +102,14 @@ pub fn serialize_world_state_frame_for_role(
                     entity_id: unit.entity_id(),
                     faction_id: unit.faction_id(),
                     sidc_2525e: Some(sidc_off),
-                    scale_tier: wire::ScaleTier::Tactical,
+                    scale_tier: map_wire_scale_tier(unit.scale_tier()),
                     pos_wgs84: Some(&pos_struct),
                     vel_mps: Some(&vel_struct),
                     readiness_pct: unit.readiness_pct(),
                     cohesion_pct: unit.cohesion_pct(),
                     fuel_kg: unit.fuel_kg(),
-                    suppression_pct: 0.0,
-                    parent_formation_id: 0,
+                    suppression_pct: unit.suppression_pct(),
+                    parent_formation_id: unit.parent_formation_id(),
                 },
             );
             truth_offsets.push(rec);
@@ -253,6 +264,7 @@ pub fn build_gateway_router(state: GatewayAppState) -> Router {
 mod tests {
     use super::*;
     use sim_core::{UnitEcsComponent, UnitInitSpec};
+    use sim_invariants::MorsConservationVerifier;
 
     fn contains_subslice(haystack: &[u8], needle: &[u8]) -> bool {
         haystack
@@ -371,5 +383,72 @@ mod tests {
             .parse_role(),
             Err(StatusCode::BAD_REQUEST)
         );
+    }
+
+    #[test]
+    fn disaggregated_red_subformations_never_leak_into_blue_command_frame_while_white_cell_sees_active_children(
+    ) {
+        let mut world = DeterministicWorldEcs::new("fow-multiscale-run", 0x9988_7766_5544_3322);
+        let red_bn_pos = Wgs84Coord::new(54.812_345_67, 21.134_567_89, 68.0).unwrap();
+        let red_bn = UnitEcsComponent::new(UnitInitSpec {
+            entity_id: 8000,
+            faction_id: 2,
+            sidc_2525e: "10061000161211000000".to_string(),
+            position: red_bn_pos,
+            readiness_pct: 0.94,
+            cohesion_pct: 0.91,
+            fuel_kg: 55_000.0,
+            hull_count: 45,
+            munition_rounds: 1_765,
+        })
+        .with_scale_tier(SimulationScaleTier::Operational);
+        let parent_snap = red_bn.conserved_mass_snapshot();
+        world.register_unit(red_bn);
+
+        let plan = MorsConservationVerifier
+            .plan_equal_disaggregation(8000, parent_snap, 4)
+            .expect("valid disaggregation plan");
+        let child_ids = world
+            .disaggregate_formation(8001, 3_500.0, &plan)
+            .expect("disaggregate Red battalion into 4 tactical companies");
+        assert_eq!(child_ids, vec![8001, 8002, 8003, 8004]);
+
+        let blue_bytes =
+            serialize_world_state_frame_for_role(&world, &[], SessionRole::BlueCommand);
+        let blue_frame = wire::root_as_world_state_frame(&blue_bytes).unwrap();
+        assert!(blue_frame.truth_entities().is_none());
+        assert!(!contains_subslice(
+            &blue_bytes,
+            &red_bn_pos.lat_deg.to_le_bytes()
+        ));
+
+        for &cid in &child_ids {
+            let cpos = world.get_unit(cid).unwrap().position();
+            assert!(
+                !contains_subslice(&blue_bytes, &cpos.lat_deg.to_le_bytes()),
+                "disaggregated Red child {cid} latitude leaked into BlueCommand frame"
+            );
+            assert!(
+                !contains_subslice(&blue_bytes, &cpos.lon_deg.to_le_bytes()),
+                "disaggregated Red child {cid} longitude leaked into BlueCommand frame"
+            );
+        }
+
+        let white_bytes =
+            serialize_world_state_frame_for_role(&world, &[], SessionRole::WhiteCellAdjudicator);
+        let white_frame = wire::root_as_world_state_frame(&white_bytes).unwrap();
+        let truth = white_frame
+            .truth_entities()
+            .expect("WhiteCell receives truth");
+        assert_eq!(
+            truth.len(),
+            4,
+            "inactive disaggregated parent container 8000 must be excluded while 4 active children appear"
+        );
+        for idx in 0..truth.len() {
+            let rec = truth.get(idx);
+            assert_eq!(rec.parent_formation_id(), 8000);
+            assert_eq!(rec.scale_tier(), wire::ScaleTier::Tactical);
+        }
     }
 }

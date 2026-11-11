@@ -81,6 +81,14 @@ pub enum InvariantError {
         parent_fuel_kg: f64,
         children_fuel_kg: f64,
     },
+    #[error("invalid parent formation entity_id (must be non-zero)")]
+    InvalidParentEntityId,
+    #[error("invalid disaggregation sub_count {sub_count} for parent_hulls {parent_hulls}")]
+    InvalidSubElementCount { sub_count: usize, parent_hulls: u32 },
+    #[error(
+        "re-aggregation requires non-empty unique non-zero child entity IDs matching snapshots"
+    )]
+    InvalidReaggregationMembership,
 }
 
 fn validate_coords(coords: &[CbmlGeoCoord]) -> Result<(), InvariantError> {
@@ -292,5 +300,315 @@ impl ConservationGate for MorsConservationVerifier {
         }
 
         Ok(())
+    }
+}
+
+/// Sealed capability token proving a formation disaggregation plan conserves hulls, munitions, and fuel.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ValidatedDisaggregation {
+    parent_entity_id: u64,
+    parent_snapshot: ConservedMassSnapshot,
+    sub_snapshots: Vec<ConservedMassSnapshot>,
+    _seal: SealedCapabilityToken,
+}
+
+impl ValidatedDisaggregation {
+    pub const fn parent_entity_id(&self) -> u64 {
+        self.parent_entity_id
+    }
+
+    pub const fn parent_snapshot(&self) -> ConservedMassSnapshot {
+        self.parent_snapshot
+    }
+
+    pub fn sub_snapshots(&self) -> &[ConservedMassSnapshot] {
+        &self.sub_snapshots
+    }
+}
+
+/// Sealed capability token proving a formation re-aggregation plan conserves surviving hulls, munitions, and fuel.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ValidatedReaggregation {
+    parent_entity_id: u64,
+    sub_entity_ids: Vec<u64>,
+    sub_snapshots: Vec<ConservedMassSnapshot>,
+    reconstituted_parent: ConservedMassSnapshot,
+    _seal: SealedCapabilityToken,
+}
+
+impl ValidatedReaggregation {
+    pub const fn parent_entity_id(&self) -> u64 {
+        self.parent_entity_id
+    }
+
+    pub fn sub_entity_ids(&self) -> &[u64] {
+        &self.sub_entity_ids
+    }
+
+    pub fn sub_snapshots(&self) -> &[ConservedMassSnapshot] {
+        &self.sub_snapshots
+    }
+
+    pub const fn reconstituted_parent(&self) -> ConservedMassSnapshot {
+        self.reconstituted_parent
+    }
+}
+
+impl MorsConservationVerifier {
+    /// Partitions a parent formation's conserved mass across `sub_count` sub-elements using
+    /// deterministic canonical remainder distribution and mints a sealed `ValidatedDisaggregation`.
+    pub fn plan_equal_disaggregation(
+        &self,
+        parent_entity_id: u64,
+        parent: ConservedMassSnapshot,
+        sub_count: usize,
+    ) -> Result<ValidatedDisaggregation, InvariantError> {
+        if parent_entity_id == 0 {
+            return Err(InvariantError::InvalidParentEntityId);
+        }
+        if sub_count == 0
+            || sub_count > 64
+            || parent.hull_count < sub_count as u32
+            || !parent.total_fuel_kg.is_finite()
+            || parent.total_fuel_kg < 0.0
+        {
+            return Err(InvariantError::InvalidSubElementCount {
+                sub_count,
+                parent_hulls: parent.hull_count,
+            });
+        }
+
+        let n_u32 = sub_count as u32;
+        let base_hulls = parent.hull_count / n_u32;
+        let rem_hulls = (parent.hull_count % n_u32) as usize;
+
+        let mut hulls_vec = Vec::with_capacity(sub_count);
+        for idx in 0..sub_count {
+            let h = base_hulls + u32::from(idx < rem_hulls);
+            hulls_vec.push(h);
+        }
+
+        let mut rounds_vec = Vec::with_capacity(sub_count);
+        let parent_hulls_u128 = u128::from(parent.hull_count);
+        let parent_rounds_u128 = u128::from(parent.total_munition_rounds);
+        let mut allocated_rounds = 0u64;
+        for &hulls_i in &hulls_vec {
+            let floor_share =
+                ((parent_rounds_u128 * u128::from(hulls_i)) / parent_hulls_u128) as u64;
+            allocated_rounds = allocated_rounds.saturating_add(floor_share);
+            rounds_vec.push(floor_share);
+        }
+        let rem_rounds = parent
+            .total_munition_rounds
+            .saturating_sub(allocated_rounds) as usize;
+        for rounds_slot in rounds_vec.iter_mut().take(rem_rounds) {
+            *rounds_slot += 1;
+        }
+
+        let mut sub_snapshots = Vec::with_capacity(sub_count);
+        let mut allocated_fuel = 0.0f64;
+        for (idx, (&hulls_i, &rounds_i)) in hulls_vec.iter().zip(rounds_vec.iter()).enumerate() {
+            let fuel_i = if idx + 1 == sub_count {
+                (parent.total_fuel_kg - allocated_fuel).max(0.0)
+            } else {
+                let share =
+                    parent.total_fuel_kg * (f64::from(hulls_i) / f64::from(parent.hull_count));
+                allocated_fuel += share;
+                share
+            };
+            sub_snapshots.push(ConservedMassSnapshot {
+                hull_count: hulls_i,
+                total_munition_rounds: rounds_i,
+                total_fuel_kg: fuel_i,
+            });
+        }
+
+        self.verify_scale_transition_conservation(parent, &sub_snapshots)?;
+        Ok(ValidatedDisaggregation {
+            parent_entity_id,
+            parent_snapshot: parent,
+            sub_snapshots,
+            _seal: SealedCapabilityToken(()),
+        })
+    }
+
+    /// Validates a caller-supplied custom disaggregation vector and mints a sealed `ValidatedDisaggregation`.
+    pub fn validate_custom_disaggregation(
+        &self,
+        parent_entity_id: u64,
+        parent: ConservedMassSnapshot,
+        sub_snapshots: Vec<ConservedMassSnapshot>,
+    ) -> Result<ValidatedDisaggregation, InvariantError> {
+        if parent_entity_id == 0 {
+            return Err(InvariantError::InvalidParentEntityId);
+        }
+        if sub_snapshots.is_empty()
+            || sub_snapshots
+                .iter()
+                .any(|s| s.hull_count == 0 || !s.total_fuel_kg.is_finite() || s.total_fuel_kg < 0.0)
+        {
+            return Err(InvariantError::InvalidSubElementCount {
+                sub_count: sub_snapshots.len(),
+                parent_hulls: parent.hull_count,
+            });
+        }
+        self.verify_scale_transition_conservation(parent, &sub_snapshots)?;
+        Ok(ValidatedDisaggregation {
+            parent_entity_id,
+            parent_snapshot: parent,
+            sub_snapshots,
+            _seal: SealedCapabilityToken(()),
+        })
+    }
+
+    /// Sums surviving sub-elements back into their parent formation and mints a sealed `ValidatedReaggregation`.
+    pub fn plan_reaggregation(
+        &self,
+        parent_entity_id: u64,
+        sub_entity_ids: Vec<u64>,
+        sub_snapshots: Vec<ConservedMassSnapshot>,
+    ) -> Result<ValidatedReaggregation, InvariantError> {
+        if parent_entity_id == 0 {
+            return Err(InvariantError::InvalidParentEntityId);
+        }
+        if sub_entity_ids.is_empty()
+            || sub_entity_ids.len() != sub_snapshots.len()
+            || sub_entity_ids.contains(&0)
+        {
+            return Err(InvariantError::InvalidReaggregationMembership);
+        }
+        for i in 0..sub_entity_ids.len() {
+            for j in (i + 1)..sub_entity_ids.len() {
+                if sub_entity_ids[i] == sub_entity_ids[j] {
+                    return Err(InvariantError::InvalidReaggregationMembership);
+                }
+            }
+        }
+        if sub_snapshots
+            .iter()
+            .any(|s| !s.total_fuel_kg.is_finite() || s.total_fuel_kg < 0.0)
+        {
+            return Err(InvariantError::InvalidReaggregationMembership);
+        }
+
+        let mut total_hulls = 0u32;
+        let mut total_rounds = 0u64;
+        let mut total_fuel = 0.0f64;
+        for snap in &sub_snapshots {
+            total_hulls = total_hulls.saturating_add(snap.hull_count);
+            total_rounds = total_rounds.saturating_add(snap.total_munition_rounds);
+            total_fuel += snap.total_fuel_kg;
+        }
+
+        let reconstituted_parent = ConservedMassSnapshot {
+            hull_count: total_hulls,
+            total_munition_rounds: total_rounds,
+            total_fuel_kg: total_fuel,
+        };
+        self.verify_scale_transition_conservation(reconstituted_parent, &sub_snapshots)?;
+
+        Ok(ValidatedReaggregation {
+            parent_entity_id,
+            sub_entity_ids,
+            sub_snapshots,
+            reconstituted_parent,
+            _seal: SealedCapabilityToken(()),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn odd_munition_and_hull_counts_partition_and_reaggregate_with_zero_mass_loss() {
+        let verifier = MorsConservationVerifier;
+        let battalion = ConservedMassSnapshot {
+            hull_count: 45,
+            total_munition_rounds: 1_765,
+            total_fuel_kg: 55_123.75,
+        };
+
+        let disagg = verifier
+            .plan_equal_disaggregation(500, battalion, 4)
+            .expect("exact remainder-preserving disaggregation");
+        assert_eq!(disagg.sub_snapshots().len(), 4);
+        assert_eq!(
+            disagg
+                .sub_snapshots()
+                .iter()
+                .map(|s| s.hull_count)
+                .collect::<Vec<_>>(),
+            vec![12, 11, 11, 11]
+        );
+        assert_eq!(
+            disagg
+                .sub_snapshots()
+                .iter()
+                .map(|s| s.total_munition_rounds)
+                .sum::<u64>(),
+            1_765
+        );
+
+        let reagg = verifier
+            .plan_reaggregation(
+                500,
+                vec![5001, 5002, 5003, 5004],
+                disagg.sub_snapshots().to_vec(),
+            )
+            .expect("exact re-aggregation");
+        assert_eq!(reagg.reconstituted_parent().hull_count, 45);
+        assert_eq!(reagg.reconstituted_parent().total_munition_rounds, 1_765);
+        assert!((reagg.reconstituted_parent().total_fuel_kg - 55_123.75).abs() < 1e-9);
+    }
+
+    #[test]
+    fn rejects_invalid_or_duplicate_reaggregation_and_forged_mass_leak() {
+        let verifier = MorsConservationVerifier;
+        let parent = ConservedMassSnapshot {
+            hull_count: 12,
+            total_munition_rounds: 300,
+            total_fuel_kg: 4_000.0,
+        };
+
+        // Custom disaggregation that drops 1 hull must fail
+        let leaked = vec![
+            ConservedMassSnapshot {
+                hull_count: 6,
+                total_munition_rounds: 150,
+                total_fuel_kg: 2_000.0,
+            },
+            ConservedMassSnapshot {
+                hull_count: 5,
+                total_munition_rounds: 150,
+                total_fuel_kg: 2_000.0,
+            },
+        ];
+        assert!(matches!(
+            verifier.validate_custom_disaggregation(10, parent, leaked),
+            Err(InvariantError::HullConservationViolation {
+                parent_hulls: 12,
+                children_hulls: 11
+            })
+        ));
+
+        // Duplicate child IDs in reaggregation must fail
+        let valid_children = vec![
+            ConservedMassSnapshot {
+                hull_count: 6,
+                total_munition_rounds: 150,
+                total_fuel_kg: 2_000.0,
+            },
+            ConservedMassSnapshot {
+                hull_count: 6,
+                total_munition_rounds: 150,
+                total_fuel_kg: 2_000.0,
+            },
+        ];
+        assert!(matches!(
+            verifier.plan_reaggregation(10, vec![101, 101], valid_children),
+            Err(InvariantError::InvalidReaggregationMembership)
+        ));
     }
 }
