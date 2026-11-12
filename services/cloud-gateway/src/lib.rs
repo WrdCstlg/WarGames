@@ -22,7 +22,9 @@ use sim_geodesy::{EcefVec3, Wgs84Coord};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
+pub mod api;
 pub mod config;
+pub mod cors;
 pub use config::{execute_local_healthcheck, resolve_gateway_bind_addr, DEFAULT_GATEWAY_BIND};
 
 fn map_wire_scale_tier(tier: SimulationScaleTier) -> wire::ScaleTier {
@@ -255,12 +257,14 @@ async fn handle_ws_session(mut socket: WebSocket, state: GatewayAppState, role: 
     let _ = socket.send(Message::Binary(payload)).await;
 }
 
-/// Constructs the Axum router exposing `/healthz` and `/ws/sim/:run_id`.
+/// Constructs the Axum router exposing `/healthz`, `/ws/sim/:run_id`, `/api/v1/status`, and `/api/v1/orders`.
 pub fn build_gateway_router(state: GatewayAppState) -> Router {
     Router::new()
         .route("/healthz", get(healthz_handler))
         .route("/ws/sim/:run_id", get(ws_sim_handler))
+        .merge(api::build_api_router())
         .with_state(state)
+        .layer(axum::middleware::from_fn(api::local_cors_middleware))
 }
 
 #[cfg(test)]
@@ -311,12 +315,10 @@ mod tests {
             sensor_modality_mask: 1,
         }];
 
-        // 1. Serialize for BlueCommand
         let blue_bytes =
             serialize_world_state_frame_for_role(&world, &tracks, SessionRole::BlueCommand);
         let blue_frame =
             wire::root_as_world_state_frame(&blue_bytes).expect("valid Blue WorldStateFrame");
-
         assert_eq!(
             blue_frame.filter_mode(),
             wire::PerceptualFilterMode::FactionSensorFiltered
@@ -330,8 +332,6 @@ mod tests {
             blue_frame.perceptual_tracks().unwrap().get(0).track_id(),
             7001
         );
-
-        // Verify raw Red coordinates do not exist anywhere in the serialized byte buffer
         let red_lat_bytes = hidden_red_lat.to_le_bytes();
         let red_lon_bytes = hidden_red_lon.to_le_bytes();
         assert!(
@@ -342,8 +342,6 @@ mod tests {
             !contains_subslice(&blue_bytes, &red_lon_bytes),
             "raw Red longitude leaked in BlueCommand FlatBuffers bytes"
         );
-
-        // 2. Serialize for WhiteCellAdjudicator and confirm ground truth IS present there
         let white_bytes = serialize_world_state_frame_for_role(
             &world,
             &tracks,
