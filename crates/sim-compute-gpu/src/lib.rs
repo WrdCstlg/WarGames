@@ -2,7 +2,25 @@
 #![deny(clippy::float_cmp)]
 
 //! Ring 2 GPU Compute Pipeline Adapter (`sim-compute-gpu`).
-//! Defines interface contracts for Phase 3 wgpu terrain viewshed and batch line-of-sight shaders.
+//! Defines interface contracts, deterministic CPU reference viewshed solver, DEM elevation grid,
+//! and WGSL compute shader layout metadata for Phase 3 wgpu terrain viewshed and line-of-sight.
+
+pub mod cpu_viewshed;
+pub mod dem;
+pub mod shader_contract;
+
+pub use cpu_viewshed::{
+    earth_curvature_refraction_drop_m, smooth_sphere_horizon_distance_m,
+    CpuReferenceViewshedEngine, RaySampleVisibility, ViewshedGridEvaluation,
+    EFFECTIVE_EARTH_RADIUS_M, STANDARD_REFRACTION_K_FACTOR,
+};
+pub use dem::{DemGridError, ElevationDemGrid};
+pub use shader_contract::{
+    validate_viewshed_shader_contract, ShaderBindingDescriptor, ShaderBindingKind,
+    ViewshedPipelineLayoutMetadata, ViewshedUniforms, VIEWSHED_LOS_WGSL,
+    VIEWSHED_SHADER_ENTRY_POINT, VIEWSHED_UNIFORM_ALIGNMENT_BYTES,
+    VIEWSHED_UNIFORM_BUFFER_SIZE_BYTES, VIEWSHED_WORKGROUP_SIZE_X,
+};
 
 use serde::{Deserialize, Serialize};
 use sim_geodesy::Wgs84Coord;
