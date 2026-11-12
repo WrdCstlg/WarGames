@@ -26,7 +26,7 @@
   - Dynamic quality & NFR ratchets (`D-H13` / `D-011` / `D-012` / `D-013` / `D-014`) enforced via `.quality/thresholds.json` and `node tools/check-ratchets.mjs` (`Logic` `T=300, N=300, H=500` with per-file `B_f` baselines; `View` `T=250, N=250, H=400`; `ui_bundle_js_max_bytes = 250000`; `workspace_test_pass_floor = 48`).
 - **`P-6` External Dependencies:** Pinned `flatbuffers = "=24.3.25"`, `rand_chacha`, `indexmap`, `rusqlite` `0.42` (bundled, `D-009`), `duckdb` (bundled), `sqlparser`, `jsonschema`, `proptest`, `axum`, `tokio`, `tauri` v2, React 19, TypeScript 5.
 - **`P-7` Corpus & Fixtures:** Canonical FlatBuffers `.fbs` schemas (`common.fbs`, `state_delta.fbs`, `cbml_orders.fbs`), Draft 2020-12 JSON Schemas (`cbml_order.schema.json`, `msdl_scenario.schema.json`), and triple-engine SQL DDL migrations (`postgres`, `sqlite`, `duckdb`).
-- **`P-8` Formatting & Style Rule:** Avoid em dashes across all documentation, governance files, code comments, SQL files, and UI copy.
+- **`P-8` Inclusivity, Ergonomics & Style Scope (`D-025`):** Enforce WCAG 2.1 AA across `packages/ui-client` (keyboard path for every interactive control, semantic `<table>` headers/captions for screen readers, and faction identity never conveyed by color alone); avoid em dashes across all documentation, governance files, code comments, SQL files, and UI copy.
 - **`P-9` QA Gates in Order:**
   1. `pnpm lint:boundaries` (ESLint Ring boundary gate)
   2. `pnpm -r typecheck` (Strict TypeScript compiler check across all packages)
@@ -49,6 +49,6 @@
 
 ## 2. Atomic Task & Clean-Tree Protocol
 
-1. Claim one task ID at a time (`P1-T01` through `P1-T07`, `P2-T01` through `P2-T05`) in `.polemos-ops/state.json`.
+1. Claim one task ID at a time (`P1-T01` through `P1-T07`, `P2-T01` through `P2-T05`, `GW-T00` through `GW-T08`) in `.polemos-ops/state.json`.
 2. Execute build and verification checks via `node .polemos-ops/run-logged.mjs <TASK_ID> <CMD...>`.
 3. Commit atomically (local repository, no attribution trailers) once `git status --porcelain` is clean for the completed task.

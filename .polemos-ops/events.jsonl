@@ -114,3 +114,5 @@
 {"ts":"2026-11-12T15:43:09.793Z","task_id":"WARGAME-D014","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":1577,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
 {"ts":"2026-11-12T15:43:41.140Z","task_id":"WARGAME-D014","cmd":"cargo test --workspace","duration_ms":31229,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
 {"ts":"2026-11-12T15:43:41.384Z","task_id":"WARGAME-D014","cmd":"node tools/check-ratchets.mjs","duration_ms":123,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T23:32:37.469Z","task_id":"GW-T00","cmd":"node tools/check-ratchets.mjs","duration_ms":208,"exit_code":0,"dirty_file_count":1,"head_sha":"ba2802b"}
+{"ts":"2026-11-12T23:34:59.966Z","task_id":"GW-T00","cmd":"node tools/check-ratchets.mjs","duration_ms":162,"exit_code":0,"dirty_file_count":6,"head_sha":"ba2802b"}
