@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { ScaleTierName } from "@polemos/schemas";
 import { verifySymbologyInvariants } from "@polemos/symbology-msdl";
 import "./console.css";
@@ -9,217 +9,148 @@ import {
   SCALE_DESCRIPTIONS,
   SCALE_TIERS,
   SESSION_ROLES,
+  STANDALONE_GATEWAY_URL,
   openGatewayLiveProbe,
   type GatewayProbeState,
   type SessionRoleName,
 } from "./GatewayClient.js";
-import {
-  TrackTable,
-  getVisibleRosterForRole,
-  type TacticalTrackEntry,
-} from "./TrackTable.js";
+import { TrackTable, getVisibleRosterForRole, type TacticalTrackEntry } from "./TrackTable.js";
 import { OrderConsole } from "./OrderConsole.js";
+import { TheaterMap } from "./TheaterMap.js";
+import { buildOrderTemplate, extractOrderOverlay } from "./cbmlValidation.js";
 
 export function App(): React.JSX.Element {
-  const symbologySelfCheckOk = useMemo(() => verifySymbologyInvariants(), []);
+  const symOk = useMemo(() => verifySymbologyInvariants(), []);
   const [role, setRole] = useState<SessionRoleName>("BlueCommand");
   const [scaleTier, setScaleTier] = useState<ScaleTierName>("Operational");
-  const [gatewayDraftUrl, setGatewayDraftUrl] = useState<string>(DEFAULT_GATEWAY_URL);
-  const [activeGatewayUrl, setActiveGatewayUrl] = useState<string>(DEFAULT_GATEWAY_URL);
-  const [probeCycle, setProbeCycle] = useState<number>(0);
-  const [resetSignal, setResetSignal] = useState<number>(0);
-  const [selectedTrack, setSelectedTrack] = useState<TacticalTrackEntry>(() => {
-    const initial = getVisibleRosterForRole("BlueCommand")[0];
-    if (!initial) throw new Error("Missing default tactical roster");
-    return initial;
+  const [draftUrl, setDraftUrl] = useState<string>(DEFAULT_GATEWAY_URL);
+  const [liveUrl, setLiveUrl] = useState<string>(DEFAULT_GATEWAY_URL);
+  const [cycle, setCycle] = useState<number>(0);
+  const [resetSig, setResetSig] = useState<number>(0);
+  const [selected, setSelected] = useState<TacticalTrackEntry>(() => {
+    const first = getVisibleRosterForRole("BlueCommand")[0];
+    if (!first) throw new Error("Missing roster");
+    return first;
   });
-  const [probeState, setProbeState] = useState<GatewayProbeState>({
+  const [draftJson, setDraftJson] = useState<string>(() =>
+    JSON.stringify(buildOrderTemplate("MoveOrder", "BlueCommand", selected, 1), null, 2)
+  );
+  const [probe, setProbe] = useState<GatewayProbeState>({
     status: "PROBING",
-    healthCheckOk: false,
-    wsEndpoint: `ws://127.0.0.1:8080/ws/sim/${DEFAULT_RUN_ID}?role=BlueCommand`,
-    detail: "Initializing Cloud Gateway probe...",
-    latestFrame: null,
+    wsUrl: `ws://127.0.0.1:18088/ws/sim/${DEFAULT_RUN_ID}?role=BlueCommand`,
+    detail: "Probing Cloud Gateway...",
+    frame: null,
+    snap: null,
   });
 
   useEffect(() => {
-    const roster = getVisibleRosterForRole(role);
-    if (!roster.some((item) => item.id === selectedTrack.id) && roster[0]) {
-      setSelectedTrack(roster[0]);
-    }
-  }, [role, selectedTrack.id]);
+    const list = getVisibleRosterForRole(role);
+    if (!list.some((t) => t.id === selected.id) && list[0]) setSelected(list[0]);
+  }, [role, selected.id]);
 
   useEffect(
-    () => openGatewayLiveProbe(activeGatewayUrl, DEFAULT_RUN_ID, role, setProbeState),
-    [activeGatewayUrl, role, probeCycle]
+    () => openGatewayLiveProbe(liveUrl, DEFAULT_RUN_ID, role, setProbe),
+    [liveUrl, role, cycle]
   );
 
   useEffect(() => {
-    const onKeyDown = (ev: KeyboardEvent): void => {
+    const onKey = (ev: KeyboardEvent): void => {
       if (ev.key === "Escape") {
-        setGatewayDraftUrl(activeGatewayUrl);
-        setResetSignal((n) => n + 1);
+        setDraftUrl(liveUrl);
+        setResetSig((n) => n + 1);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeGatewayUrl]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [liveUrl]);
 
-  const handleResetWorkspace = (): void => {
+  const refresh = useCallback(() => setCycle((n) => n + 1), []);
+  const resetAll = (): void => {
     setRole("BlueCommand");
     setScaleTier("Operational");
-    setGatewayDraftUrl(DEFAULT_GATEWAY_URL);
-    setActiveGatewayUrl(DEFAULT_GATEWAY_URL);
-    setResetSignal((n) => n + 1);
-    setProbeCycle((n) => n + 1);
+    setDraftUrl(DEFAULT_GATEWAY_URL);
+    setLiveUrl(DEFAULT_GATEWAY_URL);
+    setResetSig((n) => n + 1);
+    setCycle((n) => n + 1);
   };
 
-  const rolePolicy = ROLE_POLICIES[role];
-  const frame = probeState.latestFrame;
-  const connBadgeClass =
-    probeState.status === "ONLINE"
-      ? "c4-badge c4-badge-ok"
-      : probeState.status === "PROBING"
-        ? "c4-badge c4-badge-warn"
-        : "c4-badge c4-badge-err";
+  const pol = ROLE_POLICIES[role];
+  const f = probe.frame;
+  const s = probe.snap;
+  const overlay = useMemo(() => extractOrderOverlay(draftJson), [draftJson]);
+  const badge =
+    probe.status === "ONLINE" ? "c4-badge c4-badge-ok"
+      : probe.status === "PROBING" ? "c4-badge c4-badge-warn" : "c4-badge c4-badge-err";
 
   return (
     <main className="c4-shell">
       <header className="c4-header">
         <div>
-          <h1 className="c4-title">PROJECT POLEMOS // C4ISR TACTICAL OPERATIONS CONSOLE</h1>
-          <div className="c4-sub">
-            Multi-Scale Deterministic Wargame Shell | Press Esc to revert unsaved draft edits
-          </div>
+          <h1 className="c4-title">PROJECT POLEMOS // C4ISR TACTICAL CONSOLE</h1>
+          <div className="c4-sub">4-Ring Deterministic Shell (Vincenty + ChaCha8Rng + SL-13 FoW)</div>
         </div>
-        <div className="c4-row-center">
-          <span className="c4-badge c4-badge-ok">
-            2525E Self-Test: {symbologySelfCheckOk ? "PASS" : "FAIL"}
-          </span>
-          <button type="button" className="c4-btn" onClick={handleResetWorkspace}>
-            Reset Console (Esc)
-          </button>
+        <div className="c4-row-center c4-mt0">
+          <span className="c4-badge c4-badge-ok">2525E: {symOk ? "PASS" : "FAIL"}</span>
+          <button type="button" className="c4-btn" onClick={resetAll}>Reset (Esc)</button>
         </div>
       </header>
 
-      <section className="c4-card" aria-labelledby="gateway-bar-heading">
+      <section className="c4-card" aria-labelledby="gw-h">
         <div className="c4-split">
-          <h2 id="gateway-bar-heading" className="c4-h2">
-            Cloud Gateway Live Wire Link (/healthz + Binary PLWS WebSocket)
-          </h2>
-          <span className={connBadgeClass}>{probeState.status}</span>
+          <h2 id="gw-h" className="c4-h2">Cloud Gateway Wire Link (/healthz + /api/v1/status + PLWS WS)</h2>
+          <span className={badge}>{probe.status}</span>
         </div>
-        <div className="c4-row" style={{ marginTop: "0.5rem" }}>
+        <div className="c4-row">
           <div className="c4-field">
-            <label className="c4-label" htmlFor="gateway-url-input">
-              Gateway Origin (default {DEFAULT_GATEWAY_URL})
-            </label>
-            <input
-              id="gateway-url-input"
-              className="c4-input"
-              type="url"
-              value={gatewayDraftUrl}
-              onChange={(e) => setGatewayDraftUrl(e.target.value)}
-            />
+            <label className="c4-label" htmlFor="gw-in">Gateway Origin</label>
+            <input id="gw-in" className="c4-input" type="url" value={draftUrl} onChange={(e) => setDraftUrl(e.target.value)} />
           </div>
-          <button
-            type="button"
-            className="c4-btn c4-btn-primary"
-            onClick={() => {
-              setActiveGatewayUrl(gatewayDraftUrl);
-              setProbeCycle((n) => n + 1);
-            }}
-          >
-            Probe / Reconnect
+          <button type="button" className="c4-btn c4-btn-primary" onClick={() => { setLiveUrl(draftUrl); refresh(); }}>
+            Reconnect
           </button>
-          <button
-            type="button"
-            className="c4-btn"
-            onClick={() => {
-              setGatewayDraftUrl(DEFAULT_GATEWAY_URL);
-              setActiveGatewayUrl(DEFAULT_GATEWAY_URL);
-              setProbeCycle((n) => n + 1);
-            }}
-          >
-            Use 127.0.0.1:8080
+          <button type="button" className="c4-btn" onClick={() => { setDraftUrl(DEFAULT_GATEWAY_URL); setLiveUrl(DEFAULT_GATEWAY_URL); refresh(); }}>
+            :18088
+          </button>
+          <button type="button" className="c4-btn" onClick={() => { setDraftUrl(STANDALONE_GATEWAY_URL); setLiveUrl(STANDALONE_GATEWAY_URL); refresh(); }}>
+            :8080
           </button>
         </div>
         <div className="c4-kv" role="status" aria-live="polite">
-          <span>WS: {probeState.wsEndpoint}</span>
-          <span>PLWS Magic: {frame ? `${frame.magic} (${frame.magicValid ? "VALID" : "MISMATCH"})` : "n/a"}</span>
-          <span>Bytes: {frame ? `${frame.byteLength} B` : "0 B"}</span>
-          <span>Tick: {frame ? frame.tickIndex : "local"}</span>
-          <span>Filter: {frame ? frame.wireFilterMode : rolePolicy.filterMode}</span>
-          <span>SL-13 Wire: {frame ? (frame.fowWireCompliant ? "VERIFIED" : "ALERT") : "ENFORCED"}</span>
+          <span>PLWS: {f ? `${f.magic} (${f.valid ? "VALID" : "ERR"})` : "n/a"}</span>
+          <span>Wire: {f ? `${f.bytes} B` : "0 B"}</span>
+          <span>Tick: {s ? s.tick : f ? f.tick : 0}</span>
+          <span>Wire Tracks: {f ? f.tracks : 0}</span>
+          <span>Wire Truth: {f?.truth != null ? `${f.truth} units` : "OMITTED (SL-13)"}</span>
+          <span>SL-13: {f ? (f.sl13Ok ? "VERIFIED" : "ALERT") : "ENFORCED"}</span>
         </div>
-        <div className={probeState.status === "OFFLINE" ? "c4-banner c4-banner-warn" : "c4-banner"}>
-          {probeState.detail}
-        </div>
+        <div className={probe.status === "OFFLINE" ? "c4-banner c4-banner-warn" : "c4-banner"}>{probe.detail}</div>
       </section>
 
-      <section className="c4-card" aria-labelledby="fow-scale-heading">
-        <h2 id="fow-scale-heading" className="c4-h2">
-          Session Role Fog-of-War &amp; Multi-Scale Resolution
-        </h2>
-        <div className="c4-row" style={{ marginTop: "0.5rem" }}>
+      <section className="c4-card" aria-labelledby="role-h">
+        <div className="c4-row">
           <div className="c4-field">
-            <label className="c4-label" htmlFor="session-role-select">
-              Session Role (RBAC Perceptual Gate)
-            </label>
-            <select
-              id="session-role-select"
-              className="c4-select"
-              value={role}
-              onChange={(e) => setRole(e.target.value as SessionRoleName)}
-            >
-              {SESSION_ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r} ({ROLE_POLICIES[r].filterMode})
-                </option>
-              ))}
+            <label className="c4-label" htmlFor="role-sel">Session Role (RBAC Perceptual Fog-of-War Gate)</label>
+            <select id="role-sel" className="c4-select" value={role} onChange={(e) => setRole(e.target.value as SessionRoleName)}>
+              {SESSION_ROLES.map((r) => <option key={r} value={r}>{r} ({ROLE_POLICIES[r].mode})</option>)}
             </select>
           </div>
           <div className="c4-field">
-            <label className="c4-label" htmlFor="scale-tier-select">
-              Scale Tier (2525E Badge &amp; Solver Tier)
-            </label>
-            <select
-              id="scale-tier-select"
-              className="c4-select"
-              value={scaleTier}
-              onChange={(e) => setScaleTier(e.target.value as ScaleTierName)}
-            >
-              {SCALE_TIERS.map((tier) => (
-                <option key={tier} value={tier}>
-                  {tier}
-                </option>
-              ))}
+            <label className="c4-label" htmlFor="tier-sel">Scale Tier (2525E Badge &amp; Solver Tier)</label>
+            <select id="tier-sel" className="c4-select" value={scaleTier} onChange={(e) => setScaleTier(e.target.value as ScaleTierName)}>
+              {SCALE_TIERS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
         </div>
         <div className="c4-banner">
-          <div>
-            <strong>{rolePolicy.filterMode}:</strong> {rolePolicy.ruleSummary}
-          </div>
-          <div>
-            <strong>{scaleTier}:</strong> {SCALE_DESCRIPTIONS[scaleTier]}
-          </div>
+          <strong>{pol.mode}:</strong> {pol.summary} | <strong>{scaleTier}:</strong> {SCALE_DESCRIPTIONS[scaleTier]}
         </div>
       </section>
 
+      <TheaterMap role={role} scaleTier={scaleTier} selectedId={selected.id} onSelect={setSelected} overlay={overlay} snap={s} />
+
       <div className="c4-grid-two">
-        <TrackTable
-          role={role}
-          scaleTier={scaleTier}
-          selectedTrackId={selectedTrack.id}
-          onSelectTrack={setSelectedTrack}
-          resetSignal={resetSignal}
-        />
-        <OrderConsole
-          role={role}
-          gatewayUrl={activeGatewayUrl}
-          selectedTrack={selectedTrack}
-          resetSignal={resetSignal}
-        />
+        <TrackTable role={role} scaleTier={scaleTier} selectedTrackId={selected.id} onSelectTrack={setSelected} resetSignal={resetSig} />
+        <OrderConsole role={role} gatewayUrl={liveUrl} selectedTrack={selected} resetSignal={resetSig} onDraftChange={setDraftJson} onOrderAdjudicated={refresh} />
       </div>
     </main>
   );

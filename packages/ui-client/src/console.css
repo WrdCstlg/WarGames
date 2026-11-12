@@ -195,3 +195,17 @@ body {
   font-size: 0.75rem;
   color: #adc3da;
 }
+
+.c4-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.55rem;
+  border: 1px solid #21344a;
+  border-radius: 5px;
+}
+.c4-dash { stroke-dasharray: 5 3; }
+.c4-ptr { cursor: pointer; }
+.c4-sec { fill: #4d789f; font-size: 11px; font-weight: 700; }
+.c4-glbl { fill: #6c87a3; font-size: 10px; }
+.c4-mt0 { margin-top: 0; }

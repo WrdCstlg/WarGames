@@ -67,3 +67,22 @@
 {"ts":"2026-11-12T05:31:31.848Z","task_id":"P2-T05","cmd":"cargo test --workspace --release --locked","duration_ms":1099814,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
 {"ts":"2026-11-12T05:34:03.918Z","task_id":"P2-T05","cmd":"cargo build --workspace --release --locked --features desktop-tauri/custom-protocol","duration_ms":151815,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
 {"ts":"2026-11-12T05:34:04.495Z","task_id":"P2-T05","cmd":"node tools/package-release.mjs","duration_ms":390,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
+{"ts":"2026-11-12T08:59:01.804Z","task_id":"DEMO-D013","cmd":"cargo test -p cloud-gateway","duration_ms":2165,"exit_code":0,"dirty_file_count":3,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:01:49.358Z","task_id":"DEMO-D013","cmd":"pnpm lint:boundaries","duration_ms":1207,"exit_code":0,"dirty_file_count":13,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:01:51.277Z","task_id":"DEMO-D013","cmd":"pnpm -r typecheck","duration_ms":1798,"exit_code":0,"dirty_file_count":13,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:01:54.323Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2944,"exit_code":0,"dirty_file_count":13,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:04:13.988Z","task_id":"DEMO-D013","cmd":"pnpm lint:boundaries","duration_ms":1274,"exit_code":0,"dirty_file_count":14,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:04:16.126Z","task_id":"DEMO-D013","cmd":"pnpm -r typecheck","duration_ms":2010,"exit_code":0,"dirty_file_count":14,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:04:18.884Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2640,"exit_code":0,"dirty_file_count":14,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:04:43.277Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2648,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:05:12.103Z","task_id":"DEMO-D013","cmd":"pnpm lint:boundaries","duration_ms":1250,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:05:14.842Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2629,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:06:14.877Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2518,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:06:54.892Z","task_id":"DEMO-D013","cmd":"pnpm lint:boundaries","duration_ms":1199,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:06:57.443Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2448,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:16.843Z","task_id":"DEMO-D013","cmd":"pnpm lint:boundaries","duration_ms":1085,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:19.634Z","task_id":"DEMO-D013","cmd":"pnpm -r build","duration_ms":2678,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:36.533Z","task_id":"DEMO-D013","cmd":"cargo fmt --all -- --check","duration_ms":185,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:38.050Z","task_id":"DEMO-D013","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":1410,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:38.384Z","task_id":"DEMO-D013","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":239,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T09:07:45.346Z","task_id":"DEMO-D013","cmd":"cargo test --workspace","duration_ms":6851,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}

@@ -93,12 +93,8 @@ export function describeSidc2525e(
   sidc: string,
   scaleTier: ScaleTierName = "Tactical"
 ): Sidc2525eDescriptor {
-  if (!isValidSidc2525e(sidc)) {
-    throw new Error(`Invalid MIL-STD-2525E SIDC format: ${sidc}`);
-  }
-  if (!VALID_SCALES.includes(scaleTier)) {
-    throw new Error(`Invalid scale tier: ${String(scaleTier)}`);
-  }
+  if (!isValidSidc2525e(sidc)) throw new Error(`Bad SIDC: ${sidc}`);
+  if (!VALID_SCALES.includes(scaleTier)) throw new Error(`Bad tier: ${String(scaleTier)}`);
   const idCode = sidc.charAt(3);
   const affiliation: SidcAffiliation =
     idCode === "3" || idCode === "2"
@@ -148,48 +144,22 @@ function renderFrameGeometry(shape: SidcFrameShape, fill: string): string {
   }
 }
 
-function renderDomainGlyph(domain: SidcDomain, entityPrefix: string): string {
-  if (domain === "Air") {
-    return `<path d="M22,36 L32,26 L42,36" fill="none" stroke="#0b1017" stroke-width="2.2"/>`;
-  }
-  if (domain === "Space") {
-    return `<polygon points="32,23 39,38 32,34 25,38" fill="#0b1017"/><circle cx="32" cy="21" r="1.8" fill="#0b1017"/>`;
-  }
-  if (domain === "SeaSurface") {
-    return `<path d="M22,34 L42,34 L38,39 L26,39 Z M32,25 L32,34" fill="none" stroke="#0b1017" stroke-width="2"/>`;
-  }
-  if (domain === "Subsurface") {
-    return `<path d="M22,31 Q32,39 42,31 M32,25 L32,34" fill="none" stroke="#0b1017" stroke-width="2"/>`;
-  }
-  if (entityPrefix === "1211") {
-    return `<rect x="21" y="27" width="22" height="10" rx="5" fill="none" stroke="#0b1017" stroke-width="2"/>`;
-  }
-  return `<path d="M18,23 L46,41 M46,23 L18,41" stroke="#0b1017" stroke-width="1.9"/>`;
+function renderDomainGlyph(domain: SidcDomain, prefix: string): string {
+  const s = 'fill="none" stroke="#0b1017" stroke-width="2"';
+  if (domain === "Air") return `<path d="M22,36 L32,26 L42,36" ${s}/>`;
+  if (domain === "Space") return `<polygon points="32,23 39,38 32,34 25,38" fill="#0b1017"/><circle cx="32" cy="21" r="1.8" fill="#0b1017"/>`;
+  if (domain === "SeaSurface") return `<path d="M22,34 L42,34 L38,39 L26,39 Z M32,25 L32,34" ${s}/>`;
+  if (domain === "Subsurface") return `<path d="M22,31 Q32,39 42,31 M32,25 L32,34" ${s}/>`;
+  if (prefix === "1211") return `<rect x="21" y="27" width="22" height="10" rx="5" ${s}/>`;
+  return `<path d="M18,23 L46,41 M46,23 L18,41" ${s}/>`;
 }
 
-/**
- * Pure deterministic MIL-STD-2525E SVG badge renderer free of DOM or random state.
- */
-export function renderSidc2525eSvg(
-  sidc: string,
-  scaleTier: ScaleTierName = "Tactical"
-): string {
-  const desc = describeSidc2525e(sidc, scaleTier);
-  const scaleTag = scaleTier === "Tactical" ? "TAC" : scaleTier === "Operational" ? "OPR" : "STR";
-  const label = `${desc.affiliation} ${desc.domain} ${desc.echelon} (${scaleTier})`;
-  const pipMarkup = desc.echelonPip
-    ? `<text x="32" y="12" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#dce6f2">${desc.echelonPip}</text>`
-    : "";
-
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="${label}">`,
-    `<rect x="1" y="1" width="62" height="62" rx="6" fill="#101823" stroke="#26384d" stroke-width="1.2"/>`,
-    pipMarkup,
-    renderFrameGeometry(desc.frameShape, desc.fillColorHex),
-    renderDomainGlyph(desc.domain, sidc.slice(10, 14)),
-    `<text x="32" y="59" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#93adc8">${scaleTag}</text>`,
-    `</svg>`,
-  ].join("");
+export function renderSidc2525eSvg(sidc: string, scaleTier: ScaleTierName = "Tactical"): string {
+  const d = describeSidc2525e(sidc, scaleTier);
+  const tag = scaleTier === "Tactical" ? "TAC" : scaleTier === "Operational" ? "OPR" : "STR";
+  const txt = 'text-anchor="middle" font-family="monospace" font-weight="700"';
+  const pip = d.echelonPip ? `<text x="32" y="12" ${txt} font-size="9" fill="#dce6f2">${d.echelonPip}</text>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="${d.affiliation} ${d.domain} ${d.echelon}"><rect x="1" y="1" width="62" height="62" rx="6" fill="#101823" stroke="#26384d"/>${pip}${renderFrameGeometry(d.frameShape, d.fillColorHex)}${renderDomainGlyph(d.domain, sidc.slice(10, 14))}<text x="32" y="59" ${txt} font-size="8" fill="#93adc8">${tag}</text></svg>`;
 }
 
 /**
@@ -197,27 +167,21 @@ export function renderSidc2525eSvg(
  */
 export function verifySymbologyInvariants(): boolean {
   if (isValidSidc2525e("") || isValidSidc2525e("100310") || isValidSidc2525e("1003100016121100000!")) {
-    throw new Error("Symbology invariant failed: malformed SIDC accepted");
+    throw new Error("bad SIDC accepted");
   }
   const bn = describeSidc2525e("10031000161211000000", "Operational");
-  if (
-    bn.affiliation !== "FRIEND" ||
-    bn.domain !== "Land" ||
-    bn.echelon !== "BATTALION" ||
-    bn.frameShape !== "RECTANGLE" ||
-    bn.fillColorHex !== "#80E0FF"
-  ) {
-    throw new Error("Symbology invariant failed: Friend Land Battalion decoding mismatch");
+  if (bn.affiliation !== "FRIEND" || bn.domain !== "Land" || bn.echelon !== "BATTALION" || bn.frameShape !== "RECTANGLE" || bn.fillColorHex !== "#80E0FF") {
+    throw new Error("Friend Bn mismatch");
   }
-  const hostileAir = describeSidc2525e("10060100151101000000", "Tactical");
-  if (hostileAir.affiliation !== "HOSTILE" || hostileAir.domain !== "Air" || hostileAir.frameShape !== "UPPER_ARCH") {
-    throw new Error("Symbology invariant failed: Hostile Air decoding mismatch");
+  const air = describeSidc2525e("10060100151101000000", "Tactical");
+  if (air.affiliation !== "HOSTILE" || air.domain !== "Air" || air.frameShape !== "UPPER_ARCH") {
+    throw new Error("Hostile Air mismatch");
   }
   const svgA = renderSidc2525eSvg("10031000161211000000", "Tactical");
   const svgB = renderSidc2525eSvg("10031000161211000000", "Tactical");
-  const svgStrategic = renderSidc2525eSvg("10031000161211000000", "Strategic");
-  if (svgA !== svgB || !svgA.startsWith("<svg") || !svgA.includes("#80E0FF") || svgA === svgStrategic) {
-    throw new Error("Symbology invariant failed: SVG renderer determinism or scale badge check failed");
+  const svgS = renderSidc2525eSvg("10031000161211000000", "Strategic");
+  if (svgA !== svgB || !svgA.startsWith("<svg") || !svgA.includes("#80E0FF") || svgA === svgS) {
+    throw new Error("SVG determinism mismatch");
   }
   return true;
 }

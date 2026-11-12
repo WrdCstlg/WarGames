@@ -13,121 +13,124 @@ export interface OrderConsoleProps {
   readonly gatewayUrl: string;
   readonly selectedTrack: TacticalTrackEntry;
   readonly resetSignal: number;
+  readonly onDraftChange: (rawJson: string) => void;
+  readonly onOrderAdjudicated: () => void;
 }
 
 export function OrderConsole(props: OrderConsoleProps): React.JSX.Element {
-  const { role, gatewayUrl, selectedTrack, resetSignal } = props;
-  const [orderText, setOrderText] = useState<string>(() =>
-    JSON.stringify(buildOrderTemplate("MoveOrder", role, selectedTrack), null, 2)
+  const { role, gatewayUrl, selectedTrack, resetSignal, onDraftChange, onOrderAdjudicated } = props;
+  const [seq, setSeq] = useState<number>(1);
+  const [text, setText] = useState<string>(() =>
+    JSON.stringify(buildOrderTemplate("MoveOrder", role, selectedTrack, 1), null, 2)
   );
-  const [dispatchStatus, setDispatchStatus] = useState<string>(
-    "Ready for C-BML validation or gateway dispatch."
-  );
+  const [msg, setMsg] = useState<string>("Ready for C-BML validation and gateway adjudication.");
   const abortRef = useRef<AbortController | null>(null);
 
+  const sync = (next: string): void => {
+    setText(next);
+    onDraftChange(next);
+  };
+
   useEffect(() => {
-    setOrderText(JSON.stringify(buildOrderTemplate("MoveOrder", role, selectedTrack), null, 2));
-    setDispatchStatus("Draft synced to selected track and role.");
-  }, [role, selectedTrack, resetSignal]);
+    const next = JSON.stringify(buildOrderTemplate("MoveOrder", role, selectedTrack, 1), null, 2);
+    setText(next);
+    onDraftChange(next);
+    setMsg("Synced to selected track and RBAC role.");
+  }, [role, selectedTrack, resetSignal, onDraftChange]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const errors = validateCbmlOrderJson(orderText);
-  const policy = ROLE_POLICIES[role];
+  const errs = validateCbmlOrderJson(text);
+  const pol = ROLE_POLICIES[role];
 
-  const loadKind = (kind: "MoveOrder" | "EngageOrder"): void => {
-    setOrderText(JSON.stringify(buildOrderTemplate(kind, role, selectedTrack), null, 2));
-  };
+  const load = (k: "MoveOrder" | "EngageOrder"): void =>
+    sync(JSON.stringify(buildOrderTemplate(k, role, selectedTrack, seq), null, 2));
 
-  const handleDispatch = (): void => {
-    const endpoints = resolveGatewayEndpoints(gatewayUrl, DEFAULT_RUN_ID, role);
-    if (!endpoints) {
-      setDispatchStatus("Invalid gateway URL; draft preserved locally.");
+  const send = (body: string, stepSeq: boolean): void => {
+    const ep = resolveGatewayEndpoints(gatewayUrl, DEFAULT_RUN_ID, role);
+    if (!ep) {
+      setMsg("Invalid gateway URL.");
       return;
     }
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
-    const timer = globalThis.setTimeout(() => ctrl.abort(), 3500);
-    setDispatchStatus(`POST ${endpoints.ordersUrl}...`);
-    void fetch(endpoints.ordersUrl, {
+    const t = globalThis.setTimeout(() => ctrl.abort(), 3500);
+    setMsg(`POST ${ep.orders}...`);
+    void fetch(ep.orders, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: orderText,
+      body,
       signal: ctrl.signal,
     })
       .then(async (res) => {
-        globalThis.clearTimeout(timer);
-        const body = await res.text();
-        setDispatchStatus(`HTTP ${res.status}: ${body.slice(0, 120) || res.statusText}`);
+        globalThis.clearTimeout(t);
+        const raw = await res.text();
+        if (res.ok) {
+          const j = JSON.parse(raw) as {
+            code?: string;
+            data?: { tick_index?: number; engagements_recorded?: number; state_sha256_hex?: string };
+          };
+          const d = j.data;
+          setMsg(
+            `HTTP 200 ${j.code ?? "OK"} | Tick #${d?.tick_index ?? 0} | Salvo Hits: ${d?.engagements_recorded ?? 0} | SHA: ${(d?.state_sha256_hex ?? "").slice(0, 12)}...`
+          );
+          if (stepSeq) {
+            setSeq((n) => n + 1);
+            onOrderAdjudicated();
+          }
+        } else {
+          setMsg(`HTTP ${res.status}: ${raw.slice(0, 110)}`);
+        }
       })
       .catch(() => {
-        globalThis.clearTimeout(timer);
-        setDispatchStatus("Gateway offline; validated C-BML draft preserved locally.");
+        globalThis.clearTimeout(t);
+        setMsg("Gateway offline; draft preserved.");
       });
   };
 
   return (
-    <section className="c4-card" aria-labelledby="order-console-heading">
+    <section className="c4-card" aria-labelledby="ord-h">
       <div className="c4-split">
-        <h2 id="order-console-heading" className="c4-h2">
-          C-BML Order Preview &amp; Validator
-        </h2>
-        <span className={errors.length === 0 ? "c4-badge c4-badge-ok" : "c4-badge c4-badge-err"}>
-          {errors.length === 0 ? "SCHEMA VALID" : `${errors.length} ISSUE(S)`}
+        <h2 id="ord-h" className="c4-h2">C-BML Order Adjudicator &amp; Validator</h2>
+        <span className={errs.length === 0 ? "c4-badge c4-badge-ok" : "c4-badge c4-badge-err"}>
+          {errs.length === 0 ? "SCHEMA VALID" : `${errs.length} ISSUE(S)`}
         </span>
       </div>
 
       <div className="c4-row-center">
-        <button type="button" className="c4-btn" onClick={() => loadKind("MoveOrder")}>
-          MoveOrder Template
-        </button>
-        <button type="button" className="c4-btn" onClick={() => loadKind("EngageOrder")}>
-          EngageOrder Template
-        </button>
-        <button type="button" className="c4-btn" onClick={() => loadKind("MoveOrder")}>
-          Reset Draft (Esc)
+        <button type="button" className="c4-btn" onClick={() => load("MoveOrder")}>MoveOrder</button>
+        <button type="button" className="c4-btn" onClick={() => load("EngageOrder")}>EngageOrder (Salvo)</button>
+        <button type="button" className="c4-btn" onClick={() => send('{"tamper":1}', false)}>
+          Probe 422/403 Gate
         </button>
       </div>
 
-      <div className="c4-field" style={{ marginTop: "0.5rem" }}>
-        <label className="c4-label" htmlFor="cbml-order-textarea">
-          C-BML OrderEnvelope JSON (Draft 2020-12 Grammar)
-        </label>
+      <div className="c4-field">
+        <label className="c4-label" htmlFor="cbml-txt">C-BML OrderEnvelope JSON (Ring 1A Gate)</label>
         <textarea
-          id="cbml-order-textarea"
+          id="cbml-txt"
           className="c4-textarea"
-          value={orderText}
-          onChange={(e) => setOrderText(e.target.value)}
-          aria-invalid={errors.length > 0}
+          value={text}
+          onChange={(e) => sync(e.target.value)}
+          aria-invalid={errs.length > 0}
         />
       </div>
 
-      {errors.length > 0 && (
+      {errs.length > 0 && (
         <ul className="c4-banner c4-banner-warn">
-          {errors.map((err) => (
-            <li key={err}>{err}</li>
-          ))}
+          {errs.map((er) => <li key={er}>{er}</li>)}
         </ul>
       )}
-      {!policy.canIssueOrders && (
-        <div className="c4-banner c4-banner-warn">
-          Observer Role ({role}): preview active; live order transmit blocked by RBAC.
-        </div>
+      {!pol.canOrder && (
+        <div className="c4-banner c4-banner-warn">Observer ({role}): read-only RBAC (HTTP 403).</div>
       )}
 
       <div className="c4-row-center">
-        <button
-          type="button"
-          className="c4-btn c4-btn-primary"
-          disabled={errors.length > 0 || !policy.canIssueOrders}
-          onClick={handleDispatch}
-        >
+        <button type="button" className="c4-btn c4-btn-primary" disabled={errs.length > 0 || !pol.canOrder} onClick={() => send(text, true)}>
           Transmit Order
         </button>
-        <span className="c4-sub" role="status" aria-live="polite">
-          {dispatchStatus}
-        </span>
+        <span className="c4-sub" role="status">{msg}</span>
       </div>
     </section>
   );

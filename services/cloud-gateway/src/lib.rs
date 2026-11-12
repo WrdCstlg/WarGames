@@ -25,6 +25,7 @@ use tokio::sync::RwLock;
 pub mod api;
 pub mod config;
 pub mod cors;
+pub mod theater_seed;
 pub use config::{execute_local_healthcheck, resolve_gateway_bind_addr, DEFAULT_GATEWAY_BIND};
 
 fn map_wire_scale_tier(tier: SimulationScaleTier) -> wire::ScaleTier {
@@ -197,13 +198,7 @@ pub struct GatewayAppState {
 
 impl Default for GatewayAppState {
     fn default() -> Self {
-        Self {
-            world: Arc::new(RwLock::new(DeterministicWorldEcs::new(
-                "cloud-theater-01",
-                0xABCD_1234_5678_90EF,
-            ))),
-            tracks: Arc::new(RwLock::new(Vec::new())),
-        }
+        theater_seed::build_seeded_theater_state()
     }
 }
 

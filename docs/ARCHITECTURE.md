@@ -28,9 +28,11 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `AfterActionAnalyticsEngine`: `crates/sim-analytics/src/analytics.rs`
 - `CloudGatewayService`: `services/cloud-gateway/src/lib.rs`
 - `GatewayRestApiRouter`: `services/cloud-gateway/src/api.rs`
+- `TheaterSeedBuilder`: `services/cloud-gateway/src/theater_seed.rs`
 - `DesktopTauriShell`: `apps/desktop-tauri/src/lib.rs`
 - `Symbology2525eDecoder`: `packages/symbology-msdl/src/index.ts`
 - `UiClientShell`: `packages/ui-client/src/App.tsx`
+- `TheaterMapCop`: `packages/ui-client/src/TheaterMap.tsx`
 
 ```mermaid
 classDiagram
@@ -127,6 +129,14 @@ classDiagram
         <<Ring 3: packages/ui-client/src/App.tsx>>
         +C4ISR Tactical Console & PLWS Inspector
     }
+    class TheaterSeedBuilder {
+        <<Ring 3: services/cloud-gateway/src/theater_seed.rs>>
+        +build_seeded_theater_state() GatewayAppState
+    }
+    class TheaterMapCop {
+        <<Ring 3: packages/ui-client/src/TheaterMap.tsx>>
+        +WGS-84 Suwalki COP & Vector Overlay
+    }
 
     OrderAndConservationValidators "1" --> "1" PolemosSchemas : validates against
     DeterministicWorldEcs "1" *-- "1" WaypointKinematics : delegates maneuver
@@ -141,11 +151,13 @@ classDiagram
     OperationalAndTelemetryStores "1" --> "1" DeterministicWorldEcs : persists telemetry
     AfterActionAnalyticsEngine "1" --> "1" OperationalAndTelemetryStores : OLAP p50/p90 & LER
     CloudGatewayService "1" *-- "1" GatewayRestApiRouter : mounts /api/v1/*
+    CloudGatewayService "1" *-- "1" TheaterSeedBuilder : seeds default theater
     CloudGatewayService "1" --> "1" DeterministicWorldEcs : reads state under RwLock
     CloudGatewayService "1" --> "1" PolemosSchemas : emits PLWS FlatBuffers
     GatewayRestApiRouter "1" --> "1" OrderAndConservationValidators : gates POST /api/v1/orders
     GatewayRestApiRouter "1" --> "1" DeterministicWorldEcs : adjudicates & steps tick
     DesktopTauriShell "1" --> "1" DeterministicWorldEcs : async IPC orchestration
+    UiClientShell "1" *-- "1" TheaterMapCop : renders WGS-84 COP
     UiClientShell "1" --> "1" Symbology2525eDecoder : renders 2525E SVG frames
     UiClientShell "1..*" --> "1" GatewayRestApiRouter : REST status & C-BML orders
     UiClientShell "1..*" --> "1" CloudGatewayService : WebSocket /ws/sim/:run_id

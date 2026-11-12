@@ -134,3 +134,16 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 - Tightened `.quality/thresholds.json` (`Logic.max_lines.N`: `435 -> 300` at `current_p75 = 278`, `services/cloud-gateway/src/lib.rs` `B_f`: `457 -> 455`, untouched `packages/schemas/src/lib.rs` `B_f = 435`, `View` `last_p75 = 183`, `workspace_test_pass_floor`: `26 -> 44`) and synchronized `AGENTS.md` `P-5`/`P-12` (`node tools/check-ratchets.mjs` -> `0` violations).
 - Verified full CI/CD and DevSecOps sweep: `pnpm lint:boundaries`, `pnpm -r typecheck`, `pnpm -r build` (`248,810 B` UI JS bundle), `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `wasm32-unknown-unknown` Ring 0/1 check, `cargo test --workspace` + `cargo test --workspace --release --locked` (`44 passed; 0 failed`), LTO `--release --locked --features desktop-tauri/custom-protocol` build + `node tools/package-release.mjs` (`11` artifacts), `actionlint` (`Exit 0`), `osv-scanner` (`Exit 0`), and `gitleaks` (`Exit 0`).
 - Deployed live local Docker Compose stack (`polemos-postgres-timescale` healthy on `127.0.0.1:15432` avoiding Windows `winnat` `55391..55490` port exclusion, and `polemos-cloud-gateway` healthy on `127.0.0.1:18088` as `uid=10001`) and verified `/healthz` (`200`), fail-closed `/api/v1/status` (`400`), `SL-13` `BlueCommand` vs `WhiteCellAdjudicator` status filtering (`200`), invalid `POST /api/v1/orders` (`422`, SHA-256 unchanged), and binary `PLWS` WebSocket stream (`120 B`).
+
+
+---
+
+## Checkpoint: 2026-11-12T04:10:00-05:00 (Seeded Suwalki/Baltic Live Theater & Interactive C4ISR COP Ready -- `D-013`)
+
+### 1. Governance & SHA-256 Backups (`R-BACKUP-FIRST`)
+- Backed up `AGENTS.md`, `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION_LEDGER.md`, `.polemos-ops/state.json`, and `.quality/thresholds.json` outside the repository with verified SHA-256 parity prior to `D-013` edits.
+- Appended `D-013 / ADR-0013` to `memory/DECISION_LOG.md`.
+
+### 2. Backend Theater Seed & Interactive WGS-84 COP (`D-013`)
+- Authored `services/cloud-gateway/src/theater_seed.rs` seeding `GatewayAppState::default()` with 6 multi-domain units (`101`, `102`, `401` Blue; `7001`, `201` Red; `301` GreenNeutral), calibrated weapon profiles (`SKU-120MM-APFSDS`, `SKU-152MM-KRASNOPOL`, `SKU-AIM120D`), and 4 noisy sensor tracks distinct from opposing ground-truth coordinates (`TheaterSeedMutationBrokenExit=101 -> 0`).
+- Added zero-dependency interactive WGS-84 Baltic/Suwalki Tactical COP SVG (`packages/ui-client/src/TheaterMap.tsx`), aligned `DEFAULT_GATEWAY_URL` to `http://127.0.0.1:18088`, wired live `/api/v1/status` SHA-256 + `truth_entity_count` inspection and post-adjudication auto-refresh, and tightened `.quality/thresholds.json` (`services/cloud-gateway/src/lib.rs` `B_f: 455 -> 450`, `View last_p75: 183 -> 157`, `workspace_test_pass_floor: 44 -> 46`, `ui_bundle_js_bytes = 249,992 / 250,000 B`).

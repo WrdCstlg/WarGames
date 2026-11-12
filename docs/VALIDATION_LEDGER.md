@@ -220,3 +220,18 @@
   4. `GET /api/v1/status?role=WhiteCellAdjudicator` -> `200 OK` (`filter_mode = "WhiteCellGroundTruth"`, `truth_entity_count = 0`).
   5. `POST /api/v1/orders?role=BlueCommand` (invalid C-BML JSON) -> `422 Unprocessable Entity` (`BAD_CBML`), `state_sha256_hex` verified unchanged (`7ab7093fd865731dacb6a53e6d790bd318ba1f7ca4e0fd07c3ab24987343268e`).
   6. `WS ws://127.0.0.1:18088/ws/sim/live-deploy?role=BlueCommand` -> `120`-byte binary FlatBuffers frame with `file_identifier = "PLWS"`.
+
+
+---
+
+# Project Polemos -- Live Demonstration COP & Seeded Theater Ledger (`D-013`)
+
+## Demonstration Summary (`D-013`)
+- **Status:** `PASS`
+- **Decision Reference:** `D-013 / ADR-0013` (`memory/DECISION_LOG.md`)
+- **Seeded Backend & UI Modules:** `services/cloud-gateway/src/theater_seed.rs` (`8 passed; 0 failed`, `R-MUTATION-PROOF`: `TheaterSeedMutationBrokenExit=101 -> 0`) and `packages/ui-client/src/TheaterMap.tsx` + live `/api/v1/status` / `PLWS` sync (`DEFAULT_GATEWAY_URL = "http://127.0.0.1:18088"`).
+- **Tightened `D-H13` Ratchets (`node tools/check-ratchets.mjs` -> `0` violations):**
+  - `services/cloud-gateway/src/lib.rs` `B_f`: lowered `455 -> 450`.
+  - `View.max_lines.last_p75`: lowered `183 -> 157` (`files_over_N = 0`).
+  - `ui_bundle_js_bytes`: `249,992 / 250,000 B`.
+  - `workspace_rust_tests`: `46 / 46` (floor raised `44 -> 46`).
