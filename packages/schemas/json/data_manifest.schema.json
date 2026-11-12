@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/data_manifest.schema.json",
+  "title": "DataManifest",
+  "description": "Hash-pinned dataset provenance and redistribution gate manifest (GW-T01 / GWS-2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "generated_at",
+    "selection_rule",
+    "datasets"
+  ],
+  "properties": {
+    "manifest_version": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "minLength": 10 },
+    "selection_rule": {
+      "type": "string",
+      "enum": ["TierPrecedenceMostRecent", "EnvelopeSpanningAllSources"]
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dataset_id",
+          "source_name",
+          "source_version",
+          "source_uri",
+          "license_tier",
+          "commercial_build_allowed",
+          "redistribution_allowed",
+          "storage_scope",
+          "sha256_hex",
+          "attribution_notice"
+        ],
+        "properties": {
+          "dataset_id": { "type": "string", "minLength": 1 },
+          "source_name": { "type": "string", "minLength": 1 },
+          "source_version": { "type": "string", "minLength": 1 },
+          "source_uri": { "type": "string", "minLength": 1 },
+          "license_tier": {
+            "type": "string",
+            "enum": [
+              "PUBLIC_DOMAIN",
+              "CC0",
+              "ODbL",
+              "CC_BY",
+              "CC_BY_SA",
+              "NON_COMMERCIAL_RESTRICTED",
+              "PERMISSION_REQUIRED",
+              "PROPRIETARY_SUBSCRIPTION"
+            ]
+          },
+          "commercial_build_allowed": { "type": "boolean" },
+          "redistribution_allowed": { "type": "boolean" },
+          "storage_scope": {
+            "type": "string",
+            "enum": ["BUNDLED", "LOCAL_ONLY"]
+          },
+          "sha256_hex": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "attribution_notice": { "type": "string", "minLength": 1 },
+          "download_instructions": { "type": "string" }
+        }
+      }
+    }
+  }
+}

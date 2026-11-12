@@ -116,3 +116,10 @@
 {"ts":"2026-11-12T15:43:41.384Z","task_id":"WARGAME-D014","cmd":"node tools/check-ratchets.mjs","duration_ms":123,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
 {"ts":"2026-11-12T23:32:37.469Z","task_id":"GW-T00","cmd":"node tools/check-ratchets.mjs","duration_ms":208,"exit_code":0,"dirty_file_count":1,"head_sha":"ba2802b"}
 {"ts":"2026-11-12T23:34:59.966Z","task_id":"GW-T00","cmd":"node tools/check-ratchets.mjs","duration_ms":162,"exit_code":0,"dirty_file_count":6,"head_sha":"ba2802b"}
+{"ts":"2026-11-12T23:41:32.801Z","task_id":"GW-T01","cmd":"cargo test -p data-ingest --test phase9_schemas_and_migrations","duration_ms":43271,"exit_code":101,"dirty_file_count":14,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:43:50.987Z","task_id":"GW-T01","cmd":"cargo test -p data-ingest --test phase9_schemas_and_migrations","duration_ms":24353,"exit_code":101,"dirty_file_count":15,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:46:05.814Z","task_id":"GW-T01","cmd":"cargo test -p data-ingest --test phase9_schemas_and_migrations","duration_ms":25021,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:46:09.824Z","task_id":"GW-T01","cmd":"cargo check -p polemos-schemas --target wasm32-unknown-unknown","duration_ms":3545,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:46:16.847Z","task_id":"GW-T01","cmd":"pnpm lint:boundaries","duration_ms":6425,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:46:23.233Z","task_id":"GW-T01","cmd":"pnpm -r typecheck","duration_ms":5955,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:46:23.999Z","task_id":"GW-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":437,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}

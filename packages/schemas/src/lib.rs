@@ -7,6 +7,12 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+pub mod coalition;
+pub mod coalition_scenario;
+pub mod coalition_validators;
+pub use coalition::*;
+pub use coalition_validators::*;
+
 #[rustfmt::skip]
 #[allow(
     unsafe_code,
@@ -200,30 +206,6 @@ pub fn validate_cbml_order_json(
     }
 
     Ok(envelope)
-}
-
-/// Validates a raw SISO MSDL JSON string against `msdl_scenario.schema.json`.
-pub fn validate_msdl_scenario_json(
-    raw_json: &str,
-) -> Result<serde_json::Value, SchemaValidationError> {
-    let instance: serde_json::Value = serde_json::from_str(raw_json)
-        .map_err(|e| SchemaValidationError::InvalidJsonSyntax(e.to_string()))?;
-
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let schema_val: serde_json::Value =
-            serde_json::from_str(MSDL_SCENARIO_SCHEMA_JSON).expect("valid embedded msdl schema");
-        let validator = jsonschema::validator_for(&schema_val)
-            .expect("compile msdl_scenario.schema.json validator");
-        let mut errors = validator.iter_errors(&instance);
-        if let Some(first_err) = errors.next() {
-            return Err(SchemaValidationError::SchemaViolation(
-                first_err.to_string(),
-            ));
-        }
-    }
-
-    Ok(instance)
 }
 
 /// Serializes a validated `CbmlOrderEnvelope` into a FlatBuffers `OrderEnvelope` binary buffer.

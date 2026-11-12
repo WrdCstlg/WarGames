@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/country_profile.schema.json",
+  "title": "CountryProfile",
+  "description": "Sovereign state multi-realm capability and deterrence profile (Tellis MR-1110 + COW CINC + D-019 Deterrence)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iso3",
+    "name",
+    "region",
+    "capital_lat_deg",
+    "capital_lon_deg",
+    "as_of_year",
+    "national_resources",
+    "national_performance",
+    "military_capability",
+    "service_branches",
+    "deterrence_posture"
+  ],
+  "properties": {
+    "iso3": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "region": { "type": "string", "minLength": 1 },
+    "cow_ccode": { "type": ["integer", "null"], "minimum": 1, "maximum": 999 },
+    "gw_code": { "type": ["integer", "null"], "minimum": 1, "maximum": 999 },
+    "capital_lat_deg": { "type": "number", "minimum": -90.0, "maximum": 90.0 },
+    "capital_lon_deg": { "type": "number", "minimum": -180.0, "maximum": 180.0 },
+    "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+    "is_stale_snapshot": { "type": "boolean" },
+    "national_resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["population", "gdp_usd"],
+      "properties": {
+        "population": { "$ref": "#/$defs/SourcedValue" },
+        "gdp_usd": { "$ref": "#/$defs/SourcedValue" },
+        "urban_population": { "$ref": "#/$defs/SourcedValue" },
+        "iron_steel_tons": { "$ref": "#/$defs/SourcedValue" },
+        "primary_energy_pec": { "$ref": "#/$defs/SourcedValue" }
+      }
+    },
+    "national_performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mobilization_capacity", "c2_readiness_index"],
+      "properties": {
+        "mobilization_capacity": { "$ref": "#/$defs/SourcedValue" },
+        "c2_readiness_index": { "$ref": "#/$defs/SourcedValue" }
+      }
+    },
+    "military_capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active_personnel", "military_expenditure_pct_gdp"],
+      "properties": {
+        "active_personnel": { "$ref": "#/$defs/SourcedValue" },
+        "reserve_personnel": { "$ref": "#/$defs/SourcedValue" },
+        "military_expenditure_usd": { "$ref": "#/$defs/SourcedValue" },
+        "military_expenditure_pct_gdp": { "$ref": "#/$defs/SourcedValue" },
+        "cinc_score": { "$ref": "#/$defs/SourcedValue" }
+      }
+    },
+    "service_branches": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "deterrence_posture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "posture",
+        "existential_threat_threshold",
+        "doctrine_note",
+        "source_id",
+        "locator",
+        "retrieved_on"
+      ],
+      "properties": {
+        "posture": {
+          "type": "string",
+          "enum": ["IndependentDeterrent", "ExtendedUmbrella", "ConventionalOnly"]
+        },
+        "umbrella_guarantor_iso3": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{3}$"
+        },
+        "existential_threat_threshold": { "$ref": "#/$defs/SourcedValue" },
+        "doctrine_note": { "type": "string", "minLength": 1 },
+        "source_id": { "type": "string", "minLength": 1 },
+        "locator": { "type": "string", "minLength": 1 },
+        "retrieved_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "competing_estimates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field_key", "estimate"],
+        "properties": {
+          "field_key": { "type": "string", "minLength": 1 },
+          "estimate": { "$ref": "#/$defs/SourcedValue" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "SourcedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "low",
+        "high",
+        "source_id",
+        "locator",
+        "retrieved_on",
+        "confidence",
+        "tier"
+      ],
+      "properties": {
+        "value": { "type": "number" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "source_id": { "type": "string", "minLength": 1 },
+        "locator": { "type": "string", "minLength": 1 },
+        "retrieved_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "confidence": { "type": "string", "enum": ["Low", "Likely", "High"] },
+        "tier": {
+          "type": "string",
+          "enum": ["BUNDLED", "LOCAL_IMPORT", "INSTITUTION_IMPORT", "ANALYST_AUTHORED"]
+        },
+        "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

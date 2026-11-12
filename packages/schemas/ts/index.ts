@@ -1,4 +1,5 @@
 export * as Wire from "./generated/polemos/wire.js";
+export * from "./coalition.js";
 
 export interface GeoCoordWgs84Dto {
   readonly lat_deg: number;

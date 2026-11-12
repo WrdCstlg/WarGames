@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/coalition_scenario.schema.json",
+  "title": "CoalitionScenario",
+  "description": "Multi-state conventional coalition wargame scenario with UNCLASSIFIED MSDL guard and SourcedValue assumptions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario_id",
+    "name",
+    "security_classification",
+    "session_purpose",
+    "theater_ref",
+    "start_date",
+    "as_of_year",
+    "master_seed",
+    "sides",
+    "neutrals",
+    "data_manifest"
+  ],
+  "properties": {
+    "scenario_id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "security_classification": { "const": "UNCLASSIFIED" },
+    "session_purpose": {
+      "type": "string",
+      "enum": [
+        "SystemExploration",
+        "Innovation",
+        "AlternativeConditions",
+        "Evaluation"
+      ]
+    },
+    "theater_ref": { "type": "string", "minLength": 1 },
+    "start_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+    "is_backcast": { "type": "boolean" },
+    "historical_comparison_note": { "type": "string" },
+    "master_seed": { "type": "integer", "minimum": 0 },
+    "sides": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side_id",
+          "name",
+          "faction_id",
+          "lead_nation",
+          "members",
+          "commitments",
+          "interoperability_factor",
+          "will_to_fight_breakpoint"
+        ],
+        "properties": {
+          "side_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "faction_id": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "lead_nation": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          "commitments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["iso3", "front_id", "equipment_class", "committed_share"],
+              "properties": {
+                "iso3": { "type": "string", "pattern": "^[A-Z]{3}$" },
+                "front_id": { "type": "string", "minLength": 1 },
+                "equipment_class": { "type": "string", "minLength": 1 },
+                "committed_share": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+              }
+            }
+          },
+          "interoperability_factor": { "$ref": "#/$defs/SourcedValue" },
+          "will_to_fight_breakpoint": { "$ref": "#/$defs/SourcedValue" }
+        }
+      }
+    },
+    "neutrals": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z]{3}$" }
+    },
+    "data_manifest": { "$ref": "#/$defs/DataManifestRef" }
+  },
+  "$defs": {
+    "SourcedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "low",
+        "high",
+        "source_id",
+        "locator",
+        "retrieved_on",
+        "confidence",
+        "tier"
+      ],
+      "properties": {
+        "value": { "type": "number" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "source_id": { "type": "string", "minLength": 1 },
+        "locator": { "type": "string", "minLength": 1 },
+        "retrieved_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "confidence": { "type": "string", "enum": ["Low", "Likely", "High"] },
+        "tier": {
+          "type": "string",
+          "enum": ["BUNDLED", "LOCAL_IMPORT", "INSTITUTION_IMPORT", "ANALYST_AUTHORED"]
+        },
+        "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+        "notes": { "type": "string" }
+      }
+    },
+    "DataManifestRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest_version", "generated_at", "selection_rule", "datasets"],
+      "properties": {
+        "manifest_version": { "type": "string", "minLength": 1 },
+        "generated_at": { "type": "string", "minLength": 10 },
+        "selection_rule": {
+          "type": "string",
+          "enum": ["TierPrecedenceMostRecent", "EnvelopeSpanningAllSources"]
+        },
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dataset_id",
+              "source_name",
+              "source_version",
+              "source_uri",
+              "license_tier",
+              "commercial_build_allowed",
+              "redistribution_allowed",
+              "storage_scope",
+              "sha256_hex",
+              "attribution_notice"
+            ],
+            "properties": {
+              "dataset_id": { "type": "string", "minLength": 1 },
+              "source_name": { "type": "string", "minLength": 1 },
+              "source_version": { "type": "string", "minLength": 1 },
+              "source_uri": { "type": "string", "minLength": 1 },
+              "license_tier": {
+                "type": "string",
+                "enum": [
+                  "PUBLIC_DOMAIN",
+                  "CC0",
+                  "ODbL",
+                  "CC_BY",
+                  "CC_BY_SA",
+                  "NON_COMMERCIAL_RESTRICTED",
+                  "PERMISSION_REQUIRED",
+                  "PROPRIETARY_SUBSCRIPTION"
+                ]
+              },
+              "commercial_build_allowed": { "type": "boolean" },
+              "redistribution_allowed": { "type": "boolean" },
+              "storage_scope": { "type": "string", "enum": ["BUNDLED", "LOCAL_ONLY"] },
+              "sha256_hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "attribution_notice": { "type": "string", "minLength": 1 },
+              "download_instructions": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T01",
-  "resumption_checkpoint": "GW-T00 spike completed on spike/osint-sources (c8fdd6e) and D-015..D-025 logged. Executing GW-T01 (Ring 0 JSON Schemas + triple-engine SQL 0002_* migrations).",
-  "updated_at": "2026-11-12T18:35:00-05:00",
+  "active_task": "GW-T02",
+  "resumption_checkpoint": "GW-T01 completed (Ring 0 JSON Schemas + triple-engine SQL 0002_* migrations). Executing GW-T02 (Ring 1A ValidatedCoalition & ValidatedForcePackage).",
+  "updated_at": "2026-11-12T18:47:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -150,6 +150,13 @@
       "id": "GW-T01",
       "phase": "Phase 9",
       "title": "Ring 0 Coalition/SourcedValue JSON Schemas & Triple-Engine SQL 0002 Provenance Gate",
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
+    },
+    {
+      "id": "GW-T02",
+      "phase": "Phase 9",
+      "title": "Ring 1A ValidatedCoalition, ValidatedForcePackage & SSN/SSBN NoWmdInvariant Gate",
       "status": "IN_PROGRESS",
       "commit_sha": "PENDING"
     }

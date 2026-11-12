@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://polemos.local/schemas/force_inventory.schema.json",
+  "title": "ForceInventory",
+  "description": "Aggregate conventional national equipment-class inventory snapshot (D-023, conventional-only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["iso3", "as_of_year", "entries"],
+  "properties": {
+    "iso3": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["equipment_class", "platform_label", "inventory_count", "readiness_rate"],
+        "properties": {
+          "equipment_class": {
+            "type": "string",
+            "enum": [
+              "MainBattleTank",
+              "InfantryFightingVehicleApc",
+              "SelfPropelledArtillery",
+              "MultipleLaunchRocketSystem",
+              "ShortMediumRangeSam",
+              "LongRangeSam",
+              "MultiroleFighter",
+              "StrikeBomberConventional",
+              "AttackHelicopter",
+              "AewAndIsrAircraft",
+              "TankerTransportAircraft",
+              "AircraftCarrier",
+              "CruiserDestroyer",
+              "FrigateCorvette",
+              "AttackSubmarineDiesel",
+              "AttackSubmarineNuclearPowered"
+            ]
+          },
+          "platform_label": { "type": "string", "minLength": 1 },
+          "inventory_count": { "$ref": "#/$defs/SourcedValue" },
+          "readiness_rate": { "$ref": "#/$defs/SourcedValue" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "SourcedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "low",
+        "high",
+        "source_id",
+        "locator",
+        "retrieved_on",
+        "confidence",
+        "tier"
+      ],
+      "properties": {
+        "value": { "type": "number" },
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "source_id": { "type": "string", "minLength": 1 },
+        "locator": { "type": "string", "minLength": 1 },
+        "retrieved_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "confidence": { "type": "string", "enum": ["Low", "Likely", "High"] },
+        "tier": {
+          "type": "string",
+          "enum": ["BUNDLED", "LOCAL_IMPORT", "INSTITUTION_IMPORT", "ANALYST_AUTHORED"]
+        },
+        "as_of_year": { "type": "integer", "minimum": 1816, "maximum": 2100 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
