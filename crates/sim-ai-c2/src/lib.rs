@@ -5,7 +5,12 @@
 //! Isolates HTN planners and local/cloud LLM agents behind `cbml_order.schema.json` and
 //! `sim_invariants::OrderValidator` so AI agents can never mutate `sim-core` state directly.
 
+pub mod planner;
+
+pub use planner::{DoctrineDirective, HtnDoctrinePlanner, HtnTask};
+
 use polemos_schemas::CBML_ORDER_SCHEMA_JSON;
+use serde::{Deserialize, Serialize};
 use sim_invariants::{InvariantError, OrderValidator, ValidatedOrder};
 use thiserror::Error;
 
@@ -13,6 +18,17 @@ use thiserror::Error;
 pub enum CommandAiError {
     #[error("AI-generated C-BML order rejected by invariant gate: {0}")]
     InvariantRejection(#[from] InvariantError),
+}
+
+/// Envelope metadata shared across C-BML orders synthesized by the HTN doctrine planner.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DoctrineOrderContext {
+    pub order_id: String,
+    pub issuer_id: String,
+    pub faction_id: u16,
+    pub target_unit_ids: Vec<u64>,
+    pub issued_tick: u64,
+    pub c2_channel: String,
 }
 
 /// Trait representing a grammar-constrained C2 command agent.
