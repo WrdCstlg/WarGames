@@ -5,10 +5,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: polemos
-      POSTGRES_PASSWORD: polemos_dev_only_password
+      POSTGRES_PASSWORD: ${POLEMOS_PG_PASSWORD:?set POLEMOS_PG_PASSWORD}
       POSTGRES_DB: polemos_operational
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POLEMOS_PG_PORT:-55432}:5432"
     volumes:
       - ./packages/schemas/sql/postgres/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
     healthcheck:

@@ -18,10 +18,10 @@ env:
 
 jobs:
   hygiene-and-frontend:
-    name: Ring Boundaries, Hygiene & Frontend Build
+    name: Ring Boundaries, DevSecOps & Dynamic Ratchets
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (full history for gitleaks)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -51,6 +51,22 @@ jobs:
             }
           }
 
+      - name: Full-history secret scanner gate (gitleaks v8.24.2)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo:ro" \
+            -w /repo \
+            zricethezav/gitleaks:v8.24.2 \
+            detect --source=/repo --config=/repo/.gitleaks.toml --gitleaks-ignore-path=/repo/.gitleaksignore --verbose
+
+      - name: Supply-chain CVE vulnerability gate (osv-scanner v2.7.0)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo:ro" \
+            -w /repo \
+            ghcr.io/google/osv-scanner:v2.7.0 \
+            scan source --config=/repo/.osv-scanner.toml -r /repo
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
@@ -71,6 +87,9 @@ jobs:
 
       - name: Build production UI client bundle
         run: pnpm -r build
+
+      - name: Enforce D-H13 dynamic code-health & P-5 NFR ratchets
+        run: node tools/check-ratchets.mjs
 
   rust-determinism-and-verification:
     name: Rust Determinism, Supply Chain, WASM & Multi-Persona Matrix
@@ -140,7 +159,6 @@ jobs:
             $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/healthz" -Method Get -TimeoutSec 5
             if ($health.status -ne "ok") { throw "Unexpected /healthz response" }
 
-            # Verify fail-closed rejection on missing or unrecognized RBAC role over real WebSocket upgrade
             foreach ($badUri in @("ws://127.0.0.1:8080/ws/sim/ci-smoke", "ws://127.0.0.1:8080/ws/sim/ci-smoke?role=AdminRoot")) {
               $badWs = New-Object System.Net.WebSockets.ClientWebSocket
               $rejected = $false
@@ -154,7 +172,6 @@ jobs:
               if (-not $rejected) { throw "Expected fail-closed WebSocket rejection for $badUri" }
             }
 
-            # Verify binary FlatBuffers frame over WebSocket
             $ws = New-Object System.Net.WebSockets.ClientWebSocket
             $ct = [System.Threading.CancellationToken]::None
             $ws.ConnectAsync([System.Uri]"ws://127.0.0.1:8080/ws/sim/ci-smoke?role=BlueCommand", $ct).GetAwaiter().GetResult()

@@ -1,0 +1,12 @@
+title = "Project Polemos Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignore gitignored build and package caches during local directory scans"
+paths = [
+  '''(?:^|/)target/''',
+  '''(?:^|/)node_modules/''',
+  '''(?:^|/)\.tools/''',
+]

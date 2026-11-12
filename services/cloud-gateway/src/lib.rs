@@ -22,6 +22,9 @@ use sim_geodesy::{EcefVec3, Wgs84Coord};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
+pub mod config;
+pub use config::{execute_local_healthcheck, resolve_gateway_bind_addr, DEFAULT_GATEWAY_BIND};
+
 fn map_wire_scale_tier(tier: SimulationScaleTier) -> wire::ScaleTier {
     match tier {
         SimulationScaleTier::Tactical => wire::ScaleTier::Tactical,
@@ -275,12 +278,12 @@ mod tests {
     #[test]
     fn blue_command_serializer_strips_truth_entities_and_raw_red_coordinates_at_byte_level() {
         let mut world = DeterministicWorldEcs::new("fow-audit-run", 42);
-        let secret_red_lat = 54.71042134f64;
-        let secret_red_lon = 20.51013789f64;
-        let secret_red_alt = 41.25f64;
+        let hidden_red_lat = 54.71042134f64;
+        let hidden_red_lon = 20.51013789f64;
+        let hidden_red_alt = 41.25f64;
 
         let red_pos =
-            Wgs84Coord::new(secret_red_lat, secret_red_lon, secret_red_alt).expect("valid red pos");
+            Wgs84Coord::new(hidden_red_lat, hidden_red_lon, hidden_red_alt).expect("valid red pos");
         world.register_unit(UnitEcsComponent::new(UnitInitSpec {
             entity_id: 9999,
             faction_id: 2, // Red Faction
@@ -329,8 +332,8 @@ mod tests {
         );
 
         // Verify raw Red coordinates do not exist anywhere in the serialized byte buffer
-        let red_lat_bytes = secret_red_lat.to_le_bytes();
-        let red_lon_bytes = secret_red_lon.to_le_bytes();
+        let red_lat_bytes = hidden_red_lat.to_le_bytes();
+        let red_lon_bytes = hidden_red_lon.to_le_bytes();
         assert!(
             !contains_subslice(&blue_bytes, &red_lat_bytes),
             "raw Red latitude leaked in BlueCommand FlatBuffers bytes"

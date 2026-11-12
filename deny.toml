@@ -2,6 +2,12 @@
 [advisories]
 version = 2
 yanked = "deny"
+ignore = [
+    # D-009: Transitive Linux webkit2gtk/gtk-rs 0.18 target dependencies inside tauri@2.12.5;
+    # no upstream Tauri v2 fix until Tauri v3 migrates off GTK3.
+    { id = "RUSTSEC-2024-0429", reason = "D-009: Upstream tauri v2 Linux gtk-rs 0.18 target dependency" },
+    { id = "RUSTSEC-2024-0370", reason = "D-009: Upstream proc-macro-error 1.0.4 via gtk-rs 0.18 macros" },
+]
 
 [licenses]
 version = 2

@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 2",
-  "active_task": "P2-T05",
-  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07) and Phase 2 (P2-T01..P2-T05) 100% DONE and verified across all 19 Enterprise CI/CD gates. Ready for Phase 3.",
-  "updated_at": "2026-11-11T17:45:00-05:00",
+  "active_phase": "Phase 2 + Stage 2 CD",
+  "active_task": "CICD-S2",
+  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07), Phase 2 (P2-T01..P2-T05), and Enterprise CI/CD Stage 1 + Stage 2 (DevSecOps CVE/secret gates, D-H13 ratchets, non-root OCI cloud-gateway container, PostGIS/TimescaleDB CD workflow, and R-VERSIONED SHA256SUMS release promotion) 100% DONE and verified. Ready for Phase 3.",
+  "updated_at": "2026-11-12T00:15:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -81,33 +81,40 @@
       "phase": "Phase 2",
       "title": "WGS-84 Ellipsoid Direct/Inverse Geodesic Solver & ECEF Inversion",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "933026f"
     },
     {
       "id": "P2-T02",
       "phase": "Phase 2",
       "title": "Sealed Disaggregation/Re-aggregation Capability Tokens & Remainder Partitioning",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "933026f"
     },
     {
       "id": "P2-T03",
       "phase": "Phase 2",
       "title": "Multi-Scale Geodesic Kinematics, Hughes Salvo & RK4 Lanchester Solvers",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "933026f"
     },
     {
       "id": "P2-T04",
       "phase": "Phase 2",
       "title": "DuckDB Ellipsoid Telemetry & Cloud Gateway Multi-Scale Frame Wiring",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "933026f"
     },
     {
       "id": "P2-T05",
       "phase": "Phase 2",
       "title": "Phase 2 Multi-Persona Validation, Mutation Proof & 19-Gate CI Lock",
+      "status": "DONE",
+      "commit_sha": "933026f"
+    },
+    {
+      "id": "CICD-S2",
+      "phase": "Stage 2 CD",
+      "title": "DevSecOps CVE/Secret Remediation, D-H13 Ratchets, Non-Root OCI Container & Release Promotion",
       "status": "DONE",
       "commit_sha": "HEAD"
     }
@@ -115,6 +122,7 @@
   "milestones": [
     { "phase": "Phase 1", "title": "Foundation, Schemas, SQL & Tauri Security Shell", "status": "DONE" },
     { "phase": "Phase 2", "title": "Multi-Scale Kinematics, Salvo Solvers & Conservation Engine", "status": "DONE" },
+    { "phase": "Stage 2 CD", "title": "Enterprise DevSecOps, D-H13 Ratchets, OCI Container & Release Promotion", "status": "DONE" },
     { "phase": "Phase 3", "title": "Terrain Viewshed wgpu Shaders & Geodesic Network Routing", "status": "PLANNED" },
     { "phase": "Phase 4", "title": "HTN Doctrine Planner & Constrained C-BML AI Sidecar", "status": "PLANNED" },
     { "phase": "Phase 5", "title": "MapLibre/Deck.gl/CesiumJS 2525E C4ISR Tactical Displays", "status": "PLANNED" },
@@ -126,19 +134,19 @@
       "id": "PERSONA-1",
       "name": "Military Operations Research Auditor (MORS)",
       "status": "PASS",
-      "evidence": "SQLite MORS constraints + Phase 2 disaggregation/salvo/re-aggregation exact mass conservation + RK4 Lanchester Square/Linear (< 1e-8) PASS"
+      "evidence": "SQLite MORS constraints (rusqlite 0.42) + Phase 2 disaggregation/salvo/re-aggregation exact mass conservation + RK4 Lanchester (< 1e-8) PASS"
     },
     {
       "id": "PERSONA-2",
       "name": "Deterministic Systems & Native Performance Auditor",
       "status": "PASS",
-      "evidence": "0 clippy warnings, wasm32 clean, 1,000-tuple ChaCha8Rng + 12-tick multi-scale campaign SHA-256 replay determinism PASS"
+      "evidence": "0 clippy warnings, wasm32 clean, release LTO build + SHA256SUMS promotion + D-H13 ratchets + 12-tick campaign SHA-256 determinism PASS"
     },
     {
       "id": "PERSONA-3",
       "name": "Geospatial, Symbology & Standards Auditor",
       "status": "PASS",
-      "evidence": "PostGIS AST + Vincenty Flinders Peak/pole benchmarks + 500 proptest reciprocity cases + DuckDB ellipsoid telemetry PASS"
+      "evidence": "PostGIS PG17 CD pipeline + Vincenty Flinders Peak/pole benchmarks + 500 proptest reciprocity cases + DuckDB ellipsoid telemetry PASS"
     },
     {
       "id": "PERSONA-4",
@@ -150,7 +158,7 @@
       "id": "PERSONA-5",
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
       "status": "PASS",
-      "evidence": "cloud-gateway fail-closed 400 + disaggregated Red child byte-level FoW strip + polemos-asset 206/403 + chk_license_commercial_gate PASS"
+      "evidence": "osv-scanner 0 + gitleaks 0 + non-root UID 10001 OCI container + fail-closed 400 + byte-level FoW strip + polemos-asset 206/403 PASS"
     }
   ]
 }

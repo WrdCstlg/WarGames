@@ -1,0 +1,2 @@
+# D-010: Historical WGS-84 test coordinate float literal named secret_red_lon in commit 860fd1c
+860fd1cba78b498fea3bc6820d46e7cb7ab096cd:services/cloud-gateway/src/lib.rs:generic-api-key:262

@@ -1,0 +1,12 @@
+/target
+**/node_modules
+**/dist
+.git
+.tools
+.polemos-ops/events.jsonl
+*.db
+*.sqlite
+*.duckdb
+.env
+.env.*
+!.env.example

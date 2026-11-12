@@ -10,6 +10,10 @@ description = "Ring 3 Tauri v2 native desktop shell with async HTTP 206 polemos-
 [lints]
 workspace = true
 
+[features]
+default = []
+custom-protocol = ["tauri/custom-protocol"]
+
 [build-dependencies]
 tauri-build = { version = "2.0", features = [] }
 

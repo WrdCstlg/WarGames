@@ -1,0 +1,213 @@
+name: Polemos Stage 2 CD & Release Promotion
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  postgres-timescale-e2e:
+    name: Live PostgreSQL 17 + PostGIS + TimescaleDB DDL & Licensing E2E
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb-ha:pg17
+        env:
+          POSTGRES_USER: polemos
+          POSTGRES_PASSWORD: localdev
+          POSTGRES_DB: polemos_operational
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U polemos -d polemos_operational"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Apply canonical 0001_init.sql and verify PostGIS, TimescaleDB hypertables & chk_license_commercial_gate
+        env:
+          PGPASSWORD: localdev
+        run: |
+          psql -h 127.0.0.1 -U polemos -d polemos_operational -v ON_ERROR_STOP=1 -f packages/schemas/sql/postgres/0001_init.sql
+          psql -h 127.0.0.1 -U polemos -d polemos_operational -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO dataset_provenance (
+            provenance_id, source_name, source_version, source_uri,
+            license_tier, commercial_build_allowed, attribution_notice
+          ) VALUES (
+            'prov-odbl-01', 'OpenStreetMap', '2026-11', 'https://planet.openstreetmap.org',
+            'ODbL', TRUE, 'Map data (c) OpenStreetMap contributors'
+          );
+
+          DO $$
+          DECLARE
+            rejected BOOLEAN := FALSE;
+          BEGIN
+            BEGIN
+              INSERT INTO dataset_provenance (
+                provenance_id, source_name, source_version, source_uri,
+                license_tier, commercial_build_allowed, attribution_notice
+              ) VALUES (
+                'prov-forbidden', 'AcademicOnly', '1.0', 'https://example.org',
+                'NON_COMMERCIAL_RESTRICTED', TRUE, 'Restricted'
+              );
+            EXCEPTION WHEN check_violation THEN
+              rejected := TRUE;
+            END;
+            IF NOT rejected THEN
+              RAISE EXCEPTION 'SL-15 chk_license_commercial_gate failed to reject commercial restricted row';
+            END IF;
+          END $$;
+
+          DO $$
+          DECLARE
+            dist_m DOUBLE PRECISION;
+          BEGIN
+            SELECT ST_Distance(
+              ST_GeogFromText('SRID=4326;POINT Z(144.4248678889 -37.9510334167 500.0)'),
+              ST_GeogFromText('SRID=4326;POINT Z(143.9264955278 -37.6528211389 745.0)')
+            ) INTO dist_m;
+            IF ABS(dist_m - 54972.271) > 0.5 THEN
+              RAISE EXCEPTION 'PostGIS WGS-84 ellipsoid ST_Distance mismatch: %', dist_m;
+            END IF;
+          END $$;
+
+          INSERT INTO sim_tick_states (
+            sim_time, run_id, tick_index, entity_id, faction_id,
+            readiness_pct, cohesion_pct, fuel_kg, geom
+          ) VALUES (
+            TIMESTAMPTZ '2026-11-11T12:00:00Z', 'cd-e2e-run', 1, 1001, 1,
+            0.95, 0.92, 42000.0,
+            ST_GeogFromText('SRID=4326;POINT Z(20.5101 54.7104 41.25)')
+          );
+
+          INSERT INTO sim_combat_events (
+            event_time, run_id, tick_index, event_id, shooter_entity_id,
+            target_entity_id, munition_sku_id, salvo_fired, kills_inflicted, geodesic_range_m
+          ) VALUES (
+            TIMESTAMPTZ '2026-11-11T12:00:05Z', 'cd-e2e-run', 1, 1, 1001,
+            2001, '120MM-APFSDS', 12, 3, 2845.62
+          );
+
+          INSERT INTO sim_supply_ledger (
+            ledger_time, run_id, tick_index, edge_id, supply_class,
+            dispatched_kg, delivered_kg, interdicted_kg
+          ) VALUES (
+            TIMESTAMPTZ '2026-11-11T12:00:10Z', 'cd-e2e-run', 1, 501, 3,
+            15000.0, 14500.0, 500.0
+          );
+          SQL
+
+  container-build-and-smoke:
+    name: Non-Root OCI Cloud Gateway Container Build & Live PLWS Smoke Gate
+    runs-on: ubuntu-latest
+    needs: [postgres-timescale-e2e]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build multi-stage non-root cloud-gateway OCI image
+        run: docker build -f services/cloud-gateway/Dockerfile -t polemos-cloud-gateway:${{ github.sha }} .
+
+      - name: Verify non-root UID 10001, self-healthcheck, fail-closed RBAC & PLWS WebSocket frame
+        shell: pwsh
+        run: |
+          $cid = docker run -d --rm -p 127.0.0.1:18080:8080 --name polemos-gw-smoke "polemos-cloud-gateway:${{ github.sha }}"
+          try {
+            Start-Sleep -Seconds 2
+            $uid = (docker exec polemos-gw-smoke id -u).Trim()
+            if ($uid -ne "10001") { throw "Expected non-root UID 10001, got $uid" }
+
+            docker exec polemos-gw-smoke /usr/local/bin/cloud-gateway --healthcheck
+            if ($LASTEXITCODE -ne 0) { throw "Built-in container --healthcheck failed" }
+
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:18080/healthz" -Method Get -TimeoutSec 5
+            if ($health.status -ne "ok") { throw "Unexpected container /healthz response" }
+
+            foreach ($badUri in @("ws://127.0.0.1:18080/ws/sim/cd-smoke", "ws://127.0.0.1:18080/ws/sim/cd-smoke?role=AdminRoot")) {
+              $badWs = New-Object System.Net.WebSockets.ClientWebSocket
+              $rejected = $false
+              try {
+                $badWs.ConnectAsync([System.Uri]$badUri, [System.Threading.CancellationToken]::None).GetAwaiter().GetResult()
+              } catch {
+                $rejected = $true
+              } finally {
+                $badWs.Dispose()
+              }
+              if (-not $rejected) { throw "Expected fail-closed container rejection for $badUri" }
+            }
+
+            $ws = New-Object System.Net.WebSockets.ClientWebSocket
+            $ct = [System.Threading.CancellationToken]::None
+            $ws.ConnectAsync([System.Uri]"ws://127.0.0.1:18080/ws/sim/cd-smoke?role=BlueCommand", $ct).GetAwaiter().GetResult()
+            $buf = New-Object byte[] 4096
+            $seg = New-Object System.ArraySegment[byte]($buf, 0, $buf.Length)
+            $res = $ws.ReceiveAsync($seg, $ct).GetAwaiter().GetResult()
+            $magic = [System.Text.Encoding]::ASCII.GetString($buf, 4, 4)
+            if ($magic -ne "PLWS") { throw "Expected PLWS wire header from container, got $magic" }
+            $ws.Dispose()
+          } finally {
+            docker stop polemos-gw-smoke | Out-Null
+          }
+
+  release-build-once-and-promote:
+    name: Build-Once Release Promotion & SHA256SUMS Artifact Bundle
+    runs-on: windows-latest
+    needs: [postgres-timescale-e2e, container-build-and-smoke]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Build production UI frontend and verify D-H13 ratchets
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -r build
+          node tools/check-ratchets.mjs
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust release build cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Execute workspace test suite under --release profile
+        run: cargo test --workspace --release --locked
+
+      - name: Build release binaries once with embedded Tauri custom-protocol (R-VERSIONED)
+        run: cargo build --workspace --release --locked --features desktop-tauri/custom-protocol
+
+      - name: Assemble SHA256SUMS.txt & release-manifest.json bundle
+        run: node tools/package-release.mjs
+
+      - name: Promote immutable release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: polemos-release-windows-x64-${{ github.sha }}
+          path: target/release-bundle/
+          if-no-files-found: error
+          retention-days: 30

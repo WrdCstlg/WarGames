@@ -1,11 +1,23 @@
-use cloud_gateway::{build_gateway_router, GatewayAppState};
-use std::net::SocketAddr;
+use cloud_gateway::{
+    build_gateway_router, execute_local_healthcheck, resolve_gateway_bind_addr, GatewayAppState,
+};
 
 #[tokio::main]
 async fn main() {
+    let bind_env = std::env::var("POLEMOS_GATEWAY_BIND").ok();
+    let addr = resolve_gateway_bind_addr(bind_env.as_deref())
+        .expect("valid POLEMOS_GATEWAY_BIND socket address");
+
+    if std::env::args().any(|arg| arg == "--healthcheck") {
+        if let Err(err) = execute_local_healthcheck(addr.port()) {
+            eprintln!("{err}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
     let state = GatewayAppState::default();
     let app = build_gateway_router(state);
-    let addr = SocketAddr::from(([127, 0, 0, 1], 8080));
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("bind cloud-gateway listener");

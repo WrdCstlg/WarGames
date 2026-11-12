@@ -1,0 +1,14 @@
+# Project Polemos OSV-Scanner Configuration (D-009)
+# Direct transitive CVEs in Cargo.lock (rusqlite/libsqlite3-sys) and pnpm-lock.yaml
+# (handlebars, minimatch) are patched at the lockfile root. Only unfixable upstream
+# Tauri v2 Linux GTK3 target advisories are recorded below with a review deadline.
+
+[[IgnoredVulns]]
+id = "GHSA-wrw7-89jp-8q8g"
+ignoreUntil = 2027-06-01
+reason = "D-009: Upstream Tauri v2 Linux webkit2gtk/glib 0.18 target dependency (RUSTSEC-2024-0429 alias); remove on Tauri v3 upgrade."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0370"
+ignoreUntil = 2027-06-01
+reason = "D-009: Unmaintained proc-macro-error 1.0.4 pulled by upstream gtk-rs 0.18 macros in Tauri v2."

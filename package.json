@@ -8,7 +8,9 @@
     "ops:watch": "node tools/mission-control.mjs",
     "lint:boundaries": "eslint \"packages/*/src/**/*.{ts,tsx}\" \"packages/*/ts/**/*.{ts,tsx}\"",
     "typecheck": "pnpm -r typecheck",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "check:ratchets": "node tools/check-ratchets.mjs",
+    "release:package": "node tools/package-release.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

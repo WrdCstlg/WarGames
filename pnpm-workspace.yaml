@@ -3,3 +3,6 @@ packages:
   - "apps/*"
 allowBuilds:
   esbuild: true
+overrides:
+  handlebars: ">=4.7.10"
+  "minimatch@>=10.0.0 <11.0.1": ">=11.0.1"

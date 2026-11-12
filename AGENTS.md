@@ -23,7 +23,8 @@
   - Zero `unsafe` in handwritten Rust (`unsafe_code = "deny"` at workspace level; isolated `#[allow(unsafe_code)]` allowed only inside `packages/schemas/src/generated/`).
   - Zero `HashMap`/`HashSet` in handwritten Rust (`disallowed_types = "deny"` at workspace level; isolated `#[allow(clippy::disallowed_types)]` permitted only on `load_tauri_context()` in `apps/desktop-tauri/src/main.rs` per `D-005`).
   - Zero synchronous blocking on Tauri IPC threads (`async` Tokio command handlers only).
-- **`P-6` External Dependencies:** Pinned `flatbuffers = "=24.3.25"`, `rand_chacha`, `indexmap`, `rusqlite` (bundled), `duckdb` (bundled), `sqlparser`, `jsonschema`, `proptest`, `axum`, `tokio`, `tauri` v2, React 19, TypeScript 5.
+  - Dynamic quality & NFR ratchets (`D-H13` / `D-011`) enforced via `.quality/thresholds.json` and `node tools/check-ratchets.mjs` (`Logic` `T=300, N=435, H=500` with per-file `B_f` baselines; `View` `T=250, N=250, H=400`; `ui_bundle_js_max_bytes = 250000`; `workspace_test_pass_floor = 26`).
+- **`P-6` External Dependencies:** Pinned `flatbuffers = "=24.3.25"`, `rand_chacha`, `indexmap`, `rusqlite` `0.42` (bundled, `D-009`), `duckdb` (bundled), `sqlparser`, `jsonschema`, `proptest`, `axum`, `tokio`, `tauri` v2, React 19, TypeScript 5.
 - **`P-7` Corpus & Fixtures:** Canonical FlatBuffers `.fbs` schemas (`common.fbs`, `state_delta.fbs`, `cbml_orders.fbs`), Draft 2020-12 JSON Schemas (`cbml_order.schema.json`, `msdl_scenario.schema.json`), and triple-engine SQL DDL migrations (`postgres`, `sqlite`, `duckdb`).
 - **`P-8` Formatting & Style Rule:** Avoid em dashes across all documentation, governance files, code comments, SQL files, and UI copy.
 - **`P-9` QA Gates in Order:**
@@ -33,10 +34,13 @@
   4. `cargo clippy --workspace --all-targets -- -D warnings` (Determinism & `disallowed-types` lint gate)
   5. `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown` (WASM portability gate)
   6. `cargo test --workspace` (All 5 Persona validation test suites + unit/integration tests)
+  7. `node tools/check-ratchets.mjs` (`D-H13` dynamic code-health & NFR budget gate)
 - **`P-10` Tooling Registry:**
-  - `.polemos-ops/run-logged.mjs`: Flight-recorder wrapper logging every build/test command to `.polemos-ops/events.jsonl`.
-  - `tools/mission-control.mjs`: Local SSE dashboard on `http://127.0.0.1:4400` (`pnpm ops:watch`).
-  - `.tools/bin/flatc.exe`: Repo-local FlatBuffers v24.3.25 compiler.
+  - `.polemos-ops/run-logged.mjs`: Flight-recorder wrapper logging every build/test command to `.polemos-ops/events.jsonl` (`EXISTS @.polemos-ops/run-logged.mjs`).
+  - `tools/mission-control.mjs`: Local SSE dashboard on `http://127.0.0.1:4400` (`pnpm ops:watch`, `EXISTS @tools/mission-control.mjs`).
+  - `tools/check-ratchets.mjs`: Dynamic `D-H13` code-health & NFR ratchet verifier reading `.quality/thresholds.json` (`EXISTS @tools/check-ratchets.mjs`).
+  - `tools/package-release.mjs`: Deterministic `R-VERSIONED` release bundler writing `SHA256SUMS.txt` and `release-manifest.json` (`EXISTS @tools/package-release.mjs`).
+  - `.tools/bin/flatc.exe`: Repo-local FlatBuffers v24.3.25 compiler (`EXISTS @.tools/bin/flatc.exe`).
 - **`P-11` Owner-Only Actions & Repo Stop Codes (`SL-13+`):**
   - `SL-13`: Any attempt to expose `EntityTruthRecord` to non-White-Cell sessions (`FactionSensorFiltered` must omit ground truth).
   - `SL-14`: Any dependency edge violating the 4-Ring Inward Dependency DAG or importing `duckdb`, `rusqlite`, `tokio`, `wgpu`, or `axum` into Ring 0 or Ring 1.

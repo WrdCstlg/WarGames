@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "decision_ref": "D-011 / D-H13",
+  "classes": {
+    "Logic": {
+      "max_lines": {
+        "T": 300,
+        "N": 435,
+        "H": 500,
+        "last_p75": 435,
+        "per_file_baselines": {
+          "crates/sim-core/src/lib.rs": 1156,
+          "crates/sim-invariants/src/lib.rs": 614,
+          "crates/sim-geodesy/src/lib.rs": 570,
+          "services/cloud-gateway/src/lib.rs": 457
+        }
+      }
+    },
+    "View": {
+      "max_lines": {
+        "T": 250,
+        "N": 250,
+        "H": 400,
+        "last_p75": 57,
+        "per_file_baselines": {}
+      }
+    }
+  },
+  "nfr_budgets": {
+    "ui_bundle_js_max_bytes": 250000,
+    "workspace_test_pass_floor": 26,
+    "handwritten_unsafe_max": 0,
+    "em_dash_max": 0
+  }
+}

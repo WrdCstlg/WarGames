@@ -21,6 +21,11 @@ dist/
 *.duckdb
 *.duckdb.wal
 
+# Local environment overrides (never commit real secrets; see .env.example)
+.env
+.env.*
+!.env.example
+
 # OS & editor files
 .DS_Store
 Thumbs.db

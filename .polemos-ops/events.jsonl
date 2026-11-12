@@ -56,3 +56,14 @@
 {"ts":"2026-11-11T22:44:39.994Z","task_id":"P2-T05","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":779,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
 {"ts":"2026-11-11T22:44:58.654Z","task_id":"P2-T05","cmd":"cargo test --workspace","duration_ms":18555,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
 {"ts":"2026-11-11T22:45:08.934Z","task_id":"P2-T05","cmd":"cargo build --workspace","duration_ms":10142,"exit_code":0,"dirty_file_count":18,"head_sha":"c1696e5"}
+{"ts":"2026-11-12T05:02:51.645Z","task_id":"P2-T05","cmd":"cargo test -p cloud-gateway --lib","duration_ms":3783,"exit_code":101,"dirty_file_count":19,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:06:59.204Z","task_id":"P2-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":526,"exit_code":1,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:07:15.502Z","task_id":"P2-T05","cmd":"cargo test -p cloud-gateway -p data-ingest","duration_ms":246925,"exit_code":0,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:08:20.501Z","task_id":"P2-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":146,"exit_code":1,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:09:28.081Z","task_id":"P2-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":148,"exit_code":0,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:11:18.606Z","task_id":"P2-T05","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":30908,"exit_code":0,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:11:23.407Z","task_id":"P2-T05","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":3601,"exit_code":0,"dirty_file_count":27,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:13:10.522Z","task_id":"P2-T05","cmd":"cargo test --workspace","duration_ms":105394,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:31:31.848Z","task_id":"P2-T05","cmd":"cargo test --workspace --release --locked","duration_ms":1099814,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:34:03.918Z","task_id":"P2-T05","cmd":"cargo build --workspace --release --locked --features desktop-tauri/custom-protocol","duration_ms":151815,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
+{"ts":"2026-11-12T05:34:04.495Z","task_id":"P2-T05","cmd":"node tools/package-release.mjs","duration_ms":390,"exit_code":0,"dirty_file_count":30,"head_sha":"933026f"}
