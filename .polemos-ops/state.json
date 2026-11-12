@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T02",
-  "resumption_checkpoint": "GW-T01 completed (Ring 0 JSON Schemas + triple-engine SQL 0002_* migrations). Executing GW-T02 (Ring 1A ValidatedCoalition & ValidatedForcePackage).",
-  "updated_at": "2026-11-12T18:47:00-05:00",
+  "active_task": "GW-T03",
+  "resumption_checkpoint": "GW-T02 completed (Ring 1A ValidatedCoalition, ValidatedForcePackage & SSN/SSBN NoWmdInvariant gate). Executing GW-T03 (Ring 2 Tier B/L/A importers & canonical SHA-256 snapshot).",
+  "updated_at": "2026-11-12T18:53:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -157,6 +157,13 @@
       "id": "GW-T02",
       "phase": "Phase 9",
       "title": "Ring 1A ValidatedCoalition, ValidatedForcePackage & SSN/SSBN NoWmdInvariant Gate",
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
+    },
+    {
+      "id": "GW-T03",
+      "phase": "Phase 9",
+      "title": "Ring 2 Tier B/L/A Data Ingest, Bundled OSINT Roster & Canonical SHA-256 Snapshot",
       "status": "IN_PROGRESS",
       "commit_sha": "PENDING"
     }

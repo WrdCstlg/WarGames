@@ -123,3 +123,11 @@
 {"ts":"2026-11-12T23:46:16.847Z","task_id":"GW-T01","cmd":"pnpm lint:boundaries","duration_ms":6425,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
 {"ts":"2026-11-12T23:46:23.233Z","task_id":"GW-T01","cmd":"pnpm -r typecheck","duration_ms":5955,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
 {"ts":"2026-11-12T23:46:23.999Z","task_id":"GW-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":437,"exit_code":0,"dirty_file_count":16,"head_sha":"c794411"}
+{"ts":"2026-11-12T23:50:38.776Z","task_id":"GW-T02","cmd":"cargo test -p sim-invariants --test coalition_and_force_package_audit","duration_ms":4250,"exit_code":101,"dirty_file_count":7,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:51:02.624Z","task_id":"GW-T02","cmd":"cargo test -p sim-invariants --test coalition_and_force_package_audit","duration_ms":4897,"exit_code":101,"dirty_file_count":8,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:51:41.309Z","task_id":"GW-T02","cmd":"cargo test -p sim-invariants","duration_ms":3827,"exit_code":0,"dirty_file_count":8,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:51:42.658Z","task_id":"GW-T02","cmd":"cargo check -p sim-invariants --target wasm32-unknown-unknown","duration_ms":1020,"exit_code":0,"dirty_file_count":8,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:51:48.263Z","task_id":"GW-T02","cmd":"cargo clippy -p sim-invariants --all-targets -- -D warnings","duration_ms":5354,"exit_code":0,"dirty_file_count":8,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:51:48.713Z","task_id":"GW-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":217,"exit_code":1,"dirty_file_count":8,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:53:30.526Z","task_id":"GW-T02","cmd":"cargo fmt --all -- --check","duration_ms":377,"exit_code":0,"dirty_file_count":9,"head_sha":"52e4369"}
+{"ts":"2026-11-12T23:53:30.961Z","task_id":"GW-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":210,"exit_code":0,"dirty_file_count":9,"head_sha":"52e4369"}

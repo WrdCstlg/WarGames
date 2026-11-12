@@ -1,0 +1,227 @@
+//! Ring 1A Sealed Multi-Front Force Package & Largest-Remainder Conservation Gate (`GW-T02`).
+
+use crate::coalition_gate::{CoalitionInvariantError, ValidatedCoalition};
+use crate::wmd_gate::is_prohibited_wmd_identifier;
+use crate::SealedCapabilityToken;
+use polemos_schemas::{verify_sourced_value_bounds, AggregateEquipmentClass, ForceInventory};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// Conserved integer force allocation for a single `(faction_id, iso3, front_id, equipment_class)`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AllocatedFrontForce {
+    pub faction_id: u16,
+    pub side_id: String,
+    pub iso3: String,
+    pub front_id: String,
+    pub equipment_class: AggregateEquipmentClass,
+    pub platform_label: String,
+    pub available_ready_units: u32,
+    pub allocated_units: u32,
+}
+
+/// Sealed capability token proving national inventories, WMD screening, and multi-front conservation hold.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ValidatedForcePackage {
+    allocations: Vec<AllocatedFrontForce>,
+    _seal: SealedCapabilityToken,
+}
+
+impl ValidatedForcePackage {
+    pub fn allocations(&self) -> &[AllocatedFrontForce] {
+        &self.allocations
+    }
+}
+
+fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, CoalitionInvariantError> {
+    let matched = match raw {
+        "MainBattleTank" | "CLS-MBT" => Some(AggregateEquipmentClass::MainBattleTank),
+        "InfantryFightingVehicleApc" | "CLS-IFV-APC" => {
+            Some(AggregateEquipmentClass::InfantryFightingVehicleApc)
+        }
+        "SelfPropelledArtillery" | "CLS-SP-ARTY" => {
+            Some(AggregateEquipmentClass::SelfPropelledArtillery)
+        }
+        "MultipleLaunchRocketSystem" | "CLS-MLRS" => {
+            Some(AggregateEquipmentClass::MultipleLaunchRocketSystem)
+        }
+        "ShortMediumRangeSam" | "CLS-SHORAD-MRSAM" => {
+            Some(AggregateEquipmentClass::ShortMediumRangeSam)
+        }
+        "LongRangeSam" | "CLS-LRSAM" => Some(AggregateEquipmentClass::LongRangeSam),
+        "MultiroleFighter" | "CLS-FIGHTER" => Some(AggregateEquipmentClass::MultiroleFighter),
+        "StrikeBomberConventional" | "CLS-STRIKE-CONV" => {
+            Some(AggregateEquipmentClass::StrikeBomberConventional)
+        }
+        "AttackHelicopter" | "CLS-ATK-HELO" => Some(AggregateEquipmentClass::AttackHelicopter),
+        "AewAndIsrAircraft" | "CLS-AEW-ISR" => Some(AggregateEquipmentClass::AewAndIsrAircraft),
+        "TankerTransportAircraft" | "CLS-TANKER-LIFT" => {
+            Some(AggregateEquipmentClass::TankerTransportAircraft)
+        }
+        "AircraftCarrier" | "CLS-CV-CVN" => Some(AggregateEquipmentClass::AircraftCarrier),
+        "CruiserDestroyer" | "CLS-CG-DDG" => Some(AggregateEquipmentClass::CruiserDestroyer),
+        "FrigateCorvette" | "CLS-FFG-FSG" => Some(AggregateEquipmentClass::FrigateCorvette),
+        "AttackSubmarineDiesel" | "CLS-SSK" => Some(AggregateEquipmentClass::AttackSubmarineDiesel),
+        "AttackSubmarineNuclearPowered" | "CLS-SSN" => {
+            Some(AggregateEquipmentClass::AttackSubmarineNuclearPowered)
+        }
+        _ => None,
+    };
+    if let Some(eq) = matched {
+        if is_prohibited_wmd_identifier(eq.class_code()) {
+            return Err(CoalitionInvariantError::ProhibitedWmdPlatform(
+                eq.class_code().to_string(),
+            ));
+        }
+        return Ok(eq);
+    }
+    if is_prohibited_wmd_identifier(raw) {
+        return Err(CoalitionInvariantError::ProhibitedWmdPlatform(
+            raw.to_string(),
+        ));
+    }
+    Err(CoalitionInvariantError::UnknownEquipmentClass(
+        raw.to_string(),
+    ))
+}
+
+pub(crate) fn build_validated_force_package(
+    coalition: &ValidatedCoalition,
+    inventories: &[ForceInventory],
+) -> Result<ValidatedForcePackage, CoalitionInvariantError> {
+    let mut inv_map: BTreeMap<(String, AggregateEquipmentClass), (u32, String)> = BTreeMap::new();
+    for inv in inventories {
+        for entry in &inv.entries {
+            if is_prohibited_wmd_identifier(&entry.platform_label)
+                || is_prohibited_wmd_identifier(entry.equipment_class.class_code())
+            {
+                return Err(CoalitionInvariantError::ProhibitedWmdPlatform(
+                    entry.platform_label.clone(),
+                ));
+            }
+            verify_sourced_value_bounds(&entry.inventory_count)?;
+            verify_sourced_value_bounds(&entry.readiness_rate)?;
+            if entry.inventory_count.low < 0.0
+                || entry.readiness_rate.low < 0.0
+                || entry.readiness_rate.high > 1.0
+            {
+                return Err(CoalitionInvariantError::InvalidCommitmentShare {
+                    iso3: inv.iso3.clone(),
+                    front_id: "INVENTORY".to_string(),
+                    share: entry.readiness_rate.value,
+                });
+            }
+            let ready = (entry.inventory_count.value * entry.readiness_rate.value).floor() as u32;
+            inv_map.insert(
+                (inv.iso3.clone(), entry.equipment_class),
+                (ready, entry.platform_label.clone()),
+            );
+        }
+    }
+
+    type GroupKey = (String, AggregateEquipmentClass);
+    type FrontEntry = (u16, String, String, f64);
+    let mut grouped: BTreeMap<GroupKey, Vec<FrontEntry>> = BTreeMap::new();
+
+    for side in coalition.sides() {
+        for c in &side.commitments {
+            if !side.members.contains(&c.iso3) {
+                return Err(CoalitionInvariantError::CommitmentMemberMismatch {
+                    side_id: side.side_id.clone(),
+                    iso3: c.iso3.clone(),
+                });
+            }
+            let eq_class = parse_equipment_class(&c.equipment_class)?;
+            if c.front_id.trim().is_empty()
+                || !c.committed_share.is_finite()
+                || !(0.0..=1.0).contains(&c.committed_share)
+            {
+                return Err(CoalitionInvariantError::InvalidCommitmentShare {
+                    iso3: c.iso3.clone(),
+                    front_id: c.front_id.clone(),
+                    share: c.committed_share,
+                });
+            }
+            let bucket = grouped.entry((c.iso3.clone(), eq_class)).or_default();
+            if let Some(existing) = bucket.iter_mut().find(|x| x.2 == c.front_id) {
+                existing.3 += c.committed_share;
+            } else {
+                bucket.push((
+                    side.faction_id,
+                    side.side_id.clone(),
+                    c.front_id.clone(),
+                    c.committed_share,
+                ));
+            }
+        }
+    }
+
+    let mut allocations = Vec::new();
+    for ((iso3, eq_class), mut fronts) in grouped {
+        let class_name = format!("{eq_class:?}");
+        let Some((ready_units, label)) = inv_map.get(&(iso3.clone(), eq_class)).cloned() else {
+            return Err(CoalitionInvariantError::MissingForceInventory { iso3, class_name });
+        };
+        fronts.sort_by(|a, b| a.2.cmp(&b.2));
+        let total_share: f64 = fronts.iter().map(|f| f.3).sum();
+        if total_share > 1.0 + 1e-9 {
+            return Err(CoalitionInvariantError::OverCommitmentViolation {
+                iso3,
+                class_name,
+                total_share,
+            });
+        }
+        let target_total = (f64::from(ready_units) * total_share.min(1.0)).floor() as u32;
+        if target_total == 0 || total_share <= 0.0 {
+            for (fac, sid, fid, _) in fronts {
+                allocations.push(AllocatedFrontForce {
+                    faction_id: fac,
+                    side_id: sid,
+                    iso3: iso3.clone(),
+                    front_id: fid,
+                    equipment_class: eq_class,
+                    platform_label: label.clone(),
+                    available_ready_units: ready_units,
+                    allocated_units: 0,
+                });
+            }
+            continue;
+        }
+        let mut quotas: Vec<(usize, u32, f64)> = fronts
+            .iter()
+            .enumerate()
+            .map(|(idx, f)| {
+                let exact = f64::from(target_total) * (f.3 / total_share);
+                let fl = exact.floor() as u32;
+                (idx, fl, exact - f64::from(fl))
+            })
+            .collect();
+        let sum_floor: u32 = quotas.iter().map(|q| q.1).sum();
+        let rem = target_total.saturating_sub(sum_floor) as usize;
+        quotas.sort_by(|a, b| {
+            b.2.partial_cmp(&a.2)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| fronts[a.0].2.cmp(&fronts[b.0].2))
+        });
+        for slot in quotas.iter_mut().take(rem) {
+            slot.1 += 1;
+        }
+        quotas.sort_by_key(|q| q.0);
+        for ((fac, sid, fid, _), (_, units, _)) in fronts.into_iter().zip(quotas) {
+            allocations.push(AllocatedFrontForce {
+                faction_id: fac,
+                side_id: sid,
+                iso3: iso3.clone(),
+                front_id: fid,
+                equipment_class: eq_class,
+                platform_label: label.clone(),
+                available_ready_units: ready_units,
+                allocated_units: units,
+            });
+        }
+    }
+    Ok(ValidatedForcePackage {
+        allocations,
+        _seal: SealedCapabilityToken(()),
+    })
+}

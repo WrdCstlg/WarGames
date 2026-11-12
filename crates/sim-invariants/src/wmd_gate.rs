@@ -30,6 +30,7 @@ const PROHIBITED_WMD_TOKENS: &[&str] = &[
     "BOTULINUM",
     "ICBM",
     "SLBM",
+    "SSBN",
     "MIRV",
     "B61",
     "B83",

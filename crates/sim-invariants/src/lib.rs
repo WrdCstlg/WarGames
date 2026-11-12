@@ -5,7 +5,13 @@
 //! Enforces physical kinematics, C-BML schema validity, and MORS conservation laws.
 //! Only `OrderValidator` inside this crate can mint a `ValidatedOrder` capability token.
 
+pub mod coalition_gate;
+pub mod force_package_gate;
 pub mod wmd_gate;
+pub use coalition_gate::{
+    AllocatedFrontForce, CoalitionInvariantError, CoalitionValidator, ValidatedCoalition,
+    ValidatedForcePackage,
+};
 pub use wmd_gate::{detect_wmd_violation, is_prohibited_wmd_identifier};
 
 use polemos_schemas::{
@@ -16,12 +22,11 @@ use serde::{Deserialize, Serialize};
 use sim_geodesy::{GeodesyError, Wgs84Coord};
 use thiserror::Error;
 
-/// Private ZST sealing `ValidatedOrder` so external crates cannot forge the capability token.
+/// Crate-private ZST sealing Ring 1A capability tokens against external forgery.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct SealedCapabilityToken(());
+pub(crate) struct SealedCapabilityToken(());
 
 /// Sealed capability token proving a command order has passed Ring 1A invariant validation.
-/// `sim-core` requires `&ValidatedOrder` (or `ValidatedOrder`) to enqueue or apply state transitions.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValidatedOrder {
     envelope: CbmlOrderEnvelope,
@@ -29,12 +34,9 @@ pub struct ValidatedOrder {
 }
 
 impl ValidatedOrder {
-    /// Read-only accessor to the validated C-BML order envelope.
     pub fn envelope(&self) -> &CbmlOrderEnvelope {
         &self.envelope
     }
-
-    /// Consumes the token and returns the inner validated envelope.
     pub fn into_envelope(self) -> CbmlOrderEnvelope {
         self.envelope
     }
@@ -325,11 +327,9 @@ impl ValidatedDisaggregation {
     pub const fn parent_entity_id(&self) -> u64 {
         self.parent_entity_id
     }
-
     pub const fn parent_snapshot(&self) -> ConservedMassSnapshot {
         self.parent_snapshot
     }
-
     pub fn sub_snapshots(&self) -> &[ConservedMassSnapshot] {
         &self.sub_snapshots
     }
@@ -349,15 +349,12 @@ impl ValidatedReaggregation {
     pub const fn parent_entity_id(&self) -> u64 {
         self.parent_entity_id
     }
-
     pub fn sub_entity_ids(&self) -> &[u64] {
         &self.sub_entity_ids
     }
-
     pub fn sub_snapshots(&self) -> &[ConservedMassSnapshot] {
         &self.sub_snapshots
     }
-
     pub const fn reconstituted_parent(&self) -> ConservedMassSnapshot {
         self.reconstituted_parent
     }
