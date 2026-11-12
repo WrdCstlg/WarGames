@@ -4104,6 +4104,7 @@ name = "sim-invariants"
 version = "0.1.0"
 dependencies = [
  "polemos-schemas",
+ "proptest",
  "serde",
  "sim-geodesy",
  "thiserror 2.0.21",
