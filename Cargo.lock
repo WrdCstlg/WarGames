@@ -705,9 +705,13 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "flatbuffers",
+ "indexmap 2.14.2",
  "polemos-schemas",
+ "rand_chacha",
+ "rand_core 0.6.4",
  "serde",
  "serde_json",
+ "sim-ai-c2",
  "sim-core",
  "sim-geodesy",
  "sim-invariants",

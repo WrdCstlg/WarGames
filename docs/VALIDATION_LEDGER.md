@@ -235,3 +235,39 @@
   - `View.max_lines.last_p75`: lowered `183 -> 157` (`files_over_N = 0`).
   - `ui_bundle_js_bytes`: `249,992 / 250,000 B`.
   - `workspace_rust_tests`: `46 / 46` (floor raised `44 -> 46`).
+
+
+---
+
+# Project Polemos -- Joint Multi-Domain Conventional Wargaming System Ledger (`D-014`)
+
+## Wargaming System Summary (`D-014`)
+- **Status:** `PASS`
+- **Decision Reference:** `D-014 / ADR-0014` (`memory/DECISION_LOG.md`)
+- **Playable Theaters (4 Real-World Multi-Domain Scenarios):**
+  1. `suwalki_baltic` -- NATO vs Northern Coalition Joint Air, Maritime, Submarine, Mechanized Infantry, Armor, HIMARS & Patriot/S-400 Campaign (`20` units).
+  2. `taiwan_strait` -- Carrier Strike Group, F-35C/J-20 Air Superiority, Attack Submarines, Coastal ASM & Amphibious Infantry Campaign (`18` units).
+  3. `korean_peninsula` -- DMZ Combined Arms Mechanized Infantry, K2/T-72B3 Armor, MLRS Counter-Battery & AEGIS Naval Strike Campaign (`18` units).
+  4. `eastern_med` -- Carrier Air Wing, FREMM/Admiral Gorshkov Surface Action Groups, Conventional Submarines & Airborne Expeditionary Campaign (`16` units).
+
+### 1. Ring 1A Formal `NoWmdInvariant` (`crates/sim-invariants/src/wmd_gate.rs`)
+- **Target Suites:**
+  - `cargo test -p sim-invariants --test conservation_and_wmd_audit` (`3 passed; 0 failed`)
+  - `cargo test -p cloud-gateway --test wargame_campaign_e2e` (`1 passed; 0 failed`)
+- **Invariants Verified:**
+  1. Nuclear, thermonuclear, biological, chemical, radiological, and strategic WMD identifiers (`SKU-B61-12-NUCLEAR`, `SKU-VX-CHEMICAL-WARHEAD`, `SKU-POSEIDON-THERMONUCLEAR`, `ICBM`, `SLBM`, `SARIN`, `NOVICHOK`, `ANTHRAX`, `DIRTY-BOMB`) are rejected deterministically across `EngageOrder`, `ResupplyOrder`, and `IndustrialProductionOrder` payloads with `InvariantError::ProhibitedWmdWeapon` -> `HTTP 422 WMD_PROHIBITED`, leaving `DeterministicWorldEcs` SHA-256 unchanged.
+  2. Conventional Air Force, Navy, Submarine, Infantry, Armor, Artillery, and Air Defense weapons (`SKU-AIM120D`, `SKU-AGM158B-JASSM`, `SKU-LRASM`, `SKU-TOMAHAWK-BLK5`, `SKU-MK48-ADCAP`, `SKU-GMLRS-M31`, `SKU-155MM-EXCALIBUR`, `SKU-120MM-APFSDS`, `SKU-SM6-PAC3`) pass without false positives.
+  3. **`R-MUTATION-PROOF`:** Bypassing `enforce_conventional_only_order` in `crates/sim-invariants/src/wmd_gate.rs` and remapping `ProhibitedWmdWeapon` in `services/cloud-gateway/src/api.rs` both exited `101` (`WmdMutationBrokenExit=101`, `GatewayWmdMutationBrokenExit=101`); restoring exited `0`.
+- **Verdict:** `PASS`
+
+### 2. Multi-Theater Campaign Engine, Dynamic Radar/Sonar FoW & Playable Map UI
+- **Target Suites & Gates:**
+  - `cargo test -p cloud-gateway` (`9 passed; 0 failed`)
+  - `pnpm lint:boundaries`, `pnpm -r typecheck`, `pnpm -r build` (`Exit 0`)
+  - `node tools/check-ratchets.mjs` (`Exit 0`, `0` violations)
+- **Invariants Verified:**
+  1. `GET /api/v1/cop?role=BlueCommand` returns friendly truth units + noisy radar/sonar `ChaCha8Rng` CEP tracks (`Wgs84GeodesicSolver`) while omitting all opposing `EntityTruthRecord` units (`SL-13`).
+  2. `POST /api/v1/step` advances `DeterministicWorldEcs` ticks, invokes `HtnDoctrinePlanner` for conventional AI opponent counter-maneuvers/salvos, and records Vincenty `geodesic_range_m` BDA engagements.
+  3. `POST /api/v1/deploy` spawns Air Force, Navy, Submarine, Infantry, Armor, Artillery, and SAM reserves; `POST /api/v1/scenario` hot-swaps any of the 4 theaters cleanly.
+  4. Interactive Web Mercator slippy + air-gapped vector geographic map (`WorldMapViewport.tsx`), branch-filtered Joint ORBAT (`OrbatPanel.tsx`), and Conventional Launcher HUD (`CommandHud.tsx`) compile within `249,852 / 250,000 B` (`View p75 = 217 <= 250`, all 11 `services/cloud-gateway/src/*.rs` files `<= 299` lines, removing `services/cloud-gateway/src/lib.rs` `B_f=450` completely, and raising `workspace_test_pass_floor` from `46` to `48`).
+- **Verdict:** `PASS`

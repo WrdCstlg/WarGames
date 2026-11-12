@@ -104,8 +104,14 @@ async fn post_orders_handler(
     let Ok(raw_json) = std::str::from_utf8(&body) else {
         return err_json(StatusCode::UNPROCESSABLE_ENTITY, "BAD_UTF8", "Bad UTF-8");
     };
-    let Ok(validated) = OrderValidator::validate_json(raw_json) else {
-        return err_json(StatusCode::UNPROCESSABLE_ENTITY, "BAD_CBML", "Invalid CBML");
+    let validated = match OrderValidator::validate_json(raw_json) {
+        Ok(v) => v,
+        Err(sim_invariants::InvariantError::ProhibitedWmdWeapon(msg)) => {
+            return err_json(StatusCode::UNPROCESSABLE_ENTITY, "WMD_PROHIBITED", msg);
+        }
+        Err(e) => {
+            return err_json(StatusCode::UNPROCESSABLE_ENTITY, "BAD_CBML", e.to_string());
+        }
     };
     if !role.is_white_cell() && validated.envelope().faction_id != role.viewer_faction_id() {
         return err_json(StatusCode::FORBIDDEN, "FACTION_MISMATCH", "Wrong faction");
@@ -115,7 +121,16 @@ async fn post_orders_handler(
         return err_json(StatusCode::CONFLICT, "ORDER_CONFLICT", e.to_string());
     }
     let digest = world.step_tick_with_dt(1.0);
-    let engagements_recorded = world.drain_engagement_telemetry().len();
+    let drained = world.drain_engagement_telemetry();
+    let engagements_recorded = drained.len();
+    {
+        let mut tracks = state.tracks.write().await;
+        let mut meta = state.meta.write().await;
+        crate::wargame_engine::record_engagements(&world, &mut meta, drained);
+        if meta.dynamic_sensors_enabled {
+            *tracks = crate::wargame_engine::recompute_sensor_fow_tracks(&world, &meta);
+        }
+    }
     Json(ApiSuccessEnvelope {
         status: "ok".to_string(),
         code: "ORDER_ADJUDICATED".to_string(),
@@ -133,6 +148,7 @@ pub fn build_api_router() -> Router<GatewayAppState> {
     Router::new()
         .route("/api/v1/status", get(get_status_handler))
         .route("/api/v1/orders", post(post_orders_handler))
+        .merge(crate::wargame_api::build_wargame_router())
 }
 
 #[cfg(test)]
@@ -201,6 +217,9 @@ mod tests {
         let state = GatewayAppState {
             world: Arc::new(RwLock::new(world)),
             tracks: Arc::new(RwLock::new(vec![trk])),
+            meta: Arc::new(RwLock::new(
+                crate::wargame_types::TheaterRuntimeState::default(),
+            )),
         };
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();

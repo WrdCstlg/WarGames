@@ -16,7 +16,10 @@ async fn main() {
         return;
     }
 
-    let state = GatewayAppState::default();
+    let theater_env = std::env::var("POLEMOS_DEFAULT_THEATER")
+        .ok()
+        .unwrap_or_else(|| "suwalki_baltic".to_string());
+    let state = GatewayAppState::from_theater_or_default(Some(&theater_env));
     let app = build_gateway_router(state);
     let listener = tokio::net::TcpListener::bind(addr)
         .await

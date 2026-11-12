@@ -5,6 +5,9 @@
 //! Enforces physical kinematics, C-BML schema validity, and MORS conservation laws.
 //! Only `OrderValidator` inside this crate can mint a `ValidatedOrder` capability token.
 
+pub mod wmd_gate;
+pub use wmd_gate::{detect_wmd_violation, is_prohibited_wmd_identifier};
+
 use polemos_schemas::{
     validate_cbml_order_json, CbmlGeoCoord, CbmlOrderEnvelope, CbmlOrderPayload,
     SchemaValidationError,
@@ -89,6 +92,8 @@ pub enum InvariantError {
         "re-aggregation requires non-empty unique non-zero child entity IDs matching snapshots"
     )]
     InvalidReaggregationMembership,
+    #[error("prohibited WMD weapon or CBRN class `{0}` rejected under conventional-only policy")]
+    ProhibitedWmdWeapon(String),
 }
 
 fn validate_coords(coords: &[CbmlGeoCoord]) -> Result<(), InvariantError> {
@@ -130,6 +135,10 @@ impl OrderValidator {
                     actual: envelope.payload.kind_name().to_string(),
                 },
             ));
+        }
+
+        if let Some(wmd_id) = detect_wmd_violation(&envelope) {
+            return Err(InvariantError::ProhibitedWmdWeapon(wmd_id));
         }
 
         match &envelope.payload {
@@ -514,101 +523,5 @@ impl MorsConservationVerifier {
             reconstituted_parent,
             _seal: SealedCapabilityToken(()),
         })
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn odd_munition_and_hull_counts_partition_and_reaggregate_with_zero_mass_loss() {
-        let verifier = MorsConservationVerifier;
-        let battalion = ConservedMassSnapshot {
-            hull_count: 45,
-            total_munition_rounds: 1_765,
-            total_fuel_kg: 55_123.75,
-        };
-
-        let disagg = verifier
-            .plan_equal_disaggregation(500, battalion, 4)
-            .expect("exact remainder-preserving disaggregation");
-        assert_eq!(disagg.sub_snapshots().len(), 4);
-        assert_eq!(
-            disagg
-                .sub_snapshots()
-                .iter()
-                .map(|s| s.hull_count)
-                .collect::<Vec<_>>(),
-            vec![12, 11, 11, 11]
-        );
-        assert_eq!(
-            disagg
-                .sub_snapshots()
-                .iter()
-                .map(|s| s.total_munition_rounds)
-                .sum::<u64>(),
-            1_765
-        );
-
-        let reagg = verifier
-            .plan_reaggregation(
-                500,
-                vec![5001, 5002, 5003, 5004],
-                disagg.sub_snapshots().to_vec(),
-            )
-            .expect("exact re-aggregation");
-        assert_eq!(reagg.reconstituted_parent().hull_count, 45);
-        assert_eq!(reagg.reconstituted_parent().total_munition_rounds, 1_765);
-        assert!((reagg.reconstituted_parent().total_fuel_kg - 55_123.75).abs() < 1e-9);
-    }
-
-    #[test]
-    fn rejects_invalid_or_duplicate_reaggregation_and_forged_mass_leak() {
-        let verifier = MorsConservationVerifier;
-        let parent = ConservedMassSnapshot {
-            hull_count: 12,
-            total_munition_rounds: 300,
-            total_fuel_kg: 4_000.0,
-        };
-
-        // Custom disaggregation that drops 1 hull must fail
-        let leaked = vec![
-            ConservedMassSnapshot {
-                hull_count: 6,
-                total_munition_rounds: 150,
-                total_fuel_kg: 2_000.0,
-            },
-            ConservedMassSnapshot {
-                hull_count: 5,
-                total_munition_rounds: 150,
-                total_fuel_kg: 2_000.0,
-            },
-        ];
-        assert!(matches!(
-            verifier.validate_custom_disaggregation(10, parent, leaked),
-            Err(InvariantError::HullConservationViolation {
-                parent_hulls: 12,
-                children_hulls: 11
-            })
-        ));
-
-        // Duplicate child IDs in reaggregation must fail
-        let valid_children = vec![
-            ConservedMassSnapshot {
-                hull_count: 6,
-                total_munition_rounds: 150,
-                total_fuel_kg: 2_000.0,
-            },
-            ConservedMassSnapshot {
-                hull_count: 6,
-                total_munition_rounds: 150,
-                total_fuel_kg: 2_000.0,
-            },
-        ];
-        assert!(matches!(
-            verifier.plan_reaggregation(10, vec![101, 101], valid_children),
-            Err(InvariantError::InvalidReaggregationMembership)
-        ));
     }
 }

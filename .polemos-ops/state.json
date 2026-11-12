@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Interactive C4ISR Demonstration & Seeded Theater (D-013)",
-  "active_task": "DEMO-D013",
-  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07), Phase 2 (P2-T01..P2-T05), Stage 2 CD (D-009..D-011), Swarm Integration & Compose Deployment (D-012), and Interactive C4ISR Tactical COP & Seeded Baltic/Suwalki Theater (D-013: 6-unit live theater seed, WGS-84 TheaterMap COP, live 127.0.0.1:18088 order adjudication & PLWS auto-refresh, test floor 46) 100% DONE and verified.",
-  "updated_at": "2026-11-12T04:10:00-05:00",
+  "active_phase": "Joint Multi-Domain Conventional Wargaming System (D-014)",
+  "active_task": "NONE",
+  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07), Phase 2 (P2-T01..P2-T05), Stage 2 CD (D-009..D-011), Swarm Integration & Compose Deployment (D-012), Seeded Demonstration COP (D-013), and Joint Multi-Domain Conventional Wargaming System (D-014: Ring 1A NoWmdInvariant, 4 real-world Air/Navy/Ground theaters, 15 conventional weapons, dynamic radar/sonar FoW + AI opponent, interactive Web Mercator/vector geographic map UI, test floor 48) 100% DONE and verified.",
+  "updated_at": "2026-11-12T10:42:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -130,6 +130,13 @@
       "phase": "Live Demonstration",
       "title": "Seeded Baltic/Suwalki Theater Order-of-Battle & Interactive WGS-84 C4ISR COP",
       "status": "DONE",
+      "commit_sha": "583750a"
+    },
+    {
+      "id": "WARGAME-D014",
+      "phase": "Phase 8",
+      "title": "Joint Multi-Domain Conventional Wargaming System, Ring 1A NoWmdInvariant & Interactive Geographic Map",
+      "status": "DONE",
       "commit_sha": "HEAD"
     }
   ],
@@ -141,7 +148,8 @@
     { "phase": "Phase 4", "title": "HTN Doctrine Planner & Constrained C-BML AI Sidecar", "status": "DONE" },
     { "phase": "Phase 5", "title": "2525E SVG Symbology Decoder & React 19 C4ISR Tactical Console", "status": "DONE" },
     { "phase": "Phase 6", "title": "Cloud Multiplayer REST/WS Adjudication & Red/Blue/White-Cell FoW", "status": "DONE" },
-    { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "DONE" }
+    { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "DONE" },
+    { "phase": "Phase 8", "title": "Joint Air/Navy/Ground Conventional Wargaming System & Ring 1A NoWmdInvariant", "status": "DONE" }
   ],
   "personas": [
     {

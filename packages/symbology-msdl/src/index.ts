@@ -79,16 +79,10 @@ function decodeFrameShape(affiliation: SidcAffiliation, domain: SidcDomain): Sid
   return "QUATREFOIL";
 }
 
-/**
- * Validates that a Symbol Identification Coding (SIDC) string conforms to MIL-STD-2525E / APP-6E length and character constraints.
- */
 export function isValidSidc2525e(sidc: string): boolean {
   return typeof sidc === "string" && SIDC_2525E_PATTERN.test(sidc);
 }
 
-/**
- * Produces a deterministic MIL-STD-2525E metadata descriptor with domain, echelon, NATO frame shape, and standard fill color.
- */
 export function describeSidc2525e(
   sidc: string,
   scaleTier: ScaleTierName = "Tactical"
@@ -138,20 +132,33 @@ function renderFrameGeometry(shape: SidcFrameShape, fill: string): string {
     case "UPPER_ARCH":
       return `<path d="M16,45 L16,29 A16,15 0 0,1 48,29 L48,45 Z" ${attrs}/>`;
     case "LOWER_U":
-      return `<path d="M16,19 L16,35 A16,14 0 0,0 48,35 L48,19" ${attrs}/>`;
+      return `<path d="M16,19 L16,35 A16,14 0 0,0 48,35 L48,19 Z" ${attrs}/>`;
     case "QUATREFOIL":
       return `<path d="M25,22 A7,7 0 0,1 39,22 A7,7 0 0,1 39,42 A7,7 0 0,1 25,42 A7,7 0 0,1 25,22 Z" ${attrs}/>`;
   }
 }
 
 function renderDomainGlyph(domain: SidcDomain, prefix: string): string {
-  const s = 'fill="none" stroke="#0b1017" stroke-width="2"';
-  if (domain === "Air") return `<path d="M22,36 L32,26 L42,36" ${s}/>`;
-  if (domain === "Space") return `<polygon points="32,23 39,38 32,34 25,38" fill="#0b1017"/><circle cx="32" cy="21" r="1.8" fill="#0b1017"/>`;
-  if (domain === "SeaSurface") return `<path d="M22,34 L42,34 L38,39 L26,39 Z M32,25 L32,34" ${s}/>`;
-  if (domain === "Subsurface") return `<path d="M22,31 Q32,39 42,31 M32,25 L32,34" ${s}/>`;
+  const s = 'fill="none" stroke="#0b1017" stroke-width="2.1" stroke-linecap="round"';
+  if (domain === "Air") {
+    if (prefix === "1104") return `<ellipse cx="32" cy="30" rx="10" ry="3.5" ${s}/><path d="M26,38 L32,33 L38,38" ${s}/>`;
+    return `<path d="M21,36 L32,25 L43,36 M27,39 L37,39" ${s}/>`;
+  }
+  if (domain === "Space") {
+    return `<polygon points="32,23 39,38 32,34 25,38" fill="#0b1017"/><circle cx="32" cy="21" r="1.8" fill="#0b1017"/>`;
+  }
+  if (domain === "SeaSurface") {
+    return `<path d="M21,34 L43,34 L39,39 L25,39 Z M32,24 L32,34 M27,28 L37,28" ${s}/>`;
+  }
+  if (domain === "Subsurface") {
+    return `<ellipse cx="32" cy="32" rx="10" ry="4" ${s}/><path d="M32,24 L32,28 M29,24 L34,24" ${s}/>`;
+  }
   if (prefix === "1211") return `<rect x="21" y="27" width="22" height="10" rx="5" ${s}/>`;
-  return `<path d="M18,23 L46,41 M46,23 L18,41" ${s}/>`;
+  if (prefix === "1210") return `<path d="M16,22 L48,42 M48,22 L16,42" ${s}/><rect x="22" y="27" width="20" height="10" rx="5" ${s}/>`;
+  if (prefix === "1301") return `<circle cx="32" cy="32" r="4.3" fill="#0b1017"/><path d="M24,25 L32,21 L40,25" ${s}/>`;
+  if (prefix === "1401") return `<path d="M17,41 A15,12 0 0,1 47,41 M32,39 L32,24 M28,28 L32,23 L36,28" ${s}/>`;
+  if (prefix === "1601") return `<path d="M14,36 L50,36" ${s}/><circle cx="25" cy="31" r="2.2" fill="#0b1017"/><circle cx="39" cy="31" r="2.2" fill="#0b1017"/>`;
+  return `<path d="M16,22 L48,42 M48,22 L16,42" ${s}/>`;
 }
 
 export function renderSidc2525eSvg(sidc: string, scaleTier: ScaleTierName = "Tactical"): string {
@@ -162,9 +169,6 @@ export function renderSidc2525eSvg(sidc: string, scaleTier: ScaleTierName = "Tac
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="${d.affiliation} ${d.domain} ${d.echelon}"><rect x="1" y="1" width="62" height="62" rx="6" fill="#101823" stroke="#26384d"/>${pip}${renderFrameGeometry(d.frameShape, d.fillColorHex)}${renderDomainGlyph(d.domain, sidc.slice(10, 14))}<text x="32" y="59" ${txt} font-size="8" fill="#93adc8">${tag}</text></svg>`;
 }
 
-/**
- * Runtime self-verification helper asserting MIL-STD-2525E validation, decoding, and deterministic SVG invariants.
- */
 export function verifySymbologyInvariants(): boolean {
   if (isValidSidc2525e("") || isValidSidc2525e("100310") || isValidSidc2525e("1003100016121100000!")) {
     throw new Error("bad SIDC accepted");

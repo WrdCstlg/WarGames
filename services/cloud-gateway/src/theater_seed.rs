@@ -195,6 +195,9 @@ pub fn build_seeded_theater_state() -> GatewayAppState {
     GatewayAppState {
         world: Arc::new(RwLock::new(world)),
         tracks: Arc::new(RwLock::new(tracks)),
+        meta: Arc::new(RwLock::new(
+            crate::wargame_types::TheaterRuntimeState::default(),
+        )),
     }
 }
 

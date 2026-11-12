@@ -147,3 +147,17 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 ### 2. Backend Theater Seed & Interactive WGS-84 COP (`D-013`)
 - Authored `services/cloud-gateway/src/theater_seed.rs` seeding `GatewayAppState::default()` with 6 multi-domain units (`101`, `102`, `401` Blue; `7001`, `201` Red; `301` GreenNeutral), calibrated weapon profiles (`SKU-120MM-APFSDS`, `SKU-152MM-KRASNOPOL`, `SKU-AIM120D`), and 4 noisy sensor tracks distinct from opposing ground-truth coordinates (`TheaterSeedMutationBrokenExit=101 -> 0`).
 - Added zero-dependency interactive WGS-84 Baltic/Suwalki Tactical COP SVG (`packages/ui-client/src/TheaterMap.tsx`), aligned `DEFAULT_GATEWAY_URL` to `http://127.0.0.1:18088`, wired live `/api/v1/status` SHA-256 + `truth_entity_count` inspection and post-adjudication auto-refresh, and tightened `.quality/thresholds.json` (`services/cloud-gateway/src/lib.rs` `B_f: 455 -> 450`, `View last_p75: 183 -> 157`, `workspace_test_pass_floor: 44 -> 46`, `ui_bundle_js_bytes = 249,992 / 250,000 B`).
+
+
+---
+
+## Checkpoint: 2026-11-12T10:42:00-05:00 (Joint Multi-Domain Conventional Wargaming System & Ring 1A `NoWmdInvariant` Locked -- `D-014`)
+
+### 1. Governance & SHA-256 Backups (`R-BACKUP-FIRST`)
+- Backed up `AGENTS.md`, `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION_LEDGER.md`, `.polemos-ops/state.json`, `.quality/thresholds.json`, `docker-compose.dev.yml`, and `.env.example` outside the repository with verified SHA-256 parity prior to `D-014` edits.
+- Appended `D-014 / ADR-0014` to `memory/DECISION_LOG.md`.
+
+### 2. Ring 1A `NoWmdInvariant`, 4-Theater Joint Engine & Interactive Geographic Map UI (`D-014`)
+- Authored `crates/sim-invariants/src/wmd_gate.rs` + `crates/sim-invariants/tests/conservation_and_wmd_audit.rs` rejecting nuclear, thermonuclear, biological, chemical, radiological, and strategic WMD SKUs across all C-BML orders (`ProhibitedWmdWeapon` -> `HTTP 422 WMD_PROHIBITED`, `WmdMutationBrokenExit=101 -> 0`, lowering `crates/sim-invariants/src/lib.rs` `B_f` from `614` to `527`).
+- Modularized `services/cloud-gateway/src/` (`weapons_catalog.rs`, `theater_catalog.rs`, `wargame_types.rs`, `wargame_engine.rs`, `wargame_api.rs`, `lib.rs` lowered from `450` to `292` lines -- removing its `B_f` baseline completely!) delivering 4 real-world Air/Navy/Ground theaters (`suwalki_baltic`, `taiwan_strait`, `korean_peninsula`, `eastern_med`), 15 conventional weapons, 14 reserve templates, dynamic Vincenty radar/sonar CEP Fog-of-War (`SL-13`), and `HtnDoctrinePlanner` conventional AI opponent (`9 passed; 0 failed` in `cloud-gateway`, `GatewayWmdMutationBrokenExit=101 -> 0`).
+- Replaced schematic debug views in `packages/ui-client` with pan/zoom Web Mercator slippy + air-gapped vector coastline map (`WorldMapViewport.tsx` + `public/wargame-geo.json`), branch-filtered Joint ORBAT (`OrbatPanel.tsx`), and Conventional Fires / No-WMD Command HUD (`CommandHud.tsx`) plus NATO MIL-STD-2525E branch icons (`packages/symbology-msdl/src/index.ts`), meeting `ui_bundle_js_bytes = 249,852 / 250,000 B` and `workspace_test_pass_floor = 48`.

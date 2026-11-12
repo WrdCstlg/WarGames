@@ -1,0 +1,202 @@
+//! Shared DTOs and runtime metadata structures for the Joint Multi-Domain Wargame (`D-014`).
+
+use crate::{
+    theater_catalog::{build_legacy_seed_meta, TheaterDescriptorDto, UnitDoctrineMeta},
+    weapons_catalog::{ConventionalWeaponDto, ReserveUnitTemplateDto},
+    SessionRole,
+};
+use indexmap::IndexMap;
+use serde::{Deserialize, Serialize};
+use std::collections::VecDeque;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BdaEventDto {
+    pub tick: u64,
+    pub shooter_id: u64,
+    pub shooter_faction: u16,
+    pub shooter_callsign: String,
+    pub target_id: u64,
+    pub target_faction: u16,
+    pub target_callsign: String,
+    pub munition_sku: String,
+    pub range_km: f64,
+    pub hit_prob: f32,
+    pub kills: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SalvoVectorDto {
+    pub tick: u64,
+    pub shooter_id: u64,
+    pub shooter_faction: u16,
+    pub from_lat: f64,
+    pub from_lon: f64,
+    pub to_lat: f64,
+    pub to_lon: f64,
+    pub munition_sku: String,
+    pub kills: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct TheaterRuntimeState {
+    pub descriptor: TheaterDescriptorDto,
+    pub dynamic_sensors_enabled: bool,
+    pub next_dynamic_id: u64,
+    pub ai_seq: u64,
+    pub unit_meta: IndexMap<u64, UnitDoctrineMeta>,
+    pub bda_log: VecDeque<BdaEventDto>,
+    pub recent_salvos: VecDeque<SalvoVectorDto>,
+}
+
+impl Default for TheaterRuntimeState {
+    fn default() -> Self {
+        let (descriptor, unit_meta) = build_legacy_seed_meta();
+        Self {
+            descriptor,
+            dynamic_sensors_enabled: false,
+            next_dynamic_id: 5000,
+            ai_seq: 1,
+            unit_meta,
+            bda_log: VecDeque::new(),
+            recent_salvos: VecDeque::new(),
+        }
+    }
+}
+
+impl TheaterRuntimeState {
+    pub fn from_joint(
+        descriptor: TheaterDescriptorDto,
+        unit_meta: IndexMap<u64, UnitDoctrineMeta>,
+    ) -> Self {
+        Self {
+            descriptor,
+            dynamic_sensors_enabled: true,
+            next_dynamic_id: 5000,
+            ai_seq: 1,
+            unit_meta,
+            bda_log: VecDeque::new(),
+            recent_salvos: VecDeque::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CatalogResponseData {
+    pub conventional_only: bool,
+    pub wmd_allowed: bool,
+    pub theaters: Vec<TheaterDescriptorDto>,
+    pub weapons: Vec<ConventionalWeaponDto>,
+    pub reserves: Vec<ReserveUnitTemplateDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CopUnitDto {
+    pub entity_id: u64,
+    pub faction_id: u16,
+    pub callsign: String,
+    pub branch: String,
+    pub platform: String,
+    pub domain: String,
+    pub sidc_2525e: String,
+    pub lat_deg: f64,
+    pub lon_deg: f64,
+    pub alt_m: f64,
+    pub hull_count: u32,
+    pub initial_hulls: u32,
+    pub munition_rounds: u32,
+    pub fuel_kg: f32,
+    pub readiness_pct: f32,
+    pub suppression_pct: f32,
+    pub max_speed_mps: f32,
+    pub sensor_range_km: f64,
+    pub primary_sku: String,
+    pub secondary_sku: String,
+    pub pending_waypoints: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CopTrackDto {
+    pub track_id: u64,
+    pub observer_faction_id: u16,
+    pub suspected_sidc_2525e: String,
+    pub confidence: f32,
+    pub lat_deg: f64,
+    pub lon_deg: f64,
+    pub alt_m: f64,
+    pub cep_m: f32,
+    pub sensor_mask: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CopResponseData {
+    pub run_id: String,
+    pub tick_index: u64,
+    pub role: SessionRole,
+    pub filter_mode: String,
+    pub state_sha256_hex: String,
+    pub theater: TheaterDescriptorDto,
+    pub own_units: Vec<CopUnitDto>,
+    pub sensor_tracks: Vec<CopTrackDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub truth_units: Option<Vec<CopUnitDto>>,
+    pub bda_feed: Vec<BdaEventDto>,
+    pub recent_salvos: Vec<SalvoVectorDto>,
+    pub own_losses: u32,
+    pub confirmed_enemy_kills: u32,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ScenarioSwitchReq {
+    pub theater_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct StepSimReq {
+    #[serde(default = "default_dt")]
+    pub dt_s: f64,
+    #[serde(default = "default_steps")]
+    pub steps: u8,
+    #[serde(default)]
+    pub ai_opponent: bool,
+}
+fn default_dt() -> f64 {
+    30.0
+}
+fn default_steps() -> u8 {
+    1
+}
+
+#[derive(Debug, Deserialize)]
+pub struct DeployReserveReq {
+    pub template_id: String,
+    pub lat_deg: f64,
+    pub lon_deg: f64,
+}
+
+pub fn map_unit_dto(u: &sim_core::UnitEcsComponent, meta: &TheaterRuntimeState) -> CopUnitDto {
+    let m = meta.unit_meta.get(&u.entity_id());
+    let def_sku = || "SKU-120MM-APFSDS".to_string();
+    CopUnitDto {
+        entity_id: u.entity_id(),
+        faction_id: u.faction_id(),
+        callsign: m.map_or_else(|| format!("UNIT-{}", u.entity_id()), |x| x.callsign.clone()),
+        branch: m.map_or_else(|| "Infantry".to_string(), |x| x.branch.clone()),
+        platform: m.map_or_else(|| "Combat Unit".to_string(), |x| x.platform.clone()),
+        domain: m.map_or_else(|| "Land".to_string(), |x| x.domain.clone()),
+        sidc_2525e: u.sidc_2525e().to_string(),
+        lat_deg: u.position().lat_deg,
+        lon_deg: u.position().lon_deg,
+        alt_m: u.position().alt_m,
+        hull_count: u.hull_count(),
+        initial_hulls: m.map_or(u.hull_count(), |x| x.initial_hulls),
+        munition_rounds: u.munition_rounds(),
+        fuel_kg: u.fuel_kg(),
+        readiness_pct: u.readiness_pct(),
+        suppression_pct: u.suppression_pct(),
+        max_speed_mps: m.map_or(15.0, |x| x.max_speed_mps),
+        sensor_range_km: m.map_or(45.0, |x| x.sensor_range_km),
+        primary_sku: m.map_or_else(def_sku, |x| x.primary_sku.clone()),
+        secondary_sku: m.map_or_else(def_sku, |x| x.secondary_sku.clone()),
+        pending_waypoints: u.pending_waypoint_count(),
+    }
+}

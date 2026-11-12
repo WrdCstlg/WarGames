@@ -15,8 +15,12 @@ polemos-schemas = { workspace = true }
 sim-geodesy = { workspace = true }
 sim-invariants = { workspace = true }
 sim-core = { workspace = true }
+sim-ai-c2 = { workspace = true }
 axum = { workspace = true }
 flatbuffers = { workspace = true }
+indexmap = { workspace = true }
+rand_chacha = { workspace = true }
+rand_core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

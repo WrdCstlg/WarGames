@@ -86,3 +86,31 @@
 {"ts":"2026-11-12T09:07:38.050Z","task_id":"DEMO-D013","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":1410,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
 {"ts":"2026-11-12T09:07:38.384Z","task_id":"DEMO-D013","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":239,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
 {"ts":"2026-11-12T09:07:45.346Z","task_id":"DEMO-D013","cmd":"cargo test --workspace","duration_ms":6851,"exit_code":0,"dirty_file_count":15,"head_sha":"ea3de82"}
+{"ts":"2026-11-12T14:51:03.309Z","task_id":"WARGAME-D014","cmd":"cargo test -p sim-invariants","duration_ms":7132,"exit_code":101,"dirty_file_count":5,"head_sha":"583750a"}
+{"ts":"2026-11-12T14:51:27.583Z","task_id":"WARGAME-D014","cmd":"cargo test -p sim-invariants","duration_ms":1654,"exit_code":0,"dirty_file_count":6,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:05:30.361Z","task_id":"WARGAME-D014","cmd":"cargo test -p cloud-gateway","duration_ms":3771,"exit_code":101,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:05:35.602Z","task_id":"WARGAME-D014","cmd":"cargo clippy -p cloud-gateway -p sim-invariants -p sim-core --all-targets -- -D warnings","duration_ms":5133,"exit_code":101,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:07:10.461Z","task_id":"WARGAME-D014","cmd":"cargo test -p cloud-gateway","duration_ms":6700,"exit_code":101,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:07:11.614Z","task_id":"WARGAME-D014","cmd":"cargo clippy -p cloud-gateway -p sim-invariants -p sim-core --all-targets -- -D warnings","duration_ms":1033,"exit_code":101,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:12:51.657Z","task_id":"WARGAME-D014","cmd":"cargo test -p cloud-gateway","duration_ms":5064,"exit_code":0,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:13:00.973Z","task_id":"WARGAME-D014","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":9202,"exit_code":101,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:15:22.978Z","task_id":"WARGAME-D014","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":1326,"exit_code":0,"dirty_file_count":20,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:26:37.750Z","task_id":"WARGAME-D014","cmd":"pnpm lint:boundaries","duration_ms":2960,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:26:39.924Z","task_id":"WARGAME-D014","cmd":"pnpm -r typecheck","duration_ms":2059,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:26:43.112Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":3086,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:29:00.524Z","task_id":"WARGAME-D014","cmd":"pnpm lint:boundaries","duration_ms":1169,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:29:03.339Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2710,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:31:06.119Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2724,"exit_code":0,"dirty_file_count":35,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:35:13.280Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2916,"exit_code":0,"dirty_file_count":36,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:36:16.389Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2739,"exit_code":0,"dirty_file_count":38,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:36:16.609Z","task_id":"WARGAME-D014","cmd":"node tools/check-ratchets.mjs","duration_ms":111,"exit_code":1,"dirty_file_count":38,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:37:07.610Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2712,"exit_code":0,"dirty_file_count":38,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:37:07.829Z","task_id":"WARGAME-D014","cmd":"node tools/check-ratchets.mjs","duration_ms":110,"exit_code":0,"dirty_file_count":38,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:42:49.886Z","task_id":"WARGAME-D014","cmd":"pnpm lint:boundaries","duration_ms":1181,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:42:52.223Z","task_id":"WARGAME-D014","cmd":"pnpm -r typecheck","duration_ms":2216,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:42:55.030Z","task_id":"WARGAME-D014","cmd":"pnpm -r build","duration_ms":2702,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:42:55.352Z","task_id":"WARGAME-D014","cmd":"cargo fmt --all -- --check","duration_ms":215,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:42:56.554Z","task_id":"WARGAME-D014","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":1088,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:43:09.793Z","task_id":"WARGAME-D014","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":1577,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:43:41.140Z","task_id":"WARGAME-D014","cmd":"cargo test --workspace","duration_ms":31229,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
+{"ts":"2026-11-12T15:43:41.384Z","task_id":"WARGAME-D014","cmd":"node tools/check-ratchets.mjs","duration_ms":123,"exit_code":0,"dirty_file_count":42,"head_sha":"583750a"}
