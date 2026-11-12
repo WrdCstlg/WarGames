@@ -23,7 +23,7 @@
   - Zero `unsafe` in handwritten Rust (`unsafe_code = "deny"` at workspace level; isolated `#[allow(unsafe_code)]` allowed only inside `packages/schemas/src/generated/`).
   - Zero `HashMap`/`HashSet` in handwritten Rust (`disallowed_types = "deny"` at workspace level; isolated `#[allow(clippy::disallowed_types)]` permitted only on `load_tauri_context()` in `apps/desktop-tauri/src/main.rs` per `D-005`).
   - Zero synchronous blocking on Tauri IPC threads (`async` Tokio command handlers only).
-  - Dynamic quality & NFR ratchets (`D-H13` / `D-011`) enforced via `.quality/thresholds.json` and `node tools/check-ratchets.mjs` (`Logic` `T=300, N=435, H=500` with per-file `B_f` baselines; `View` `T=250, N=250, H=400`; `ui_bundle_js_max_bytes = 250000`; `workspace_test_pass_floor = 26`).
+  - Dynamic quality & NFR ratchets (`D-H13` / `D-011` / `D-012`) enforced via `.quality/thresholds.json` and `node tools/check-ratchets.mjs` (`Logic` `T=300, N=300, H=500` with per-file `B_f` baselines; `View` `T=250, N=250, H=400`; `ui_bundle_js_max_bytes = 250000`; `workspace_test_pass_floor = 44`).
 - **`P-6` External Dependencies:** Pinned `flatbuffers = "=24.3.25"`, `rand_chacha`, `indexmap`, `rusqlite` `0.42` (bundled, `D-009`), `duckdb` (bundled), `sqlparser`, `jsonschema`, `proptest`, `axum`, `tokio`, `tauri` v2, React 19, TypeScript 5.
 - **`P-7` Corpus & Fixtures:** Canonical FlatBuffers `.fbs` schemas (`common.fbs`, `state_delta.fbs`, `cbml_orders.fbs`), Draft 2020-12 JSON Schemas (`cbml_order.schema.json`, `msdl_scenario.schema.json`), and triple-engine SQL DDL migrations (`postgres`, `sqlite`, `duckdb`).
 - **`P-8` Formatting & Style Rule:** Avoid em dashes across all documentation, governance files, code comments, SQL files, and UI copy.
@@ -45,7 +45,7 @@
   - `SL-13`: Any attempt to expose `EntityTruthRecord` to non-White-Cell sessions (`FactionSensorFiltered` must omit ground truth).
   - `SL-14`: Any dependency edge violating the 4-Ring Inward Dependency DAG or importing `duckdb`, `rusqlite`, `tokio`, `wgpu`, or `axum` into Ring 0 or Ring 1.
   - `SL-15`: Any commercial build flag enabled on a `NON_COMMERCIAL_RESTRICTED` provenance dataset (`chk_license_commercial_gate`).
-- **`P-12` Open Items:** Phase 1 (`P1-T01`..`P1-T07`) and Phase 2 (`P2-T01`..`P2-T05`: WGS-84 ellipsoid Vincenty/Bowring geodesy, sealed MORS disaggregation/re-aggregation capability tokens, multi-scale waypoint kinematics, Hughes salvo & RK4 Lanchester combat solvers, and DuckDB ellipsoid telemetry) are locked; Phase 3+ `wgpu` terrain viewshed shaders, HTN AI sidecars, and MapLibre/Cesium rendering layers remain deferred until Phase 3 is initiated.
+- **`P-12` Open Items:** Phase 1 (`P1-T01`..`P1-T07`), Phase 2 (`P2-T01`..`P2-T05`: WGS-84 ellipsoid Vincenty/Bowring geodesy, sealed MORS disaggregation/re-aggregation capability tokens, multi-scale waypoint kinematics, Hughes salvo & RK4 Lanchester combat solvers, and DuckDB ellipsoid telemetry), and Swarm Expansion (`D-012`: `4/3`-Earth-curvature CPU viewshed & `VIEWSHED_LOS_WGSL` ABI contract, HTN C-BML doctrine planner & DuckDB OLAP sweep analytics, MIL-STD-2525E SVG & React 19 C4ISR console, `/api/v1/status` + `/api/v1/orders` + local Compose stack, and 60-tick adversarial campaign/IPC fuzz suites) are locked; hardware `wgpu` GPU adapter execution and full 3D MapLibre/Cesium globe tile layers remain deferred to subsequent phases.
 
 ## 2. Atomic Task & Clean-Tree Protocol
 

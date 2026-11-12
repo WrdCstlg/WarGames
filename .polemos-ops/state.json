@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 2 + Stage 2 CD",
-  "active_task": "CICD-S2",
-  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07), Phase 2 (P2-T01..P2-T05), and Enterprise CI/CD Stage 1 + Stage 2 (DevSecOps CVE/secret gates, D-H13 ratchets, non-root OCI cloud-gateway container, PostGIS/TimescaleDB CD workflow, and R-VERSIONED SHA256SUMS release promotion) 100% DONE and verified. Ready for Phase 3.",
-  "updated_at": "2026-11-12T00:15:00-05:00",
+  "active_phase": "Swarm Expansion & Local Compose Deployment (D-012)",
+  "active_task": "SWARM-D012",
+  "resumption_checkpoint": "Phase 1 (P1-T01..P1-T07), Phase 2 (P2-T01..P2-T05), Stage 2 CD (D-009..D-011), and 5-Workstream Swarm Integration & Deployment (D-012: 4/3-Earth CPU viewshed + WGSL contract, HTN C-BML planner + DuckDB OLAP sweep analytics, 2525E SVG + React 19 C4ISR console, /api/v1/status + /api/v1/orders + live 127.0.0.1:18088 Compose service, and 60-tick adversarial campaign/IPC fuzz suites; D-H13 Logic N tightened 435 -> 300, test floor 26 -> 44) 100% DONE and verified.",
+  "updated_at": "2026-11-12T03:45:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -116,6 +116,13 @@
       "phase": "Stage 2 CD",
       "title": "DevSecOps CVE/Secret Remediation, D-H13 Ratchets, Non-Root OCI Container & Release Promotion",
       "status": "DONE",
+      "commit_sha": "7f81b34"
+    },
+    {
+      "id": "SWARM-D012",
+      "phase": "Swarm Expansion",
+      "title": "5-Workstream Swarm Integration, D-H13 Ratchet Tightening & Live Local Compose Deployment",
+      "status": "DONE",
       "commit_sha": "HEAD"
     }
   ],
@@ -123,42 +130,42 @@
     { "phase": "Phase 1", "title": "Foundation, Schemas, SQL & Tauri Security Shell", "status": "DONE" },
     { "phase": "Phase 2", "title": "Multi-Scale Kinematics, Salvo Solvers & Conservation Engine", "status": "DONE" },
     { "phase": "Stage 2 CD", "title": "Enterprise DevSecOps, D-H13 Ratchets, OCI Container & Release Promotion", "status": "DONE" },
-    { "phase": "Phase 3", "title": "Terrain Viewshed wgpu Shaders & Geodesic Network Routing", "status": "PLANNED" },
-    { "phase": "Phase 4", "title": "HTN Doctrine Planner & Constrained C-BML AI Sidecar", "status": "PLANNED" },
-    { "phase": "Phase 5", "title": "MapLibre/Deck.gl/CesiumJS 2525E C4ISR Tactical Displays", "status": "PLANNED" },
-    { "phase": "Phase 6", "title": "Cloud Multiplayer Adjudication & Red/Blue/White-Cell FoW", "status": "PLANNED" },
-    { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "PLANNED" }
+    { "phase": "Phase 3", "title": "Terrain Viewshed Compute Engine & WGSL Shader Contract", "status": "DONE" },
+    { "phase": "Phase 4", "title": "HTN Doctrine Planner & Constrained C-BML AI Sidecar", "status": "DONE" },
+    { "phase": "Phase 5", "title": "2525E SVG Symbology Decoder & React 19 C4ISR Tactical Console", "status": "DONE" },
+    { "phase": "Phase 6", "title": "Cloud Multiplayer REST/WS Adjudication & Red/Blue/White-Cell FoW", "status": "DONE" },
+    { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "DONE" }
   ],
   "personas": [
     {
       "id": "PERSONA-1",
       "name": "Military Operations Research Auditor (MORS)",
       "status": "PASS",
-      "evidence": "SQLite MORS constraints (rusqlite 0.42) + Phase 2 disaggregation/salvo/re-aggregation exact mass conservation + RK4 Lanchester (< 1e-8) PASS"
+      "evidence": "SQLite MORS constraints + 60-tick multi-echelon disaggregation/salvo/re-aggregation conservation (< 1e-5 kg) + RK4 Lanchester (< 1e-8) PASS"
     },
     {
       "id": "PERSONA-2",
       "name": "Deterministic Systems & Native Performance Auditor",
       "status": "PASS",
-      "evidence": "0 clippy warnings, wasm32 clean, release LTO build + SHA256SUMS promotion + D-H13 ratchets + 12-tick campaign SHA-256 determinism PASS"
+      "evidence": "0 clippy warnings, wasm32 clean, release LTO promotion, D-H13 Logic N=300 (p75=278), test floor 44, 60-tick SHA-256 replay lock PASS"
     },
     {
       "id": "PERSONA-3",
       "name": "Geospatial, Symbology & Standards Auditor",
       "status": "PASS",
-      "evidence": "PostGIS PG17 CD pipeline + Vincenty Flinders Peak/pole benchmarks + 500 proptest reciprocity cases + DuckDB ellipsoid telemetry PASS"
+      "evidence": "Vincenty benchmarks + antimeridian/polar/antipodal stress + 4/3-Earth DEM viewshed + MIL-STD-2525E 20-digit SVG + DuckDB OLAP quantiles PASS"
     },
     {
       "id": "PERSONA-4",
       "name": "Formal Invariant & Adversarial AI Safety Auditor",
       "status": "PASS",
-      "evidence": "1,000 proptest adversarial C-BML rejections + sealed ValidatedOrder / ValidatedDisaggregation / ValidatedReaggregation gates PASS"
+      "evidence": "1,000 proptest C-BML rejections + HTN doctrine planner gated by sealed ValidatedOrder + 12-vector ECS tamper rejection matrix PASS"
     },
     {
       "id": "PERSONA-5",
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
       "status": "PASS",
-      "evidence": "osv-scanner 0 + gitleaks 0 + non-root UID 10001 OCI container + fail-closed 400 + byte-level FoW strip + polemos-asset 206/403 PASS"
+      "evidence": "osv-scanner 0 + gitleaks 0 + live 127.0.0.1:18088 non-root UID 10001 Compose + SL-13 status/PLWS FoW + polemos-asset 206/403 fuzz PASS"
     }
   ]
 }

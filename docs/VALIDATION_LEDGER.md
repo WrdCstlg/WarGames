@@ -170,3 +170,53 @@
   - Verified fail-closed rejection when `POLEMOS_PG_PASSWORD` is unset (`ComposeMissingPasswordExit=1`) and host port `55432` default (`ComposeValidExit=0`, avoiding host port `5432` collision).
 - **Release Promotion Bundle (`tools/package-release.mjs`):**
   - **`R-MUTATION-PROOF`:** Refused promotion prior to `--release` build (`PackageReleaseMissingBinsExit=1`), then assembled `target/release-bundle/SHA256SUMS.txt` and `target/release-bundle/release-manifest.json` from `--release --locked --features desktop-tauri/custom-protocol` artifacts (`lto = "thin"`, `codegen-units = 1`, `strip = "symbols"`).
+
+
+
+---
+
+# Project Polemos -- Swarm Verification, Multi-Ring Expansion & Live Compose Deployment Ledger (`D-012`)
+
+## Swarm Cycle Summary (`D-012`)
+- **Status:** `PASS`
+- **Decision Reference:** `D-012 / ADR-0012` (`memory/DECISION_LOG.md`)
+- **Linear `main` Cherry-Pick Sequence:** `cc974f8` (`viewshed-los`), `973a124` (`ai-analytics`), `6652409` (`c4isr-ui`), `47470de` (`gateway-deploy`), `e9dd17d` (`adversarial-qa`) (`PairwiseOverlaps = 0`)
+
+### 1. Five-Workstream Mutation-Proven Audit (`5/5 PASS`)
+1. **`viewshed-los` (`crates/sim-compute-gpu` -- `5 passed; 0 failed`):**
+   - Verified `ElevationDemGrid` bilinear DEM post sampling (`dem.rs`), `CpuReferenceViewshedEngine` radial `Wgs84GeodesicSolver` ray marching with `4/3`-Earth curvature + refraction drop `d^2 / (2 * (4/3) * R_earth)` and monotonic horizon occlusion (`cpu_viewshed.rs`), and 64-byte 16-byte-aligned `VIEWSHED_LOS_WGSL` shader contract (`shader_contract.rs`).
+   - **`R-MUTATION-PROOF`:** Zeroing curvature drop and horizon slope updates exited `101` (`3 failed`); restoring exited `0`.
+2. **`ai-analytics` (`crates/sim-ai-c2`, `crates/sim-analytics` -- `6 passed; 0 failed`):**
+   - Verified `HtnDoctrinePlanner` (`planner.rs`) task decomposition, SKU salvo ceiling clamps, and mandatory `OrderValidator::validate_json` -> sealed `ValidatedOrder` minting (`4 passed`), plus `DuckDbTelemetryStore` OLAP `summarize_run_lethality`, `record_run_outcome`, and `summarize_monte_carlo_sweep` (`p50`/`p90` quantiles and loss-exchange ratios, `2 passed`).
+   - **`R-MUTATION-PROOF`:** Bypassing `Hold` ROE / SKU ceilings in `sim-ai-c2` and perturbing `SUM`/`QUANTILE_CONT` in `sim-analytics` both exited `101`; restoring exited `0`.
+3. **`c4isr-ui` (`packages/symbology-msdl`, `packages/ui-client` -- `View` + bundle gates `PASS`):**
+   - Verified deterministic MIL-STD-2525E 20-digit SIDC validation and NATO SVG rendering (`symbology-msdl/src/index.ts`) and React 19 C4ISR console (`App.tsx`, `GatewayClient.ts`, `TrackTable.tsx`, `OrderConsole.tsx`, `cbmlValidation.ts`, `plwsWire.ts`, `tacticalRoster.ts`) with `SL-13` Fog-of-War wire inspection and symmetric unmount cleanup.
+   - **`R-MUTATION-PROOF`:** Perturbing `FRIEND` fill (`#80E0FF -> #FF8080`) exited `1`; restoring exited `0`.
+4. **`gateway-deploy` (`services/cloud-gateway`, `docker-compose.dev.yml`, `.env.example` -- `6 passed; 0 failed`):**
+   - Verified fail-closed RBAC `GET /api/v1/status` (omitting `truth_entity_count` for non-White-Cell roles per `SL-13`) and `POST /api/v1/orders` (`400`/`403`/`422`/`409` error envelopes), loopback-only CORS (`cors.rs`), and non-root `UID 10001:10001` Compose orchestration (`POLEMOS_GATEWAY_PORT=18088`, `POLEMOS_PG_PORT=15432`).
+   - **`R-MUTATION-PROOF`:** Leaking `truth_entity_count` to non-White-Cell sessions exited `101`; restoring exited `0`.
+5. **`adversarial-qa` (`crates/sim-core/tests`, `apps/desktop-tauri/tests` -- `5 passed; 0 failed`):**
+   - Verified antimeridian (`+179.95` to `-179.95`), polar (`85 deg N -> 88.5 deg N`), and near-antipodal fuel clamps, 60-tick multi-echelon disaggregation/salvo/re-aggregation MORS conservation (`< 1e-5 kg`) + SHA-256 replay lock, 12-vector ECS tamper rejection matrix, `polemos-asset://` traversal/null-byte/range fuzzing + 6-chunk PMTiles v3 `206` reassembly, and concurrent Tokio IPC isolation.
+   - **`R-MUTATION-PROOF`:** Perturbing hull conservation (`+1`) and `403 FORBIDDEN` traversal expectation both exited `101`; restoring exited `0`.
+
+### 2. Monotonic `D-H13` Ratchet Tightening & Enterprise CI/CD Sweep
+- **Tightened `.quality/thresholds.json` (`node tools/check-ratchets.mjs` -> `0` violations):**
+  - `Logic.max_lines`: `26` files, `T=300`, `N` tightened `435 -> 300`, `H=500`, `current_p75=278`, `files_over_N=5` (`services/cloud-gateway/src/lib.rs` `B_f` lowered `457 -> 455`; untouched pre-existing `packages/schemas/src/lib.rs` locked at `B_f=435`).
+  - `View.max_lines`: `9` files, `T=250`, `N=250`, `H=400`, `current_p75=183`, `files_over_N=0`.
+  - NFR ceilings: `ui_bundle_js_bytes = 248,810 / 250,000 B`, `workspace_rust_tests = 44 / 44` (floor raised `26 -> 44`), `handwritten_unsafe_files = 0`, `em_dash_tracked_files = 0`.
+- **Enterprise CI/CD & DevSecOps Gates:**
+  - `Test-InstructionDisplacement.ps1 -SkipMachineChecks` -> `0` repo findings (`Exit 0`; 2 host CLI `CLAUDE-TOO-OLD` version warnings mitigated by `@AGENTS.md` in `CLAUDE.md`).
+  - `pnpm install --frozen-lockfile --offline`, `pnpm lint:boundaries`, `pnpm -r typecheck`, `pnpm -r build` -> `Exit 0`.
+  - `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `wasm32-unknown-unknown` Ring 0/1 check -> `Exit 0`.
+  - `cargo test --workspace` (debug) and `cargo test --workspace --release --locked` -> `44 passed; 0 failed` (`Exit 0`).
+  - `rhysd/actionlint:1.7.7`, `ghcr.io/google/osv-scanner:v2.7.0`, and `zricethezav/gitleaks:v8.24.2` -> `Exit 0`.
+
+### 3. Live Local Docker Compose Deployment (`127.0.0.1:18088`)
+- **Active Containers:** `polemos-postgres-timescale` (`healthy`, `127.0.0.1:15432->5432/tcp`) and `polemos-cloud-gateway` (`healthy`, `127.0.0.1:18088->8080/tcp`, `uid=10001(polemos) gid=10001(polemos)`, `--healthcheck` `Exit 0`).
+- **Live Endpoint Smoke Verification (`LIVE_GATEWAY_E2E_SMOKE_ALL_PASS`):**
+  1. `GET /healthz` -> `200 OK` (`{"fow_enforcement":"strict_server_side","service":"polemos-cloud-gateway","status":"ok"}`).
+  2. `GET /api/v1/status` (no role) -> `400 Bad Request` (`INVALID_ROLE`, fail-closed `SE-4`).
+  3. `GET /api/v1/status?role=BlueCommand` -> `200 OK` (`filter_mode = "FactionSensorFiltered"`, `truth_entity_count` omitted per `SL-13`).
+  4. `GET /api/v1/status?role=WhiteCellAdjudicator` -> `200 OK` (`filter_mode = "WhiteCellGroundTruth"`, `truth_entity_count = 0`).
+  5. `POST /api/v1/orders?role=BlueCommand` (invalid C-BML JSON) -> `422 Unprocessable Entity` (`BAD_CBML`), `state_sha256_hex` verified unchanged (`7ab7093fd865731dacb6a53e6d790bd318ba1f7ca4e0fd07c3ab24987343268e`).
+  6. `WS ws://127.0.0.1:18088/ws/sim/live-deploy?role=BlueCommand` -> `120`-byte binary FlatBuffers frame with `file_identifier = "PLWS"`.
