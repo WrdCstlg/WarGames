@@ -35,7 +35,7 @@ type RightTab = "BALANCE" | "OSINT" | "SEMINAR";
 
 export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JSX.Element {
   const [tab, setTab] = useState<RightTab>("BALANCE");
-  const [rflexScope, setRflexScope] = useState("side_a_readiness_mult");
+  const [rflexScope, setRflexScope] = useState("SIDE_A_READINESS");
   const [rflexVal, setRflexVal] = useState(0.9);
   const [rflexReason, setRflexReason] = useState("Seminar logistics friction inject (RAND RFLEX logged override)");
 
@@ -176,10 +176,10 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
             <label className="wg-lbl">
               <span>Target Parameter</span>
               <select className="wg-select" value={rflexScope} onChange={(e) => setRflexScope(e.target.value)}>
-                <option value="side_a_readiness_mult">side_a_readiness_mult</option>
-                <option value="side_b_readiness_mult">side_b_readiness_mult</option>
-                <option value="side_a_existential_threshold">side_a_existential_threshold</option>
-                <option value="side_b_existential_threshold">side_b_existential_threshold</option>
+                <option value="SIDE_A_READINESS">SIDE_A_READINESS</option>
+                <option value="SIDE_B_READINESS">SIDE_B_READINESS</option>
+                <option value="SIDE_A_EXISTENTIAL_THRESHOLD">SIDE_A_EXISTENTIAL_THRESHOLD</option>
+                <option value="SIDE_B_EXISTENTIAL_THRESHOLD">SIDE_B_EXISTENTIAL_THRESHOLD</option>
               </select>
             </label>
             <label className="wg-lbl">

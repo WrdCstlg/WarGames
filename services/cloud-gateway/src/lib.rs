@@ -31,6 +31,7 @@ pub mod coalition_spawn;
 pub mod coalition_types;
 pub mod config;
 pub mod cors;
+pub mod replication_api;
 pub mod theater_catalog;
 pub mod theater_seed;
 pub mod wargame_api;

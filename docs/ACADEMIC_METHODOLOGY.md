@@ -1,0 +1,84 @@
+# Polemos Phase 9 -- Open-Source Force Data & Exploratory Wargaming Methodology
+
+**Governance Scope:** `D-015`..`D-025` (`GW-T00`..`GW-T08`) | **Posture:** Academic, Non-Commercial (`D-016`), Exploratory Modeling (`Dewar MR-1750` / `Davis MR-638`), Conventional Playable Forces Only (`D-014` `NoWmdInvariant`).
+
+---
+
+## 1. Epistemological Stance: Exploratory Modeling, Not Point Prediction
+
+Polemos follows the RAND exploratory analysis tradition established by Paul K. Davis (*Aggregation, Disaggregation, and the 3:1 Rule in Ground Combat*, RAND `MR-638-OSD/A/AF`, 1995) and James A. Dewar (*Assumption-Based Planning* / exploratory modeling under deep uncertainty, RAND `MR-1750`, 2002). Combat outcomes in coalition warfare depend on deeply uncertain operational factors -- sortie generation under suppression, C4ISR resilience, logistics interdiction, alliance cohesion, and political war-termination thresholds -- that no open-source static table can measure without error.
+
+Accordingly, Polemos enforces two non-negotiable methodological guardrails:
+1. **No Unsourced Scalars (`GWS-5`):** Every quantitative national or force parameter enters the simulation as a `SourcedValue` carrying `{ value, low, high, source_id, locator, retrieved_on, confidence, tier }`.
+2. **Outcome Distributions, Never Single-Winner Verdicts (Guardrail 5):** Every campaign run pairs a deterministic baseline trajectory (`ChaCha8Rng`, `D-002`) with a seeded Monte Carlo sweep across triangular `[low, mode, high]` intervals, one-at-a-time sensitivity tornado charts (`UC-3`), and Robert J. Lempert's Robust Decision Making (`RDM`) minimax regret matrix (*Shaping the Next One Hundred Years*, RAND `MR-1626-RPC`, 2003, `10.7249/MR1626`).
+
+---
+
+## 2. Three-Tier Open-Source Force Architecture (`D-017`, `D-020`, `D-023`)
+
+Open-source military balance research faces a structural tension: no single public dataset is simultaneously equipment-level, global, current, and redistributable under an open license. Polemos makes that gap explicit through three strictly separated provenance tiers enforced in Rust (`ProvenanceGuard`) and triple-engine SQL (`chk_license_commercial_gate`, `chk_redistribution_gate` in `0002_provenance_redistribution.sql`):
+
+| Tier | Enum Tag | Examples | Redistribution & Storage Policy |
+|---|---|---|---|
+| **Tier B (`BUNDLED`)** | `BUNDLED` | CIA World Factbook final edition (`PUBLIC_DOMAIN`, archived Jan 2026), World Bank WDI `SP.POP.TOTL` & `NY.GDP.MKTP.CD` (`CC_BY`), Natural Earth `1:110m` (`PUBLIC_DOMAIN`), UCDP v26.1 conflict dyads (`CC_BY`), US DoD / CRS public force structure baselines (`PUBLIC_DOMAIN`) | Committed in `data/bundled/` with SHA-256 verification (`tools/check-license-leaks.mjs`). Note: WDI `MS.MIL.*` series derived from IISS/SIPRI are explicitly excluded from Tier B (`D-023`). |
+| **Tier L (`LOCAL_ONLY`)** | `LOCAL_IMPORT` / `INSTITUTION_IMPORT` | Correlates of War (`COW NMC v7.0`), SIPRI Military Expenditure Database, ATOP v5.1 Alliances, IISS *The Military Balance* institutional CSV exports | Placed by the researcher in git-ignored `data/local/`. Read locally via DuckDB `read_csv_auto`. Portable replication packages record **only** the file SHA-256 digest, row count, and download instructions -- zero Tier L data rows ever enter git or exports (`GWS-2` / `SL-15`). |
+| **Tier A (`ANALYST_AUTHORED`)** | `ANALYST_AUTHORED` | Graduate seminar / thesis `ForceInventory` JSON overrides and White-Cell `RFLEX` modifiers | Portable and redistributable when every number carries an explicit `SourcedValue` citation and uncertainty band. |
+
+### Multi-Source Precedence Without Silent Averaging (`D-023` / `GWS-8`)
+Different open sources define personnel and expenditure differently (for example, active-duty troops vs paramilitary gendarmerie, or NATO-definition defense outlays vs off-budget procurement). Polemos **never averages competing sources**. All competing `SourcedValue` entries remain inspectable in the UI provenance drawer, while simulation scalar resolution follows deterministic precedence:
+`INSTITUTION_IMPORT` > `LOCAL_IMPORT` > `ANALYST_AUTHORED` > `BUNDLED` (most recent `as_of_year`), with an optional `"EnvelopeSpanningAllSources"` (`min(low)..max(high)`) uncertainty mode.
+
+---
+
+## 3. Static Capability Indices (`UC-1`)
+
+1. **Correlates of War CINC (`Singer, Bremer & Stuckey 1972`):** When COW `NMC` six-indicator series (`total_pop`, `urban_pop`, `iron_steel`, `primary_energy`, `mil_personnel`, `mil_expenditure`) are present, Polemos computes each state's exact share of the system total on all six dimensions and reports their unweighted mean:
+   $$\mathrm{CINC}_i = \frac{1}{6} \sum_{k=1}^{6} \frac{X_{i,k}}{\sum_{j=1}^{N} X_{j,k}}$$
+   When Tier L COW tables are absent, Polemos computes a labeled 4-share Tier B macro-capability proxy (`GDP`, `Population`, `Active Personnel`, `Military Expenditure`) without mislabeling it as official COW CINC.
+2. **Transparent Open Composite Index vs Commercial Rankings (`D-020`):** Commercial rankings such as Global Firepower (`GFP`, `CITE_ONLY` per `D-020`) rely on unpublished weights and count heterogeneous hulls without age, readiness, or C4ISR weighting. Polemos replaces black-box rankings with a user-weighted `OpenIndexWeights` combination (`gdp_weight`, `population_weight`, `personnel_weight`, `expenditure_weight`, `readiness_weight`, `mobilization_weight`) that updates live in `UC-1`.
+3. **Tellis Three-Realm Capability Contrast (`RAND MR-1110`):** Following Ashley J. Tellis et al. (*Measuring National Power in the Postindustrial Age*, RAND `MR-1110-A`, 2000, `10.7249/MR1110`), Polemos decomposes national power into:
+   - **National Resources** (economic scale & demographic base),
+   - **National Performance** (mobilization capacity & C2 institutional readiness), and
+   - **Military Capability** (active force structure & defense resource allocation).
+
+---
+
+## 4. Force Projection, Adjudication & Conservation Laws (`UC-2`)
+
+- **Hamilton Largest-Remainder Integer Conservation (`GW-T02`):** Fractional front commitments (`committed_share` in `[0.0, 1.0]`) across all 16 `AggregateEquipmentClass` categories are partitioned into integer hulls/airframes via Hamilton's largest-remainder method so $\sum_f \text{allocated}_{i,c,f} \le \text{inventory}_{i,c}$ holds strictly with zero fractional hull creation (`P-2` #4).
+- **Boulding WGS-84 Loss-of-Strength Gradient (`Boulding 1962`):** Power projection from each coalition member's capital to the theater centroid $d_{\text{km}}$ (computed via Ring 0 WGS-84 Vincenty inverse geodesy) scales effective sortie/sustainment throughput by:
+  $$\mathrm{LSG}(d_{\text{km}}) = \mathrm{clamp}\!\left(e^{-\gamma \cdot (d_{\text{km}} / 1000)},\; 0.12,\; 1.00\right)$$
+- **Conventional Weapons Only (`D-014` & `D-024`):** Ring 1A `NoWmdInvariant` rejects any nuclear, biological, chemical, radiological, or strategic launcher (`ICBM`, `SLBM`, `SSBN`) identifier (`HTTP 422 WMD_PROHIBITED`). Conventionally armed nuclear-powered vessels (`CLS-SSN`, `CLS-CVN`) pass by class code. Air/naval missile salvos resolve via Wayne P. Hughes' salvo equations (RAND `MG-888-SRF` calibration), while ground maneuver attrition integrates 4th-order Runge-Kutta (`RK4`) Lanchester differential equations.
+
+---
+
+## 5. Strategic Nuclear Deterrence & Existential-Threat War Termination (`D-019`)
+
+While zero nuclear weapons are playable, ignoring nuclear deterrence in conventional great-power wargames produces historically and theoretically misleading war-termination dynamics. Following Michael J. Mazarr et al. (*Understanding Deterrence*, RAND `RR-3144-A` / deterrence & escalation dynamics, `10.7249/RR3144`), Polemos models **Existential-Threat Non-Capitulation (`D-019`)**:
+
+1. Every `CountryProfile` carries a cited `DeterrencePosture` (`IndependentDeterrent`, `ExtendedUmbrella`, or `ConventionalOnly`) and an editable `existential_threat_threshold: SourcedValue` representing the conventional force/homeland loss fraction at which leadership perceives an existential threat to regime or state survival.
+2. In any campaign or Monte Carlo realization where a nuclear-backed coalition (`IndependentDeterrent`, or `ExtendedUmbrella` when enabled) suffers conventional losses exceeding `existential_threat_threshold`, **that side refuses unconditional conventional capitulation**. Instead of awarding `SideAConventionalAdvantage` or `SideBConventionalAdvantage`, adjudication shifts the outcome regime to **`ExistentialDeterrenceStandoff`** and reports `mean_escalation_shadow_index` and `p90_escalation_shadow_index`.
+3. In Lempert `RDM` (`MR-1626`) evaluation, strategies that pursue maximal conventional destruction against a nuclear-backed adversary incur high regret under `F4_AcuteEscalationShadow`, illustrating why calibrated conventional denial below the adversary's existential threshold often dominates maximalist counter-offensives in minimax regret.
+
+---
+
+## 6. Historical Backcasting & Qualitative Lessons (`UC-5`, `RAND RR-A2031-1`)
+
+Following Gian Gentile et al. (*Four Problems on the Way to War* / pre-2022 force assessment lessons, RAND `RR-A2031-1`, `10.7249/RRA2031-1`), Polemos ships both a `2025` current baseline and a `2021` historical backcast snapshot (`as_of_year = 2021`, `is_backcast = true`). Comparing `2021` paper equipment counts against realized post-2022 operational performance teaches students why static bean-counting overstates combat power when `c2_readiness_index`, logistics sustainment, and `will_to_fight_breakpoint` are misestimated.
+
+---
+
+## 7. References
+
+- Bartels, Elizabeth M. (2020). *Building Better Games for National Security Policy Analysis*. Santa Monica, CA: RAND Corporation, `RGSD-437`, `https://doi.org/10.7249/RGSD437`.
+- Boston, Scott, Michael Johnson, Nathan Beauchamp-Mustafaga, and Yvonne K. Crane (2018). *Assessing the Conventional Force Imbalance in Europe: Implications for Countering Russian Local Superiority*. RAND Corporation, `RR-2402`, `https://doi.org/10.7249/RR2402`.
+- Boulding, Kenneth E. (1962). *Conflict and Defense: A General Theory*. New York: Harper & Brothers.
+- Davis, Paul K. (1995). *Aggregation, Disaggregation, and the 3:1 Rule in Ground Combat*. RAND Corporation, `MR-638-OSD/A/AF`, `https://doi.org/10.7249/MR638`.
+- Dewar, James A. (2002). *Assumption-Based Planning: A Tool for Reducing Avoidable Surprises*. Cambridge / RAND `MR-1750`.
+- Gentile, Gian, et al. (2023). *Analytical Lessons from Pre-Conflict Force Assessments*. RAND Corporation, `RR-A2031-1`, `https://doi.org/10.7249/RRA2031-1`.
+- Lempert, Robert J., Steven W. Popper, and Steven C. Bankes (2003). *Shaping the Next One Hundred Years: New Methods for Quantitative, Long-Term Policy Analysis*. RAND Corporation, `MR-1626-RPC`, `https://doi.org/10.7249/MR1626`.
+- Mazarr, Michael J., et al. (2021). *Deterrence and Escalation Dynamics in Great-Power Conflict*. RAND Corporation, `RR-3144`, `https://doi.org/10.7249/RR3144`.
+- Shlapak, David A., et al. (2009). *A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute*. RAND Corporation, `MG-888-SRF`, `https://doi.org/10.7249/MG888`.
+- Shlapak, David A., and Michael W. Johnson (2016). *Reinforcing Deterrence on NATO's Eastern Flank: Wargaming the Defense of the Baltics*. RAND Corporation, `RR-1253-A`, `https://doi.org/10.7249/RR1253`.
+- Singer, J. David, Stuart Bremer, and John Stuckey (1972). "Capability Distribution, Uncertainty, and Major Power War, 1820-1965." In Bruce Russett (ed.), *Peace, War, and Numbers*, 19-48. Beverly Hills: Sage.
+- Tellis, Ashley J., Janice Bially, Christopher Layne, and Melissa McPherson (2000). *Measuring National Power in the Postindustrial Age*. RAND Corporation, `MR-1110-A`, `https://doi.org/10.7249/MR1110`.

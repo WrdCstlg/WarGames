@@ -165,3 +165,8 @@
 {"ts":"2026-11-13T04:40:34.408Z","task_id":"GW-T06","cmd":"pnpm -r build","duration_ms":3122,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
 {"ts":"2026-11-13T04:40:34.637Z","task_id":"GW-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":129,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
 {"ts":"2026-11-13T04:41:32.170Z","task_id":"GW-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":132,"exit_code":0,"dirty_file_count":13,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:46:06.984Z","task_id":"GW-T07","cmd":"cargo test -p cloud-gateway","duration_ms":20088,"exit_code":0,"dirty_file_count":7,"head_sha":"e3122d4"}
+{"ts":"2026-11-13T04:46:08.571Z","task_id":"GW-T07","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":1462,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
+{"ts":"2026-11-13T04:46:08.955Z","task_id":"GW-T07","cmd":"cargo fmt --all -- --check","duration_ms":256,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
+{"ts":"2026-11-13T04:46:11.943Z","task_id":"GW-T07","cmd":"pnpm -r build","duration_ms":2890,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
+{"ts":"2026-11-13T04:46:12.276Z","task_id":"GW-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":163,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}

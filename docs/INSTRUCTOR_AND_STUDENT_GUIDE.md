@@ -1,0 +1,70 @@
+# Polemos Graduate Seminar -- Instructor & Student Guide
+
+**Target Audience:** Security Studies, International Relations, Defense Operations Research, and Public Policy graduate seminars.
+**Privacy & Ethics Boundary (`D-021` / `GWS-9`):** Polemos uses ephemeral, anonymous team role tokens (`WhiteCellAdjudicator`, `BlueCommand`, `RedCommand`, `GreenNeutral`). Zero student names, emails, institutional IDs, or grades are ever stored in SQLite, DuckDB, logs, or exported packages.
+
+---
+
+## 1. Quick Start (Local Workstation or Classroom Projector)
+
+1. Start the local backend gateway (`http://127.0.0.1:18088`):
+   ```powershell
+   cargo run -p cloud-gateway
+   ```
+2. Start the React 19 C4ISR & Coalition Lab UI (`http://127.0.0.1:1420`):
+   ```powershell
+   pnpm --filter @polemos/ui-client dev
+   ```
+3. Switch between primary workspaces in the top header:
+   - **`[1] GLOBAL COALITION & DETERRENCE LAB`**: Multi-country coalition setup, cited OSINT inspection, `D-019` nuclear deterrence shadow, Monte Carlo sweeps, tornado sensitivity, Lempert `RDM` regret tables, White-Cell `RFLEX` adjudication, and bit-exact replication (`UC-1`..`UC-5`).
+   - **`[2] JOINT TACTICAL MAP COP`**: Real-time Web Mercator / WGS-84 geographic map with MIL-STD-2525E symbology, sensor Fog-of-War (`SL-13`), and conventional C-BML maneuver/salvo orders.
+
+---
+
+## 2. Optional Local Academic Dataset Setup (`Tier L`, `data/local/`)
+
+Polemos runs out-of-the-box on **Tier B (`data/bundled/`)** public-domain and `CC BY 4.0` datasets (`45` states, `2025` baseline + `2021` backcast). Instructors or quantitative students who hold personal/institutional research copies of non-redistributable datasets may place CSVs in git-ignored `data/local/` (never commit them to git; see `docs/DATA_SOURCES.md`):
+- **Correlates of War (`COW NMC v7.0`):** Download from `https://correlatesofwar.org/data-sets/national-material-capabilities/` (`stateabb,ccode,year,milex,milper,irst,pec,tpop,upop,cinc`).
+- **SIPRI Military Expenditure Database:** Download from `https://www.sipri.org/databases/milex`.
+- **ATOP v5.1 Alliances:** Download from `http://www.atopdata.org/`.
+
+---
+
+## 3. Three-Session Graduate Seminar Syllabus (`RAND TL-301` / `WR-1179` Model-Game-Model Cycle)
+
+Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`TL-301` / `WR-1179`) and Elizabeth Bartels' four policy-game design archetypes (`RAND RGSD-437`), a complete module spans three 90-minute seminar sessions:
+
+### Session 1 (Pre-Game Modeling): Static Balance Critique & Assumption Surfacing (`UC-1`, `UC-5`)
+- **Archetype:** `SystemExploration`.
+- **Lab Exercise:**
+  1. Open `BALANCE (UC-1)` in the right panel and compare `USA + POL + LTU` vs `RUS + BLR` (or `USA + JPN + TWN` vs `CHN`).
+  2. Adjust the six `OpenIndexWeights` sliders (`GDP`, `Personnel`, `MilEx`, `Readiness`) and observe how rank orderings shift compared with COW CINC shares and Tellis (`MR-1110`) three-realm scores (`Resources`, `Performance`, `Military`).
+  3. Switch to `COUNTRY OSINT` and click any number to open the `OSINT PROVENANCE RECORD` modal (`GWS-5`). Discuss why `c2_readiness_index` has wider uncertainty bounds than `population`.
+  4. Switch the vintage selector from `2025` to `2021 Historical Backcast (RAND RR-A2031-1)` and compare paper tank/artillery totals against qualitative readiness factors.
+
+### Session 2 (Interactive Classroom Wargame): Coalition Crisis Under Fog of War & Deterrence Shadow (`UC-2`, `UC-4`)
+- **Archetype:** `AlternativeConditions` or `Innovation`.
+- **Team Roles (`D-021`):**
+  - **Instructor (`WhiteCellAdjudicator`):** Sees full ground truth in `JOINT TACTICAL MAP COP` and holds exclusive permission to log `RFLEX` semi-rigid overrides (`SIDE_A_READINESS`, `SIDE_B_READINESS`, `SIDE_A_EXISTENTIAL_THRESHOLD`, `SIDE_B_EXISTENTIAL_THRESHOLD`).
+  - **Team Blue (`BlueCommand`) & Team Red (`RedCommand`):** Receive sensor-filtered tracks only (`SL-13` byte-level Fog of War).
+  - **Observers / Peer Reviewers (`GreenNeutral`):** Read-only analytical access; blocked from mutating campaigns (`HTTP 403`).
+- **Exercise Flow:**
+  1. Teams negotiate coalition membership, front commitment shares (`0.05..1.00`), and whether `Extended Nuclear Deterrence Umbrella` (`D-019`) applies.
+  2. Run the baseline campaign (`RUN CAMPAIGN + MC`). Inspect the **`D-019` Strategic Nuclear Deterrence & Existential Non-Capitulation** table: note how pushing a nuclear-backed state past its `existential_threat_threshold` shifts outcomes from conventional victory to `ExistentialDeterrenceStandoff` (`Mazarr et al. RR-3144`).
+  3. Instructor injects a mid-seminar shock via `RFLEX & REPL` (for example, `SIDE_A_READINESS = 0.80` representing sealift delay, with a mandatory rationale logged to the `AssumptionLedger`), then re-runs the campaign to compare distributions.
+  4. Export the seminar After-Action Report (`EXPORT SEMINAR AAR (.MD, UC-4)`).
+
+### Session 3 (Post-Game Analysis & Replication): Sensitivity, RDM Regret & Peer Verification (`UC-3`, `UC-5`)
+- **Archetype:** `Evaluation`.
+- **Quantitative Assignment:**
+  1. Inspect the **Parameter Sensitivity Tornado (`UC-3`)** to identify which uncertain assumption (`Committed Force`, `Readiness`, or `Salvo Pk`) drives the largest net-advantage swing.
+  2. Analyze the **Lempert `RDM` Regret Matrix (`MR-1626`)** across futures `F1_Baseline`, `F2_LowReadiness`, `F3_AdversarySurge`, and `F4_AcuteEscalationShadow`. Write a 500-word policy memo explaining why `calibrated_denial` minimizes maximum regret when facing a nuclear-armed adversary.
+  3. Click `EXPORT REPLICATION PACKAGE (.JSON, UC-5)` and exchange the `.json` file with a classmate. Verify via `VERIFY BIT-IDENTICAL REPLAY (SHA-256)` (or `POST /api/v1/runs/replicate`) that the reproduced ECS state SHA-256 matches bit-for-bit (`bit_identical: true`) with zero restricted Tier L data leaked.
+
+---
+
+## 4. Guardrail Checklist for Student Submissions
+
+- **Conventional Forces Only (`NoWmdInvariant`):** Any attempt to submit nuclear, chemical, biological, or radiological munitions or `ICBM`/`SLBM`/`SSBN` platforms in Tier A JSON or C-BML orders will be rejected by Ring 1A (`HTTP 422 WMD_PROHIBITED`).
+- **Cite Every Override (`GWS-5`):** Any Tier A `ForceInventory` JSON override must supply valid `low <= value <= high`, `source_id`, `locator`, and ISO `retrieved_on` date.
+- **Respect Academic Licenses (`GWS-2`):** Never paste raw rows from COW, SIPRI, or IISS subscription exports into shared replication JSONs or public repositories.

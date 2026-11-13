@@ -292,4 +292,5 @@ pub fn build_coalition_router() -> Router<GatewayAppState> {
             "/api/v1/adjudication/override",
             post(post_adjudication_override_handler),
         )
+        .merge(crate::replication_api::build_replication_router())
 }

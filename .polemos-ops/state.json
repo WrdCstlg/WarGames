@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T07",
-  "resumption_checkpoint": "GW-T06 completed (React.lazy code-split Coalition Lab UI, WCAG 2.1 AA, ui_initial_js=232701 B, ui_total_js=285720 B PASS). Executing GW-T07 (Replication package, 2021 backcast verification & academic docs).",
-  "updated_at": "2026-11-12T23:41:30-05:00",
+  "active_task": "GW-T08",
+  "resumption_checkpoint": "GW-T07 completed (bit-identical replication SHA-256, zero Tier L leak, 2021 backcast, ACADEMIC_METHODOLOGY.md & INSTRUCTOR_AND_STUDENT_GUIDE.md PASS). Executing GW-T08 (license-leak gate, RAND face-validity suite, Persona 6 & final lock).",
+  "updated_at": "2026-11-12T23:47:15-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -193,12 +193,19 @@
       "phase": "Phase 9",
       "title": "Ring 3 Code-Split React 19 Coalition & Deterrence Lab UI + D-018 Bundle Ratchets",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "e3122d4"
     },
     {
       "id": "GW-T07",
       "phase": "Phase 9",
       "title": "Bit-Exact Replication Package (Zero Tier L Leak), 2021 Backcast & Academic Seminar Guides",
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
+    },
+    {
+      "id": "GW-T08",
+      "phase": "Phase 9",
+      "title": "License-Leak CI Gate, RAND Face-Validity Suite, SE-3 Diagrams, Persona 6 & Final Lock",
       "status": "IN_PROGRESS",
       "commit_sha": "PENDING"
     }
