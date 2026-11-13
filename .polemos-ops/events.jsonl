@@ -147,3 +147,7 @@
 {"ts":"2026-11-13T04:07:15.790Z","task_id":"GW-T04","cmd":"cargo test -p sim-analytics","duration_ms":8167,"exit_code":0,"dirty_file_count":9,"head_sha":"d726678"}
 {"ts":"2026-11-13T04:07:16.787Z","task_id":"GW-T04","cmd":"cargo clippy -p sim-analytics --all-targets -- -D warnings","duration_ms":876,"exit_code":0,"dirty_file_count":9,"head_sha":"d726678"}
 {"ts":"2026-11-13T04:07:17.025Z","task_id":"GW-T04","cmd":"node tools/check-ratchets.mjs","duration_ms":139,"exit_code":0,"dirty_file_count":9,"head_sha":"d726678"}
+{"ts":"2026-11-13T04:08:07.191Z","task_id":"GW-T05a","cmd":"cargo test -p cloud-gateway","duration_ms":21695,"exit_code":0,"dirty_file_count":0,"head_sha":"6def78b"}
+{"ts":"2026-11-13T04:10:50.915Z","task_id":"GW-T05a","cmd":"cargo test -p cloud-gateway","duration_ms":4088,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}
+{"ts":"2026-11-13T04:10:59.183Z","task_id":"GW-T05a","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":8141,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}
+{"ts":"2026-11-13T04:10:59.412Z","task_id":"GW-T05a","cmd":"node tools/check-ratchets.mjs","duration_ms":122,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}

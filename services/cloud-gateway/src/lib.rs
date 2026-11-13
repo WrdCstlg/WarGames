@@ -23,6 +23,7 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 pub mod api;
+pub mod catalog_provenance_data;
 pub mod config;
 pub mod cors;
 pub mod theater_catalog;
