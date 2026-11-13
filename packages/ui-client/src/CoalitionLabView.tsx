@@ -69,10 +69,15 @@ export function CoalitionLabView({ role }: { readonly role: SessionRoleName }): 
   useEffect(() => { void fetchCatalog(gw).then((c) => setTheaters(c.theaters)).catch(() => {}); }, [gw]);
   useEffect(() => { void refreshCatalog(); }, [refreshCatalog]);
 
-  const buildSides = (): readonly CoalitionSideSpecDto[] => {
+  const buildSides = async (): Promise<readonly CoalitionSideSpecDto[]> => {
+    const allMembers = [...new Set([...sideA, ...sideB])];
+    const details = await Promise.all(allMembers.map((iso) => fetchCountryDetail(gw, role, iso, asOfYear)));
+    const classMap = new Map(details.map((d) => [d.profile.iso3, d.inventory.entries.map((e) => e.equipment_class)]));
     const mk = (side_id: string, name: string, faction_id: number, members: readonly string[]): CoalitionSideSpecDto => ({
       side_id, name, faction_id, lead_nation: members[0] ?? "USA", members,
-      commitments: members.flatMap((iso3) => EQUIPMENT_CLASSES.map((equipment_class) => ({ iso3, front_id: theaterRef, equipment_class, committed_share: commitShare }))),
+      commitments: members.flatMap((iso3) =>
+        (classMap.get(iso3) ?? EQUIPMENT_CLASSES).map((equipment_class) => ({ iso3, front_id: theaterRef, equipment_class, committed_share: commitShare })),
+      ),
       interoperability_factor: analystSourced(0.88, 0.75, 0.96, "Seminar coalition C2 interoperability baseline"),
       will_to_fight_breakpoint: analystSourced(0.38, 0.25, 0.55, "Conventional force-loss operational breakpoint"),
     });
@@ -95,7 +100,8 @@ export function CoalitionLabView({ role }: { readonly role: SessionRoleName }): 
   const handleValidate = async (): Promise<void> => {
     setBusy(true);
     try {
-      const res = await postValidateCoalition(gw, role, { as_of_year: asOfYear, sides: buildSides(), neutrals, tier_a_inventories_json: tierAList });
+      const sides = await buildSides();
+      const res = await postValidateCoalition(gw, role, { as_of_year: asOfYear, sides, neutrals, tier_a_inventories_json: tierAList });
       setValidation(res);
       setToast(`Validated ${res.total_allocated_units} conserved units across ${res.allocated_forces.length} allocations.`);
     } catch (e) {
@@ -108,13 +114,14 @@ export function CoalitionLabView({ role }: { readonly role: SessionRoleName }): 
   const handleLaunch = async (): Promise<void> => {
     setBusy(true); setRepVerify(null);
     try {
+      const sides = await buildSides();
       const rec = await postLaunchCoalition(gw, role, {
         scenario_id: `coalition_${theaterRef}_${asOfYear}`, name: `${sideA.join("+")} vs ${sideB.join("+")} (${asOfYear})`,
         session_purpose: purpose, theater_ref: theaterRef, as_of_year: asOfYear,
         is_backcast: asOfYear === 2021,
         historical_comparison_note: asOfYear === 2021 ? "RAND RR-A2031-1 2021 pre-conflict baseline backcast" : undefined,
         master_seed: masterSeed, campaign_ticks: 8, mc_runs: mcRuns, enable_extended_umbrella: extendedUmbrella,
-        sides: buildSides(), neutrals, tier_a_inventories_json: tierAList,
+        sides, neutrals, tier_a_inventories_json: tierAList,
       });
       setRun(rec); setLedger(rec.assumption_ledger_snapshot);
       setToast(`Completed ${rec.run_id}: ECS SHA-256 ${rec.final_state_sha256.slice(0, 14)}...`);

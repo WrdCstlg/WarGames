@@ -170,3 +170,16 @@
 {"ts":"2026-11-13T04:46:08.955Z","task_id":"GW-T07","cmd":"cargo fmt --all -- --check","duration_ms":256,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
 {"ts":"2026-11-13T04:46:11.943Z","task_id":"GW-T07","cmd":"pnpm -r build","duration_ms":2890,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
 {"ts":"2026-11-13T04:46:12.276Z","task_id":"GW-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":163,"exit_code":0,"dirty_file_count":8,"head_sha":"e3122d4"}
+{"ts":"2026-11-13T04:48:15.614Z","task_id":"GW-T08","cmd":"node tools/check-license-leaks.mjs","duration_ms":70,"exit_code":0,"dirty_file_count":2,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:48:57.420Z","task_id":"GW-T08","cmd":"cargo test -p cloud-gateway --test phase9_rand_face_validity","duration_ms":592,"exit_code":101,"dirty_file_count":4,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:49:20.751Z","task_id":"GW-T08","cmd":"cargo test -p cloud-gateway --test phase9_rand_face_validity","duration_ms":5089,"exit_code":101,"dirty_file_count":4,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:50:26.420Z","task_id":"GW-T08","cmd":"cargo test -p cloud-gateway --test phase9_rand_face_validity","duration_ms":5410,"exit_code":0,"dirty_file_count":5,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:53:11.414Z","task_id":"GW-T08","cmd":"pnpm lint:boundaries","duration_ms":1336,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:53:13.762Z","task_id":"GW-T08","cmd":"pnpm -r typecheck","duration_ms":2243,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:53:14.149Z","task_id":"GW-T08","cmd":"cargo fmt --all -- --check","duration_ms":280,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:55:43.421Z","task_id":"GW-T08","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":149157,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:55:48.675Z","task_id":"GW-T08","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":5137,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:58:48.816Z","task_id":"GW-T08","cmd":"cargo test --workspace","duration_ms":169105,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:58:51.761Z","task_id":"GW-T08","cmd":"pnpm -r build","duration_ms":2844,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:58:52.038Z","task_id":"GW-T08","cmd":"node tools/check-ratchets.mjs","duration_ms":138,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T04:58:52.250Z","task_id":"GW-T08","cmd":"node tools/check-license-leaks.mjs","duration_ms":90,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}

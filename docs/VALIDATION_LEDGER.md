@@ -271,3 +271,40 @@
   3. `POST /api/v1/deploy` spawns Air Force, Navy, Submarine, Infantry, Armor, Artillery, and SAM reserves; `POST /api/v1/scenario` hot-swaps any of the 4 theaters cleanly.
   4. Interactive Web Mercator slippy + air-gapped vector geographic map (`WorldMapViewport.tsx`), branch-filtered Joint ORBAT (`OrbatPanel.tsx`), and Conventional Launcher HUD (`CommandHud.tsx`) compile within `249,852 / 250,000 B` (`View p75 = 217 <= 250`, all 11 `services/cloud-gateway/src/*.rs` files `<= 299` lines, removing `services/cloud-gateway/src/lib.rs` `B_f=450` completely, and raising `workspace_test_pass_floor` from `46` to `48`).
 - **Verdict:** `PASS`
+
+
+---
+
+# Project Polemos -- Phase 9 Global Coalition Wargaming on Open-Source Force Data Ledger (`D-015`..`D-025`)
+
+## Phase 9 Summary (`GW-T00`..`GW-T08`)
+- **Status:** `PASS`
+- **Decision References:** `D-015` through `D-025` (`memory/DECISION_LOG.md`)
+- **Hash-Pinned Execution Prompt:** `docs/PHASE_9_EXECUTION_PROMPT.md` (`SHA-256: 39C9340E6988644C7F8A0C93EEB7A1625ABE4FECC1BA527DA741390D3BDE58BE`)
+
+### 1. Atomic Task & Mutation-Proof Ledger (`GW-T00`..`GW-T08`)
+1. **`GW-T00` (`c8fdd6e` on `spike/osint-sources`, unmerged spike):** Live HTTP verification of COW, SIPRI, UCDP, ATOP, CIA World Factbook sunset & Wayback archive, Natural Earth, World Bank WDI (`MS.MIL.*` carve-out), RAND Crossref DOIs, GFP (`HTTP 403` -> `CITE_ONLY`), and 20/20 country coverage (`docs/DATA_SOURCES.md`).
+2. **`GW-T01` (`52e4369`):** Draft 2020-12 JSON Schemas (`country_profile`, `force_inventory`, `coalition_scenario`, `data_manifest`), triple-engine SQL `0002_provenance_redistribution.sql` (`chk_redistribution_gate`), and `polemos-schemas` `SourcedValue` + `D-023` multi-source precedence resolver (`R-MUTATION-PROOF`: inverted `low > high` bound guard failed then passed).
+3. **`GW-T02` (`21b46e5`, `57fb79d`):** Ring 1A sealed `ValidatedCoalition` & `ValidatedForcePackage` (Hamilton largest-remainder conservation across 256 `proptest` cases) and `NoWmdInvariant` verification proving nuclear-powered conventionally armed `CLS-SSN` with Mk-48 torpedoes passes while strategic `SSBN` is rejected (`R-MUTATION-PROOF` verified).
+4. **`GW-T03` (`d726678`):** Embedded & directory-verified 45-country `2025` baseline + `2021` backcast `FrozenForceSnapshot` (`SHA-256` canonical digest) and DuckDB `read_csv_auto` local importers for COW `NMC`, SIPRI `MILEX`, and `ATOP` (`R-MUTATION-PROOF` verified).
+5. **`GW-T04` (`6def78b`):** `sim-analytics` COW CINC 6-indicator shares, transparent user-weighted Open Composite Index, Tellis (`MR-1110`) 3-realm contrast, Boulding (`1962`) Vincenty `LSG`, `D-019` (`RAND RR-3144`) `ExistentialDeterrenceStandoff` + `ChaCha8Rng` Monte Carlo + Tornado + Lempert (`MR-1626`) `RDM` regret matrix, and DuckDB CSV/Parquet export (`R-MUTATION-PROOF` verified).
+6. **`GW-T05a` (`bd89e31`, `BP` ONLY):** Extracted provenance-tagged catalog tables (`catalog_provenance_data.rs`) with bit-identical ECS `state_sha256_hex` parity across `GatewayAppState::default()` and all 4 joint theaters.
+7. **`GW-T05b` (`5d62a7b`, `BC`):** Added `/api/v1/countries`, `/api/v1/countries/:iso3`, `/api/v1/sources`, `/api/v1/ledger`, `/api/v1/runs/:run_id`, `/api/v1/coalitions/validate`, `/api/v1/scenarios/coalition`, and White-Cell `/api/v1/adjudication/override`, attached `SourcedValue` provenance to all 15 conventional weapons (`OBS-1`), and calibrated `SKU-152MM-KRASNOPOL` `max_range_m` from `260,000 m` to `20,000 m` (`OBS-2`, `R-MUTATION-PROOF`: removing `role.is_white_cell()` check failed with `200 != 403` then passed).
+8. **`GW-T06` (`e3122d4`, `BC`):** Refactored `packages/ui-client` via `React.lazy` code-splitting (`CoalitionLabView.tsx` + `TacticalCopView.tsx`) with WCAG 2.1 AA keyboard navigation, semantic `<table>` captions/headers, clickable `SourceDrawerModal.tsx` provenance drawer, and dual JS bundle ratchets (`ui_initial_js_bytes = 232,701 / 250,000 B`, `ui_total_js_bytes = 285,695 / 400,000 B`, `R-MUTATION-PROOF`: setting ceiling to `100,000 B` exited `1` then `0`).
+9. **`GW-T07` (`30ed471`, `BC`):** Added `/api/v1/runs/:run_id/replication-package` and `/api/v1/runs/replicate` reproducing exact ECS `SHA-256` on a clean peer host with zero Tier L raw row bytes (`canary 77889911` absent, `422 LICENSE_TIER_LEAK_BLOCKED` on smuggled `LOCAL_IMPORT`), verified `2021` historical backcast (`RAND RR-A2031-1`), and authored `docs/ACADEMIC_METHODOLOGY.md` and `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md` (`R-MUTATION-PROOF`: `master_seed ^ 1` exited `1` then `0`).
+10. **`GW-T08` (Final Gate & Lock):** Authored `tools/check-license-leaks.mjs` (`LicenseLeakMutationExit=1 -> 0`) and `services/cloud-gateway/tests/phase9_rand_face_validity.rs` verifying qualitative directional agreement with RAND `RR-1253-A`, `RR-2402`, `MG-888-SRF`, and `RR-3144` (`D-019`).
+
+### 2. Persona 6: Academic Methods and Data-Licensing Reviewer (`D-022`)
+- **Target Suites & Gates:**
+  - `node tools/check-license-leaks.mjs` (`pnpm check:licenses`)
+  - `cargo test -p polemos-schemas --test coalition_schema_audit`
+  - `cargo test -p data-ingest --test osint_ingest_audit`
+  - `cargo test -p sim-analytics --test phase9_cinc_deterrence_rdm`
+  - `cargo test -p cloud-gateway --test phase9_replication_and_backcast`
+  - `cargo test -p cloud-gateway --test phase9_rand_face_validity`
+- **Invariants Verified:**
+  1. **Strict Redistribution & Non-Commercial Gate (`GWS-2` / `SL-15` / `D-016` / `D-023`):** Zero files tracked under `data/local/`; all Tier B bundled files match `data/bundled/manifest.json` SHA-256 digests under `PUBLIC_DOMAIN` or `CC_BY` with `commercial_build_allowed = false`; WDI `MS.MIL.*` excluded; portable replication packages omit all Tier L raw data rows while preserving SHA-256 audit receipts.
+  2. **Complete Provenance & No Silent Averaging (`GWS-5` / `GWS-8`):** Every country attribute, equipment inventory entry, and weapon profile carries `SourcedValue` (`low <= value <= high`, `source_id`, `locator`, `retrieved_on`), and competing estimates resolve deterministically without silent averaging.
+  3. **Strategic Nuclear Deterrence in Conventional War (`D-019` / `RAND RR-3144`):** `NoWmdInvariant` remains 100% enforced (`0` WMD weapons or `ICBM`/`SLBM`/`SSBN` playable), while nuclear-backed states crossing `existential_threat_threshold` refuse unconditional conventional capitulation and enter `ExistentialDeterrenceStandoff` with quantified `escalation_shadow_index`.
+  4. **Exploratory Rigor, Face-Validity & Zero Student PII (`Guardrail 5` / `D-021` / `GWS-9`):** Outputs present Monte Carlo distributions, sensitivity tornados, and Lempert `RDM` minimax regret tables (`MR-1626`); directional behavior matches RAND Baltic (`RR-1253-A` / `RR-2402`) and Taiwan Strait (`MG-888-SRF`) benchmarks; classroom sessions store zero student PII.
+- **Verdict:** `PASS`

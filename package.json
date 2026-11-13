@@ -10,6 +10,7 @@
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r build",
     "check:ratchets": "node tools/check-ratchets.mjs",
+    "check:licenses": "node tools/check-license-leaks.mjs",
     "release:package": "node tools/package-release.mjs"
   },
   "devDependencies": {

@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T08",
-  "resumption_checkpoint": "GW-T07 completed (bit-identical replication SHA-256, zero Tier L leak, 2021 backcast, ACADEMIC_METHODOLOGY.md & INSTRUCTOR_AND_STUDENT_GUIDE.md PASS). Executing GW-T08 (license-leak gate, RAND face-validity suite, Persona 6 & final lock).",
-  "updated_at": "2026-11-12T23:47:15-05:00",
+  "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (COMPLETE)",
+  "active_task": "NONE",
+  "resumption_checkpoint": "Phase 9 (GW-T00..GW-T08, D-015..D-025) completed and locked on local main across all 6 Personas and 10 QA gates.",
+  "updated_at": "2026-11-12T23:55:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -200,14 +200,14 @@
       "phase": "Phase 9",
       "title": "Bit-Exact Replication Package (Zero Tier L Leak), 2021 Backcast & Academic Seminar Guides",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "30ed471"
     },
     {
       "id": "GW-T08",
       "phase": "Phase 9",
       "title": "License-Leak CI Gate, RAND Face-Validity Suite, SE-3 Diagrams, Persona 6 & Final Lock",
-      "status": "IN_PROGRESS",
-      "commit_sha": "PENDING"
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
     }
   ],
   "milestones": [
@@ -219,7 +219,8 @@
     { "phase": "Phase 5", "title": "2525E SVG Symbology Decoder & React 19 C4ISR Tactical Console", "status": "DONE" },
     { "phase": "Phase 6", "title": "Cloud Multiplayer REST/WS Adjudication & Red/Blue/White-Cell FoW", "status": "DONE" },
     { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "DONE" },
-    { "phase": "Phase 8", "title": "Joint Air/Navy/Ground Conventional Wargaming System & Ring 1A NoWmdInvariant", "status": "DONE" }
+    { "phase": "Phase 8", "title": "Joint Air/Navy/Ground Conventional Wargaming System & Ring 1A NoWmdInvariant", "status": "DONE" },
+    { "phase": "Phase 9", "title": "Global Coalition Wargaming on Cited Open-Source Force Data, D-019 Deterrence Shadow & Academic Replication", "status": "DONE" }
   ],
   "personas": [
     {
@@ -251,6 +252,12 @@
       "name": "Multiplayer Security, Air-Gap & Data Licensing Auditor",
       "status": "PASS",
       "evidence": "osv-scanner 0 + gitleaks 0 + live 127.0.0.1:18088 non-root UID 10001 Compose + SL-13 status/PLWS FoW + polemos-asset 206/403 fuzz PASS"
+    },
+    {
+      "id": "PERSONA-6",
+      "name": "Academic Methods and Data-Licensing Reviewer",
+      "status": "PASS",
+      "evidence": "check-license-leaks 0 + chk_redistribution_gate + SourcedValue GWS-5 + D-019 RR-3144 deterrence shadow + bit-exact replication (0 Tier L rows) + RAND RR-1253/RR-2402/MG-888 face-validity PASS"
     }
   ]
 }
