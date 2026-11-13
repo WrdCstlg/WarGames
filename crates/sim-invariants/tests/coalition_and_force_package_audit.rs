@@ -255,6 +255,84 @@ fn rejects_overlapping_sides_neutrals_and_multi_front_over_commitment() {
     );
 }
 
+#[test]
+fn regression_ieee754_non_associative_shares_conserve_exact_416_units() {
+    let r = roster();
+    let inv = vec![ForceInventory {
+        iso3: "USA".to_string(),
+        as_of_year: 2025,
+        entries: vec![
+            ForceInventoryEntry {
+                equipment_class: AggregateEquipmentClass::MultiroleFighter,
+                platform_label: "F-35A Lightning II".to_string(),
+                inventory_count: sv(1184.0, 1184.0, 1184.0),
+                readiness_rate: sv(0.549, 0.549, 0.549),
+            },
+            ForceInventoryEntry {
+                equipment_class: AggregateEquipmentClass::MainBattleTank,
+                platform_label: "M1A2 SEPv3".to_string(),
+                inventory_count: sv(100.0, 100.0, 100.0),
+                readiness_rate: sv(0.29, 0.29, 0.29),
+            },
+        ],
+    }];
+    // In IEEE-754 f64, (0.12 + 0.22) + 0.30 == 0.6399999999999999 (< 0.64) and 100.0 * 0.29 == 28.999999999999996.
+    // Exact rational conservation requires 650 * 0.64 == 416 fighters (78 + 143 + 195) and 29 tanks.
+    let commitments = vec![
+        FrontClassCommitment {
+            iso3: "USA".into(),
+            front_id: "BALTIC".into(),
+            equipment_class: "MultiroleFighter".into(),
+            committed_share: 0.12,
+        },
+        FrontClassCommitment {
+            iso3: "USA".into(),
+            front_id: "MED".into(),
+            equipment_class: "MultiroleFighter".into(),
+            committed_share: 0.22,
+        },
+        FrontClassCommitment {
+            iso3: "USA".into(),
+            front_id: "PACIFIC".into(),
+            equipment_class: "MultiroleFighter".into(),
+            committed_share: 0.30,
+        },
+        FrontClassCommitment {
+            iso3: "USA".into(),
+            front_id: "BALTIC".into(),
+            equipment_class: "MainBattleTank".into(),
+            committed_share: 1.0,
+        },
+    ];
+    let c = CoalitionValidator::validate_coalition(
+        vec![
+            mk_side("SIDE-A", 1, "USA", &["USA"], commitments),
+            mk_side("SIDE-B", 2, "RUS", &["RUS"], vec![]),
+        ],
+        vec![],
+        &r,
+    )
+    .expect("valid coalition");
+    let pkg = CoalitionValidator::validate_force_package(&c, &inv).expect("valid package");
+    let fighter_sum: u32 = pkg
+        .allocations()
+        .iter()
+        .filter(|a| a.equipment_class == AggregateEquipmentClass::MultiroleFighter)
+        .map(|a| a.allocated_units)
+        .sum();
+    let tank_sum: u32 = pkg
+        .allocations()
+        .iter()
+        .filter(|a| a.equipment_class == AggregateEquipmentClass::MainBattleTank)
+        .map(|a| a.allocated_units)
+        .sum();
+    assert_eq!(
+        fighter_sum, 416,
+        "650 * (0.12 + 0.22 + 0.30) must conserve all 416 fighters"
+    );
+    assert_eq!(tank_sum, 29, "100 * 0.29 must conserve all 29 ready tanks");
+}
+
 proptest! {
     #[test]
     fn proptest_largest_remainder_conserves_national_inventory_and_is_order_independent(
@@ -264,11 +342,10 @@ proptest! {
         w2 in 0u32..33u32,
         w3 in 0u32..33u32,
     ) {
+        prop_assume!(w1 + w2 + w3 <= 100);
         let s1 = f64::from(w1) / 100.0;
         let s2 = f64::from(w2) / 100.0;
         let s3 = f64::from(w3) / 100.0;
-        let total_share = s1 + s2 + s3;
-        prop_assume!(total_share <= 1.0);
 
         let readiness = f64::from(readiness_bp) / 1000.0;
         let r = roster();
@@ -306,8 +383,8 @@ proptest! {
         let p_rev = CoalitionValidator::validate_force_package(&c_rev, &inv).unwrap();
 
         prop_assert_eq!(p_fwd.allocations(), p_rev.allocations());
-        let ready = (f64::from(inv_count) * readiness).floor() as u32;
-        let expected_total = (f64::from(ready) * total_share).floor() as u32;
+        let ready = (inv_count * readiness_bp) / 1000;
+        let expected_total = (ready * (w1 + w2 + w3)) / 100;
         let sum_alloc: u32 = p_fwd.allocations().iter().map(|a| a.allocated_units).sum();
         prop_assert_eq!(sum_alloc, expected_total);
         prop_assert!(sum_alloc <= ready);

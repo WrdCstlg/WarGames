@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 const ROOT = process.cwd();
 const BUNDLED_DIR = path.join(ROOT, "data", "bundled");
 const MANIFEST_PATH = path.join(BUNDLED_DIR, "manifest.json");
+const RELEASE_BUNDLE_DIR = path.join(ROOT, "target", "release-bundle");
 
 const BUNDLED_DATASET_FILE_MAP = {
   "SRC-CIA-WFB-2026": "countries_tier_b.json",
@@ -111,6 +112,31 @@ function main() {
           failures.push(
             `Restricted license/tier marker ${marker} detected inside data/bundled/${entry.name}`
           );
+        }
+      }
+    }
+
+    if (fs.existsSync(RELEASE_BUNDLE_DIR)) {
+      const leakLocalDir = path.join(RELEASE_BUNDLE_DIR, "data", "local");
+      if (fs.existsSync(leakLocalDir)) {
+        failures.push("Prohibited data/local directory found inside target/release-bundle");
+      }
+      const relBundledDir = path.join(RELEASE_BUNDLE_DIR, "data", "bundled");
+      if (fs.existsSync(relBundledDir)) {
+        for (const entry of fs.readdirSync(relBundledDir, { withFileTypes: true })) {
+          if (!entry.isFile() || !allowedBundledFiles.has(entry.name)) {
+            failures.push(`Unregistered file inside target/release-bundle/data/bundled/: ${entry.name}`);
+            continue;
+          }
+          if (entry.name === "manifest.json") continue;
+          const raw = fs.readFileSync(path.join(relBundledDir, entry.name), "utf8");
+          for (const marker of BANNED_BUNDLED_DATA_MARKERS) {
+            if (raw.includes(marker)) {
+              failures.push(
+                `Restricted marker ${marker} detected inside target/release-bundle/data/bundled/${entry.name}`
+              );
+            }
+          }
         }
       }
     }

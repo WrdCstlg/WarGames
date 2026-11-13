@@ -1,8 +1,12 @@
 # syntax=docker/dockerfile:1
 FROM rust:1-slim-bookworm AS builder
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends g++ && \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 
 COPY Cargo.toml Cargo.lock ./
+COPY data/bundled ./data/bundled
 COPY packages ./packages
 COPY crates ./crates
 COPY apps ./apps

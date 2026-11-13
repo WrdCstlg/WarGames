@@ -85,6 +85,9 @@ fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, Coalition
     ))
 }
 
+const PPB_SCALE: u128 = 1_000_000_000;
+const PPB_SCALE_SQ: u128 = PPB_SCALE * PPB_SCALE;
+
 pub(crate) fn build_validated_force_package(
     coalition: &ValidatedCoalition,
     inventories: &[ForceInventory],
@@ -102,6 +105,7 @@ pub(crate) fn build_validated_force_package(
             verify_sourced_value_bounds(&entry.inventory_count)?;
             verify_sourced_value_bounds(&entry.readiness_rate)?;
             if entry.inventory_count.low < 0.0
+                || entry.inventory_count.value > 1_000_000_000.0
                 || entry.readiness_rate.low < 0.0
                 || entry.readiness_rate.high > 1.0
             {
@@ -111,7 +115,9 @@ pub(crate) fn build_validated_force_package(
                     share: entry.readiness_rate.value,
                 });
             }
-            let ready = (entry.inventory_count.value * entry.readiness_rate.value).floor() as u32;
+            let inv_ppb = (entry.inventory_count.value * 1_000_000_000.0).round() as u128;
+            let rdy_ppb = (entry.readiness_rate.value * 1_000_000_000.0).round() as u128;
+            let ready = ((inv_ppb * rdy_ppb) / PPB_SCALE_SQ) as u32;
             inv_map.insert(
                 (inv.iso3.clone(), entry.equipment_class),
                 (ready, entry.platform_label.clone()),
@@ -120,7 +126,7 @@ pub(crate) fn build_validated_force_package(
     }
 
     type GroupKey = (String, AggregateEquipmentClass);
-    type FrontEntry = (u16, String, String, f64);
+    type FrontEntry = (u16, String, String, u128, f64);
     let mut grouped: BTreeMap<GroupKey, Vec<FrontEntry>> = BTreeMap::new();
 
     for side in coalition.sides() {
@@ -142,14 +148,17 @@ pub(crate) fn build_validated_force_package(
                     share: c.committed_share,
                 });
             }
+            let share_ppb = (c.committed_share * 1_000_000_000.0).round() as u128;
             let bucket = grouped.entry((c.iso3.clone(), eq_class)).or_default();
             if let Some(existing) = bucket.iter_mut().find(|x| x.2 == c.front_id) {
-                existing.3 += c.committed_share;
+                existing.3 += share_ppb;
+                existing.4 += c.committed_share;
             } else {
                 bucket.push((
                     side.faction_id,
                     side.side_id.clone(),
                     c.front_id.clone(),
+                    share_ppb,
                     c.committed_share,
                 ));
             }
@@ -163,17 +172,18 @@ pub(crate) fn build_validated_force_package(
             return Err(CoalitionInvariantError::MissingForceInventory { iso3, class_name });
         };
         fronts.sort_by(|a, b| a.2.cmp(&b.2));
-        let total_share: f64 = fronts.iter().map(|f| f.3).sum();
-        if total_share > 1.0 + 1e-9 {
+        let total_ppb: u128 = fronts.iter().map(|f| f.3).sum();
+        let total_raw: f64 = fronts.iter().map(|f| f.4).sum();
+        if total_ppb > PPB_SCALE || total_raw > 1.0 + 1e-9 {
             return Err(CoalitionInvariantError::OverCommitmentViolation {
                 iso3,
                 class_name,
-                total_share,
+                total_share: total_raw,
             });
         }
-        let target_total = (f64::from(ready_units) * total_share.min(1.0)).floor() as u32;
-        if target_total == 0 || total_share <= 0.0 {
-            for (fac, sid, fid, _) in fronts {
+        let target_total = ((u128::from(ready_units) * total_ppb) / PPB_SCALE) as u32;
+        if target_total == 0 || total_ppb == 0 {
+            for (fac, sid, fid, _, _) in fronts {
                 allocations.push(AllocatedFrontForce {
                     faction_id: fac,
                     side_id: sid,
@@ -187,27 +197,27 @@ pub(crate) fn build_validated_force_package(
             }
             continue;
         }
-        let mut quotas: Vec<(usize, u32, f64)> = fronts
+        let mut quotas: Vec<(usize, u32, u128)> = fronts
             .iter()
             .enumerate()
             .map(|(idx, f)| {
-                let exact = f64::from(target_total) * (f.3 / total_share);
-                let fl = exact.floor() as u32;
-                (idx, fl, exact - f64::from(fl))
+                let num = u128::from(target_total) * f.3;
+                let fl = (num / total_ppb) as u32;
+                let rem_num = num % total_ppb;
+                (idx, fl, rem_num)
             })
             .collect();
         let sum_floor: u32 = quotas.iter().map(|q| q.1).sum();
         let rem = target_total.saturating_sub(sum_floor) as usize;
         quotas.sort_by(|a, b| {
-            b.2.partial_cmp(&a.2)
-                .unwrap_or(std::cmp::Ordering::Equal)
+            b.2.cmp(&a.2)
                 .then_with(|| fronts[a.0].2.cmp(&fronts[b.0].2))
         });
         for slot in quotas.iter_mut().take(rem) {
             slot.1 += 1;
         }
         quotas.sort_by_key(|q| q.0);
-        for ((fac, sid, fid, _), (_, units, _)) in fronts.into_iter().zip(quotas) {
+        for ((fac, sid, fid, _, _), (_, units, _)) in fronts.into_iter().zip(quotas) {
             allocations.push(AllocatedFrontForce {
                 faction_id: fac,
                 side_id: sid,

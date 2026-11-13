@@ -29,7 +29,7 @@
   "nfr_budgets": {
     "ui_initial_js_max_bytes": 250000,
     "ui_total_js_max_bytes": 400000,
-    "workspace_test_pass_floor": 64,
+    "workspace_test_pass_floor": 65,
     "handwritten_unsafe_max": 0,
     "em_dash_max": 0
   }

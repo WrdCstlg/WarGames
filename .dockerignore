@@ -4,6 +4,8 @@
 .git
 .tools
 .polemos-ops/events.jsonl
+data/local
+data/local/**
 *.db
 *.sqlite
 *.duckdb

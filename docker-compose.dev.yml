@@ -11,6 +11,7 @@ services:
       - "127.0.0.1:${POLEMOS_PG_PORT:-15432}:5432"
     volumes:
       - ./packages/schemas/sql/postgres/0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+      - ./packages/schemas/sql/postgres/0002_provenance_redistribution.sql:/docker-entrypoint-initdb.d/0002_provenance_redistribution.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U polemos -d polemos_operational"]
       interval: 5s

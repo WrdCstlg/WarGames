@@ -93,6 +93,10 @@ function main() {
     path.join(ROOT, "packages", "schemas", "json"),
     path.join(BUNDLE_DIR, "schemas", "json")
   );
+  copyDirRecursive(
+    path.join(ROOT, "data", "bundled"),
+    path.join(BUNDLE_DIR, "data", "bundled")
+  );
 
   const bundleFiles = collectBundleFiles(BUNDLE_DIR);
   const artifacts = bundleFiles.map((abs) => {
