@@ -168,25 +168,51 @@ function main() {
   // NFR budgets (P-5 / ENGINEERING_METHODS 4.6.3 #7)
   const nfr = config.nfr_budgets ?? {};
 
-  // 1. UI bundle size budget
+  // 1. UI bundle size budgets (D-018: initial entry JS + total JS across lazy chunks)
+  const indexHtmlPath = path.join(ROOT, "packages", "ui-client", "dist", "index.html");
   const assetsDir = path.join(ROOT, "packages", "ui-client", "dist", "assets");
-  if (!fs.existsSync(assetsDir)) {
-    failures.push("Missing packages/ui-client/dist/assets (run `pnpm -r build` before check-ratchets)");
+  if (!fs.existsSync(assetsDir) || !fs.existsSync(indexHtmlPath)) {
+    failures.push("Missing packages/ui-client/dist/index.html or dist/assets (run `pnpm -r build` before check-ratchets)");
   } else {
     const jsFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith(".js"));
     if (jsFiles.length === 0) {
       failures.push("No .js bundle found in packages/ui-client/dist/assets");
     } else {
+      const indexHtml = fs.readFileSync(indexHtmlPath, "utf8");
+      const initialAssetNames = new Set();
+      for (const m of indexHtml.matchAll(/<(?:script[^>]+type=["']module["'][^>]+src|link[^>]+rel=["']modulepreload["'][^>]+href)=["']([^"']+\.js)["']/g)) {
+        const base = path.posix.basename(m[1]);
+        if (fs.existsSync(path.join(assetsDir, base))) {
+          initialAssetNames.add(base);
+        }
+      }
+      if (initialAssetNames.size === 0) {
+        failures.push("Could not resolve initial module .js chunk from packages/ui-client/dist/index.html");
+      }
+      const initialBytes = [...initialAssetNames].reduce(
+        (acc, f) => acc + fs.statSync(path.join(assetsDir, f)).size,
+        0
+      );
       const totalBytes = jsFiles.reduce(
         (acc, f) => acc + fs.statSync(path.join(assetsDir, f)).size,
         0
       );
+      const initialCeil = nfr.ui_initial_js_max_bytes ?? nfr.ui_bundle_js_max_bytes;
+      const totalCeil = nfr.ui_total_js_max_bytes ?? nfr.ui_bundle_js_max_bytes;
       console.log(
-        `[RATCHET] nfr=ui_bundle_js_bytes measured=${totalBytes} ceiling=${nfr.ui_bundle_js_max_bytes}`
+        `[RATCHET] nfr=ui_initial_js_bytes measured=${initialBytes} ceiling=${initialCeil} chunks=${initialAssetNames.size}`
       );
-      if (totalBytes > nfr.ui_bundle_js_max_bytes) {
+      console.log(
+        `[RATCHET] nfr=ui_total_js_bytes measured=${totalBytes} ceiling=${totalCeil} chunks=${jsFiles.length}`
+      );
+      if (initialBytes > initialCeil) {
         failures.push(
-          `UI JS bundle ${totalBytes} B exceeds ceiling ${nfr.ui_bundle_js_max_bytes} B`
+          `UI initial JS payload ${initialBytes} B exceeds ceiling ${initialCeil} B`
+        );
+      }
+      if (totalBytes > totalCeil) {
+        failures.push(
+          `UI total JS chunks ${totalBytes} B exceeds ceiling ${totalCeil} B`
         );
       }
     }

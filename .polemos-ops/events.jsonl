@@ -158,3 +158,10 @@
 {"ts":"2026-11-13T04:30:46.498Z","task_id":"GW-T05b","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":1520,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
 {"ts":"2026-11-13T04:30:54.080Z","task_id":"GW-T05b","cmd":"cargo fmt --all -- --check","duration_ms":258,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
 {"ts":"2026-11-13T04:30:54.316Z","task_id":"GW-T05b","cmd":"node tools/check-ratchets.mjs","duration_ms":125,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:39:49.933Z","task_id":"GW-T06","cmd":"pnpm lint:boundaries","duration_ms":3249,"exit_code":0,"dirty_file_count":11,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:39:52.349Z","task_id":"GW-T06","cmd":"pnpm -r typecheck","duration_ms":2228,"exit_code":1,"dirty_file_count":12,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:40:29.012Z","task_id":"GW-T06","cmd":"pnpm lint:boundaries","duration_ms":1182,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:40:31.137Z","task_id":"GW-T06","cmd":"pnpm -r typecheck","duration_ms":2020,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:40:34.408Z","task_id":"GW-T06","cmd":"pnpm -r build","duration_ms":3122,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:40:34.637Z","task_id":"GW-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":129,"exit_code":0,"dirty_file_count":12,"head_sha":"5d62a7b"}
+{"ts":"2026-11-13T04:41:32.170Z","task_id":"GW-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":132,"exit_code":0,"dirty_file_count":13,"head_sha":"5d62a7b"}

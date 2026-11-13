@@ -112,3 +112,63 @@ html, body, #root { margin: 0; padding: 0; height: 100%; background: #070d14; co
   background: rgba(8, 15, 24, 0.86); border: 1px solid #21364d; border-radius: 4px;
   padding: 0.26rem 0.55rem; font-size: 0.68rem; color: #b7d0e8; pointer-events: none;
 }
+
+
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid #60a5fa; outline-offset: 2px;
+}
+
+.wg-subbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
+  padding: 0.3rem 0.85rem; background: #0a1420; border-bottom: 1px solid #1d3147;
+}
+.wg-inline-lbl { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: #b5cce3; }
+.wg-lab-grid { flex: 1; display: grid; grid-template-columns: 330px 1fr 365px; min-height: 0; }
+@media (max-width: 1180px) { .wg-lab-grid { grid-template-columns: 1fr; } }
+
+.wg-lab-center {
+  display: flex; flex-direction: column; gap: 0.52rem; padding: 0.6rem;
+  background: #08111b; overflow-y: auto; min-height: 0;
+}
+.wg-banner-conv {
+  background: #0c2c20; border: 1px solid #227354; color: #bbf7d0;
+  border-radius: 5px; padding: 0.42rem 0.58rem; font-size: 0.69rem;
+}
+.wg-banner-exp {
+  background: #271d08; border: 1px solid #8c6214; color: #fde68a;
+  border-radius: 5px; padding: 0.42rem 0.58rem; font-size: 0.69rem;
+}
+.wg-tabs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; }
+.wg-btn-strip { display: flex; flex-wrap: wrap; gap: 0.22rem; margin-top: 0.26rem; }
+.wg-btn-xs {
+  background: #142538; color: #e2edf8; border: 1px solid #2d4866; border-radius: 3px;
+  padding: 0.16rem 0.34rem; font-family: inherit; font-size: 0.62rem; font-weight: 700; cursor: pointer;
+}
+.wg-btn-xs:hover { background: #1e3752; }
+.wg-chk { display: flex; align-items: center; gap: 0.38rem; font-size: 0.68rem; color: #cbe0f5; cursor: pointer; }
+.wg-details { font-size: 0.67rem; color: #9db8d3; }
+.wg-textarea { width: 100%; margin-top: 0.25rem; resize: vertical; }
+
+.wg-tbl { width: 100%; border-collapse: collapse; font-size: 0.66rem; }
+.wg-tbl caption { text-align: left; font-size: 0.63rem; color: #87a2be; padding-bottom: 0.22rem; }
+.wg-tbl th, .wg-tbl td { border-bottom: 1px solid #1b2d42; padding: 0.26rem 0.32rem; text-align: left; vertical-align: middle; }
+.wg-tbl th { color: #9ec3e6; background: #0d1826; font-weight: 700; }
+
+.wg-bar-track { width: 100%; height: 8px; background: #132234; border-radius: 4px; overflow: hidden; }
+.wg-bar-fill { height: 100%; background: #38bdf8; }
+.wg-kv { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; font-size: 0.67rem; }
+.wg-src-btn {
+  background: #13283f; color: #93c5fd; border: 1px solid #2b4e73; border-radius: 3px;
+  padding: 0.12rem 0.35rem; font-family: inherit; font-size: 0.64rem; cursor: pointer;
+}
+.wg-src-btn:hover { background: #1b3959; color: #ffffff; }
+
+.wg-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(3, 8, 14, 0.78);
+  display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+}
+.wg-modal {
+  width: min(620px, 96vw); max-height: 88vh; overflow-y: auto;
+  background: #0d1826; border: 1px solid #3c638c; border-radius: 6px; padding: 0.75rem;
+  display: flex; flex-direction: column; gap: 0.55rem;
+}
