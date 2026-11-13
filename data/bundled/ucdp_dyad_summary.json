@@ -1,0 +1,90 @@
+{
+  "dataset_id": "SRC-UCDP-V26",
+  "citation": "Davies, Shawn, Therese Pettersson & Magnus Oberg (2025). Organized violence 1989-2024, and the challenges of identifying civilian victims. Journal of Peace Research 62(4). CC BY 4.0.",
+  "flashpoint_dyads": [
+    {
+      "dyad_id": "DYAD-BALTIC-NATO-RUS",
+      "theater_ref": "suwalki_baltic",
+      "side_a_hint": [
+        "USA",
+        "POL",
+        "LTU",
+        "LVA",
+        "EST",
+        "DEU",
+        "GBR",
+        "SWE",
+        "FIN"
+      ],
+      "side_b_hint": [
+        "RUS",
+        "BLR"
+      ],
+      "neutral_hint": []
+    },
+    {
+      "dyad_id": "DYAD-WESTPAC-TWN-CHN",
+      "theater_ref": "taiwan_strait",
+      "side_a_hint": [
+        "TWN",
+        "USA",
+        "JPN",
+        "AUS",
+        "PHL"
+      ],
+      "side_b_hint": [
+        "CHN"
+      ],
+      "neutral_hint": [
+        "SGP",
+        "VNM"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-KOREA-38N",
+      "theater_ref": "korean_peninsula",
+      "side_a_hint": [
+        "KOR",
+        "USA",
+        "JPN"
+      ],
+      "side_b_hint": [
+        "PRK"
+      ],
+      "neutral_hint": [
+        "CHN"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-EASTMED-LEVANT",
+      "theater_ref": "eastern_med",
+      "side_a_hint": [
+        "USA",
+        "GBR",
+        "FRA",
+        "GRC",
+        "ISR"
+      ],
+      "side_b_hint": [
+        "IRN"
+      ],
+      "neutral_hint": [
+        "EGY",
+        "TUR"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-SOUTH-ASIA",
+      "theater_ref": "suwalki_baltic",
+      "side_a_hint": [
+        "IND"
+      ],
+      "side_b_hint": [
+        "PAK"
+      ],
+      "neutral_hint": [
+        "CHN"
+      ]
+    }
+  ]
+}

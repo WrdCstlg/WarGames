@@ -3,6 +3,15 @@
 
 //! Ring 2 Data Ingestion, Provenance Licensing Guard & Triple-Engine SQL Schema Verifier (`data-ingest`).
 
+pub mod alliance_importers;
+pub mod local_importers;
+pub mod snapshot;
+pub use alliance_importers::import_atop_alliances_csv;
+pub use local_importers::{import_cow_nmc_csv, import_sipri_milex_csv};
+pub use snapshot::{
+    AllianceHintRecord, FlashpointDyadHint, FrozenForceSnapshot, LocalDatasetReceipt,
+};
+
 use rusqlite::{params, Connection};
 use sim_core::{DatasetProvenanceRecord, PortfolioStore, ScenarioUnitRecord, SimCoreError};
 use sim_geodesy::Wgs84Coord;
@@ -10,17 +19,23 @@ use sqlparser::dialect::PostgreSqlDialect;
 use sqlparser::parser::Parser;
 use thiserror::Error;
 
-/// Canonical PostgreSQL 17 + PostGIS + TimescaleDB DDL (`0001_init.sql`).
+/// Canonical PostgreSQL 17 + PostGIS + TimescaleDB DDL (`0001_init.sql` & `0002`).
 pub const POSTGRES_INIT_SQL: &str =
     include_str!("../../../packages/schemas/sql/postgres/0001_init.sql");
+pub const POSTGRES_0002_SQL: &str =
+    include_str!("../../../packages/schemas/sql/postgres/0002_provenance_redistribution.sql");
 
-/// Canonical SQLite WAL + R-Tree DDL (`0001_init.sql`).
+/// Canonical SQLite WAL + R-Tree DDL (`0001_init.sql` & `0002`).
 pub const SQLITE_INIT_SQL: &str =
     include_str!("../../../packages/schemas/sql/sqlite/0001_init.sql");
+pub const SQLITE_0002_SQL: &str =
+    include_str!("../../../packages/schemas/sql/sqlite/0002_provenance_redistribution.sql");
 
-/// Canonical DuckDB OLAP Telemetry DDL (`0001_telemetry_olap.sql`).
+/// Canonical DuckDB OLAP Telemetry DDL (`0001_telemetry_olap.sql` & `0002`).
 pub const DUCKDB_INIT_SQL: &str =
     include_str!("../../../packages/schemas/sql/duckdb/0001_telemetry_olap.sql");
+pub const DUCKDB_0002_SQL: &str =
+    include_str!("../../../packages/schemas/sql/duckdb/0002_provenance_redistribution.sql");
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum IngestError {
@@ -30,6 +45,10 @@ pub enum IngestError {
     MissingDdlContract(String),
     #[error("provenance licensing violation: dataset `{0}` is NON_COMMERCIAL_RESTRICTED and cannot be enabled for commercial builds")]
     CommercialLicenseViolation(String),
+    #[error("redistribution / provenance gate violation (`GWS-2`): {0}")]
+    RedistributionViolation(String),
+    #[error("snapshot or schema integrity error: {0}")]
+    SnapshotIntegrityError(String),
     #[error("SQLite execution error: {0}")]
     SqliteError(String),
     #[error("DuckDB execution error: {0}")]

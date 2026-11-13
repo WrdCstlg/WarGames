@@ -131,3 +131,14 @@
 {"ts":"2026-11-12T23:51:48.713Z","task_id":"GW-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":217,"exit_code":1,"dirty_file_count":8,"head_sha":"52e4369"}
 {"ts":"2026-11-12T23:53:30.526Z","task_id":"GW-T02","cmd":"cargo fmt --all -- --check","duration_ms":377,"exit_code":0,"dirty_file_count":9,"head_sha":"52e4369"}
 {"ts":"2026-11-12T23:53:30.961Z","task_id":"GW-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":210,"exit_code":0,"dirty_file_count":9,"head_sha":"52e4369"}
+{"ts":"2026-11-13T00:00:43.774Z","task_id":"GW-T03","cmd":"cargo test -p data-ingest --test phase9_ingest_and_snapshot","duration_ms":20460,"exit_code":101,"dirty_file_count":9,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T00:01:29.268Z","task_id":"GW-T03","cmd":"cargo test -p data-ingest","duration_ms":24158,"exit_code":101,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T00:04:46.237Z","task_id":"GW-T03","cmd":"cargo clippy -p data-ingest --all-targets -- -D warnings","duration_ms":196749,"exit_code":101,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T00:04:46.649Z","task_id":"GW-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":238,"exit_code":0,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:50:28.054Z","task_id":"GW-T03","cmd":"cargo test -p data-ingest","duration_ms":16984,"exit_code":101,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:50:37.241Z","task_id":"GW-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":597,"exit_code":0,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:52:24.907Z","task_id":"GW-T03","cmd":"cargo clippy -p data-ingest --all-targets -- -D warnings","duration_ms":121707,"exit_code":101,"dirty_file_count":10,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:57:07.742Z","task_id":"GW-T03","cmd":"cargo test -p data-ingest","duration_ms":157204,"exit_code":0,"dirty_file_count":11,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:59:23.547Z","task_id":"GW-T03","cmd":"cargo clippy -p data-ingest --all-targets -- -D warnings","duration_ms":123160,"exit_code":0,"dirty_file_count":11,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:59:23.949Z","task_id":"GW-T03","cmd":"cargo fmt --all -- --check","duration_ms":299,"exit_code":0,"dirty_file_count":11,"head_sha":"57fb79d"}
+{"ts":"2026-11-13T03:59:24.180Z","task_id":"GW-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":133,"exit_code":0,"dirty_file_count":11,"head_sha":"57fb79d"}

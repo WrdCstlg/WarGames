@@ -55,6 +55,24 @@ sim-ai-c2 = { path = "crates/sim-ai-c2" }
 sim-analytics = { path = "crates/sim-analytics" }
 data-ingest = { path = "crates/data-ingest" }
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package.libduckdb-sys]
+debug = false
+
+[profile.dev.package.libsqlite3-sys]
+debug = false
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.test.package.libduckdb-sys]
+debug = false
+
+[profile.test.package.libsqlite3-sys]
+debug = false
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

@@ -1,0 +1,119 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_at": "2026-11-12T18:55:00Z",
+  "selection_rule": "TierPrecedenceMostRecent",
+  "datasets": [
+    {
+      "dataset_id": "SRC-CIA-WFB-2026",
+      "source_name": "CIA World Factbook Final Archived Edition (Bundled Macro & Branch Profiles)",
+      "source_version": "2026.01-final",
+      "source_uri": "https://www.cia.gov/stories/story/spotlighting-the-world-factbook-as-we-bid-a-fond-farewell/",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+      "attribution_notice": "US Government work in the public domain (17 U.S.C. 105); CIA Agency seal excluded (50 U.S.C. 403m). Flagged stale post-2026-02-04."
+    },
+    {
+      "dataset_id": "SRC-WDI-MACRO",
+      "source_name": "World Bank World Development Indicators (SP.POP.TOTL & NY.GDP.MKTP.CD Only)",
+      "source_version": "2025-CCBY4",
+      "source_uri": "https://datacatalog.worldbank.org/public-licenses",
+      "license_tier": "CC_BY",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+      "attribution_notice": "World Bank WDI SP.POP.TOTL and NY.GDP.MKTP.CD licensed under CC BY 4.0 (excludes SIPRI/IISS MS.MIL.* series per D-023)."
+    },
+    {
+      "dataset_id": "SRC-NE-110M",
+      "source_name": "Natural Earth 1:110m Cultural Vectors & Sovereign Capitals",
+      "source_version": "5.1.2",
+      "source_uri": "https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+      "attribution_notice": "Natural Earth public domain geographic reference."
+    },
+    {
+      "dataset_id": "SRC-USGOV-CRS-DOD",
+      "source_name": "US Congressional Research Service & DoD Public Domain Force Assessments",
+      "source_version": "2025.11",
+      "source_uri": "https://crsreports.congress.gov/",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "6fda9cdffda203568fb1b96e3e928c38b1dd4a6ec539f1864b89e26c042eb486",
+      "attribution_notice": "US Government public domain CRS & DoD unclassified conventional force interval estimates (17 U.S.C. 105)."
+    },
+    {
+      "dataset_id": "SRC-UCDP-V26",
+      "source_name": "Uppsala Conflict Data Program (UCDP/PRIO Armed Conflict Dyad Summary)",
+      "source_version": "25.1-26.1",
+      "source_uri": "https://ucdp.uu.se/downloads/",
+      "license_tier": "CC_BY",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "a5a3a94aa436615dd6adfc022092a16207869c792d47d3da2451d87bdd3c0315",
+      "attribution_notice": "Davies, Pettersson & Oberg (2025), Journal of Peace Research, licensed under CC BY 4.0."
+    },
+    {
+      "dataset_id": "SRC-COW-NMC-V7",
+      "source_name": "Correlates of War National Material Capabilities v7.0 (1816-2022)",
+      "source_version": "7.0",
+      "source_uri": "https://correlatesofwar.org/data-sets/national-material-capabilities/",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Singer, Bremer, and Stuckey (1972). Non-commercial academic use only; no third-party redistribution.",
+      "download_instructions": "Download NMC-60-abridged.zip / NMC_v7_0.csv from correlatesofwar.org and place in data/local/cow_nmc.csv."
+    },
+    {
+      "dataset_id": "SRC-SIPRI-MILEX-2025",
+      "source_name": "SIPRI Military Expenditure Database (1949-2025)",
+      "source_version": "2025",
+      "source_uri": "https://www.sipri.org/databases/milex",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Information from the Stockholm International Peace Research Institute (SIPRI), https://www.sipri.org/databases/milex.",
+      "download_instructions": "Export SIPRI MILEX CSV from sipri.org/databases/milex into data/local/sipri_milex.csv."
+    },
+    {
+      "dataset_id": "SRC-ATOP-V51",
+      "source_name": "Alliance Treaty Obligations and Provisions (ATOP) v5.1",
+      "source_version": "5.1",
+      "source_uri": "http://www.atopdata.org/data.html",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Leeds et al. (2002), ATOP v5.1. Cite per atopdata.org.",
+      "download_instructions": "Download atop5_1ddyr.csv from atopdata.org/data.html into data/local/atop_alliances.csv."
+    },
+    {
+      "dataset_id": "SRC-IISS-MILBAL",
+      "source_name": "IISS The Military Balance / Military Balance+ (Institutional CSV)",
+      "source_version": "2025-2026",
+      "source_uri": "https://www.iiss.org/publications/the-military-balance/",
+      "license_tier": "PROPRIETARY_SUBSCRIPTION",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Proprietary institutional subscription (IISS); local subscriber import only.",
+      "download_instructions": "Authorized university subscribers may export equipment tables to data/local/iiss_inventory.csv."
+    }
+  ]
+}

@@ -26,6 +26,9 @@ dist/
 .env.*
 !.env.example
 
+# Local restricted / user-imported research datasets (Tier L: COW, SIPRI, ATOP, IISS, GFP -- never commit; GWS-2)
+data/local/
+
 # OS & editor files
 .DS_Store
 Thumbs.db
