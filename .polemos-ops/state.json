@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T04",
-  "resumption_checkpoint": "GW-T03 completed (Ring 2 Tier B/L/A importers, 45-country 2025+2021 bundled OSINT roster & canonical SHA-256 snapshot). Executing GW-T04 (Ring 2 CINC, Open Index, Boulding LSG, Existential Deterrence, RDM & Parquet/CSV export).",
-  "updated_at": "2026-11-12T22:59:30-05:00",
+  "active_task": "GW-T05a",
+  "resumption_checkpoint": "GW-T04 completed (Ring 2 CINC, Open Index, Boulding LSG, D-019 Existential Deterrence, RDM & Parquet/CSV export). Executing GW-T05a (BP refactor of theater_catalog & weapons_catalog to provenance-tagged records).",
+  "updated_at": "2026-11-12T23:07:30-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -171,6 +171,13 @@
       "id": "GW-T04",
       "phase": "Phase 9",
       "title": "Ring 2 CINC, Open Composite Index, Boulding LSG, Existential Deterrence, RDM & Parquet/CSV Export",
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
+    },
+    {
+      "id": "GW-T05a",
+      "phase": "Phase 9",
+      "title": "Ring 3 BP Refactor of theater_catalog & weapons_catalog to Provenance-Tracked Records",
       "status": "IN_PROGRESS",
       "commit_sha": "PENDING"
     }

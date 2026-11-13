@@ -5,8 +5,22 @@
 //! Implements `sim_core::TelemetryStore` over DuckDB using precomputed WGS-84 ellipsoid distances.
 
 pub mod analytics;
+pub mod cinc_and_index;
+pub mod deterrence_and_rdm;
+pub mod export_olap;
+pub mod rdm_sensitivity;
 
 pub use analytics::{MonteCarloSweepSummary, RunLethalitySummary};
+pub use cinc_and_index::{
+    compute_boulding_lsg_multiplier, compute_cow_cinc_shares, compute_open_composite_index,
+    CountryBalanceRow, CowCincShareResult, CowNmcSixIndicators, OpenIndexWeights,
+};
+pub use deterrence_and_rdm::{
+    evaluate_trial_realization, run_coalition_analytical_sweep, CampaignRegimeOutcome,
+    CoalitionAnalyticalSweepReport, ExistentialDeterrenceSummary, RdmStrategyRow,
+    SensitivityTornadoBar, SideAnalyticalInputs, TriBand, TrialSideRealization,
+};
+pub use export_olap::export_country_balance_csv_and_parquet;
 
 use duckdb::{params, Connection};
 use serde::{Deserialize, Serialize};

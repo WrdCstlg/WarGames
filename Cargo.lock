@@ -4059,6 +4059,8 @@ version = "0.1.0"
 dependencies = [
  "duckdb",
  "polemos-schemas",
+ "rand_chacha",
+ "rand_core 0.6.4",
  "serde",
  "sim-core",
  "sim-geodesy",
