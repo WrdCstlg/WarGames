@@ -24,6 +24,11 @@ use tokio::sync::RwLock;
 
 pub mod api;
 pub mod catalog_provenance_data;
+pub mod coalition_aar;
+pub mod coalition_api;
+pub mod coalition_engine;
+pub mod coalition_spawn;
+pub mod coalition_types;
 pub mod config;
 pub mod cors;
 pub mod theater_catalog;
@@ -195,12 +200,12 @@ pub fn serialize_world_state_frame_for_role(
     fbb.finished_data().to_vec()
 }
 
-/// Shared state for the Cloud Gateway HTTP/WebSocket service.
 #[derive(Debug, Clone)]
 pub struct GatewayAppState {
     pub world: Arc<RwLock<DeterministicWorldEcs>>,
     pub tracks: Arc<RwLock<Vec<PerceptualTrackInput>>>,
     pub meta: Arc<RwLock<wargame_types::TheaterRuntimeState>>,
+    pub coalition: Arc<RwLock<coalition_types::CoalitionGatewayStore>>,
 }
 
 impl Default for GatewayAppState {
@@ -210,8 +215,6 @@ impl Default for GatewayAppState {
 }
 
 impl GatewayAppState {
-    /// Initializes a full Joint Multi-Domain theater (`suwalki_baltic`, `taiwan_strait`,
-    /// `korean_peninsula`, `eastern_med`) or falls back to `Self::default()` if omitted/legacy.
     pub fn from_theater_or_default(theater_id: Option<&str>) -> Self {
         if let Some(tid) = theater_id
             .map(str::trim)
@@ -224,6 +227,7 @@ impl GatewayAppState {
                     world: Arc::new(RwLock::new(world)),
                     tracks: Arc::new(RwLock::new(tracks)),
                     meta: Arc::new(RwLock::new(meta)),
+                    coalition: Arc::default(),
                 };
             }
         }
@@ -237,7 +241,6 @@ pub struct WsSessionQuery {
 }
 
 impl WsSessionQuery {
-    /// Parses an explicit RBAC `SessionRole` and fails closed (`400 Bad Request`) if missing or unrecognized.
     pub fn parse_role(&self) -> Result<SessionRole, StatusCode> {
         match self.role.as_deref() {
             Some("BlueCommand") => Ok(SessionRole::BlueCommand),
@@ -251,10 +254,8 @@ impl WsSessionQuery {
 
 async fn healthz_handler() -> Json<serde_json::Value> {
     Json(serde_json::json!({
-        "status": "ok",
-        "service": "polemos-cloud-gateway",
-        "fow_enforcement": "strict_server_side",
-        "wmd_policy": "prohibited_conventional_only"
+        "status": "ok", "service": "polemos-cloud-gateway",
+        "fow_enforcement": "strict_server_side", "wmd_policy": "prohibited_conventional_only"
     }))
 }
 
@@ -264,11 +265,12 @@ async fn ws_sim_handler(
     State(state): State<GatewayAppState>,
     ws: WebSocketUpgrade,
 ) -> axum::response::Response {
-    let role = match query.parse_role() {
-        Ok(role) => role,
-        Err(status) => {
-            return (status, "Missing or unrecognized RBAC session role").into_response();
-        }
+    let Ok(role) = query.parse_role() else {
+        return (
+            StatusCode::BAD_REQUEST,
+            "Missing or unrecognized RBAC session role",
+        )
+            .into_response();
     };
     ws.on_upgrade(move |socket| handle_ws_session(socket, state, role))
 }

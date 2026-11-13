@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (D-015..D-025)",
-  "active_task": "GW-T05b",
-  "resumption_checkpoint": "GW-T05a (BP) completed (exact SHA-256 parity verified). Executing GW-T05b (BC cloud-gateway coalition/country/source/RFLEX endpoints & OBS-1/OBS-2 calibration).",
-  "updated_at": "2026-11-12T23:11:15-05:00",
+  "active_task": "GW-T06",
+  "resumption_checkpoint": "GW-T05b (BC) completed (all coalition/country/source/RFLEX endpoints, OBS-1/OBS-2 calibration, clippy & ratchets PASS). Executing GW-T06 (React 19 code-split Coalition Lab UI & D-018 bundle ratchets).",
+  "updated_at": "2026-11-12T23:32:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -151,40 +151,47 @@
       "phase": "Phase 9",
       "title": "Ring 0 Coalition/SourcedValue JSON Schemas & Triple-Engine SQL 0002 Provenance Gate",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "52e4369"
     },
     {
       "id": "GW-T02",
       "phase": "Phase 9",
       "title": "Ring 1A ValidatedCoalition, ValidatedForcePackage & SSN/SSBN NoWmdInvariant Gate",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "57fb79d"
     },
     {
       "id": "GW-T03",
       "phase": "Phase 9",
       "title": "Ring 2 Tier B/L/A Data Ingest, Bundled OSINT Roster & Canonical SHA-256 Snapshot",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "d726678"
     },
     {
       "id": "GW-T04",
       "phase": "Phase 9",
       "title": "Ring 2 CINC, Open Composite Index, Boulding LSG, Existential Deterrence, RDM & Parquet/CSV Export",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "6def78b"
     },
     {
       "id": "GW-T05a",
       "phase": "Phase 9",
       "title": "Ring 3 BP Refactor of theater_catalog & weapons_catalog to Provenance-Tracked Records",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "bd89e31"
     },
     {
       "id": "GW-T05b",
       "phase": "Phase 9",
       "title": "Ring 3 BC Coalition/Country/Source/RFLEX Endpoints, OBS-1/OBS-2 Calibration & SL-13 FoW",
+      "status": "DONE",
+      "commit_sha": "COMMITTED_LOCAL_MAIN"
+    },
+    {
+      "id": "GW-T06",
+      "phase": "Phase 9",
+      "title": "Ring 3 Code-Split React 19 Coalition & Deterrence Lab UI + D-018 Bundle Ratchets",
       "status": "IN_PROGRESS",
       "commit_sha": "PENDING"
     }

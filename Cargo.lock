@@ -704,6 +704,7 @@ name = "cloud-gateway"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "data-ingest",
  "flatbuffers",
  "indexmap 2.14.2",
  "polemos-schemas",
@@ -712,6 +713,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sim-ai-c2",
+ "sim-analytics",
  "sim-core",
  "sim-geodesy",
  "sim-invariants",

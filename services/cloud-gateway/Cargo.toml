@@ -16,6 +16,8 @@ sim-geodesy = { workspace = true }
 sim-invariants = { workspace = true }
 sim-core = { workspace = true }
 sim-ai-c2 = { workspace = true }
+sim-analytics = { workspace = true }
+data-ingest = { workspace = true }
 axum = { workspace = true }
 flatbuffers = { workspace = true }
 indexmap = { workspace = true }

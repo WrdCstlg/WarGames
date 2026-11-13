@@ -1,4 +1,4 @@
-//! `GW-T05a` (`BP`) Exact State SHA-256 Parity Verification (`R-BP-BC-SEPARATION`).
+//! `GW-T05a` (`BP`) ECS State SHA-256 Parity & `GW-T05b` (`BC`) `D-024` Weapon Calibration Checks.
 
 use cloud_gateway::{
     catalog_provenance_data::{
@@ -6,21 +6,22 @@ use cloud_gateway::{
         PROVENANCED_THEATER_ROWS, PROVENANCED_UNIT_ROWS, PROVENANCED_WEAPON_SPECS,
     },
     theater_catalog::build_joint_theater,
+    weapons_catalog::conventional_weapons_catalog,
     GatewayAppState,
 };
+use polemos_schemas::verify_sourced_value_bounds;
 
 fn hex32(d: &[u8; 32]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[tokio::test]
-async fn verifies_exact_pre_refactor_ecs_sha256_and_legacy_unsourced_provenance_tags() {
+async fn verifies_exact_pre_refactor_ecs_sha256_and_sourced_weapon_calibration() {
     for slice in [
         PROVENANCED_THEATER_ROWS,
         PROVENANCED_BASE_ROWS,
         PROVENANCED_UNIT_ROWS,
         PROVENANCED_LEGACY_ROWS,
-        PROVENANCED_WEAPON_SPECS,
         PROVENANCED_RESERVE_SPECS,
     ] {
         assert!(!slice.is_empty());
@@ -28,6 +29,24 @@ async fn verifies_exact_pre_refactor_ecs_sha256_and_legacy_unsourced_provenance_
             .iter()
             .all(|r| r.provenance_status == "LEGACY_UNSOURCED" && !r.source_ref.is_empty()));
     }
+
+    assert_eq!(PROVENANCED_WEAPON_SPECS.len(), 15);
+    assert!(PROVENANCED_WEAPON_SPECS
+        .iter()
+        .all(|r| r.provenance_status == "OSINT_SOURCED" && !r.source_ref.is_empty()));
+
+    let weapons = conventional_weapons_catalog();
+    for w in &weapons {
+        verify_sourced_value_bounds(&w.range_m_sourced).expect("valid weapon range SourcedValue");
+        verify_sourced_value_bounds(&w.base_pk_sourced).expect("valid weapon pk SourcedValue");
+    }
+    let krasnopol = weapons
+        .iter()
+        .find(|w| w.sku == "SKU-152MM-KRASNOPOL")
+        .expect("SKU-152MM-KRASNOPOL present");
+    assert!((krasnopol.max_range_m - 20_000.0).abs() < 1e-6);
+    assert!((krasnopol.range_m_sourced.low - 18_000.0).abs() < 1e-6);
+    assert!((krasnopol.range_m_sourced.high - 25_000.0).abs() < 1e-6);
 
     let def_state = GatewayAppState::default();
     assert_eq!(

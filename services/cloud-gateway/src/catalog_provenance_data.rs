@@ -17,6 +17,14 @@ const fn legacy(raw: &'static str) -> ProvenancedCatalogRow {
     }
 }
 
+const fn sourced_wpn(source_ref: &'static str, raw: &'static str) -> ProvenancedCatalogRow {
+    ProvenancedCatalogRow {
+        provenance_status: "OSINT_SOURCED",
+        source_ref,
+        raw,
+    }
+}
+
 pub const PROVENANCED_THEATER_ROWS: &[ProvenancedCatalogRow] = &[
     legacy("suwalki_baltic|Baltic Sea & Suwalki Corridor|NATO Joint Task Force vs Eastern Combined Grouping (Air, Naval, Sub, Infantry, Armor, IADS)|54.68|20.85|7"),
     legacy("taiwan_strait|Taiwan Strait & Western Pacific|Carrier Air Wings, Destroyer SAGs, Submarines, Marine Littoral Infantry & Coastal Defense|24.35|120.45|7"),
@@ -122,22 +130,65 @@ pub const PROVENANCED_LEGACY_ROWS: &[ProvenancedCatalogRow] = &[
 ];
 
 pub const PROVENANCED_WEAPON_SPECS: &[ProvenancedCatalogRow] = &[
-    legacy("SKU-AIM120D|AIM-120D AMRAAM BVR|AirToAir|160000|0.76|0.24|0.12|6"),
-    legacy("SKU-R77-1|R-77-1 / PL-15 BVR AAM|AirToAir|150000|0.72|0.25|0.11|6"),
-    legacy("SKU-AGM158B-JASSM|AGM-158B JASSM-ER Cruise|AirStrike|460000|0.74|0.30|0.14|8"),
-    legacy("SKU-AGM88G-AARGM|AGM-88G AARGM-ER SEAD|AirStrike|260000|0.78|0.22|0.16|6"),
-    legacy("SKU-LRASM-CONV|AGM-158C LRASM Anti-Ship|AntiShip|380000|0.75|0.28|0.15|6"),
-    legacy("SKU-RGM184-NSM|RGM-184A Naval Strike Missile|AntiShip|220000|0.71|0.28|0.13|8"),
-    legacy("SKU-BGM109E-BLK5|Tomahawk Blk V Conventional|AntiShip|550000|0.70|0.34|0.12|8"),
-    legacy("SKU-KH35U-CONV|Kh-35U / YJ-18 Conventional AShM|AntiShip|260000|0.68|0.32|0.13|8"),
-    legacy("SKU-SM6-DUAL2|RIM-174 SM-6 / PAC-3 Interceptor|SamIntercept|240000|0.80|0.18|0.10|6"),
-    legacy("SKU-MK48-ADCAP|Mk-48 ADCAP / Heavy Torpedo|Torpedo|55000|0.82|0.12|0.18|4"),
-    legacy("SKU-M31-GMLRS|M31 GMLRS / Chunmoo 239mm|ArtilleryMlrs|92000|0.66|0.20|0.11|12"),
-    legacy("SKU-PRSM-CONV|PrSM / Iskander-M Unitary HE|ArtilleryMlrs|380000|0.69|0.28|0.14|6"),
-    legacy("SKU-155MM-EXCALIBUR|155mm Excalibur / K9 HE|ArtilleryMlrs|45000|0.64|0.08|0.10|16"),
-    legacy("SKU-120MM-APFSDS|120mm APFSDS + Javelin ATGM|DirectFire|18000|0.72|0.10|0.09|16"),
-    legacy(
-        "SKU-152MM-KRASNOPOL|152mm Krasnopol / Kornet AT|ArtilleryMlrs|260000|0.62|0.22|0.08|12",
+    sourced_wpn(
+        "USAF AIM-120D Fact Sheet / CRS R46879",
+        "SKU-AIM120D|AIM-120D AMRAAM BVR|AirToAir|160000|135000|180000|0.76|0.24|0.12|6",
+    ),
+    sourced_wpn(
+        "DOD China Mil Power Report / CRS IF12645 BVR AAM",
+        "SKU-R77-1|R-77-1 / PL-15 BVR AAM|AirToAir|150000|110000|200000|0.72|0.25|0.11|6",
+    ),
+    sourced_wpn(
+        "USAF AGM-158B JASSM-ER Fact Sheet",
+        "SKU-AGM158B-JASSM|AGM-158B JASSM-ER Cruise|AirStrike|460000|370000|925000|0.74|0.30|0.14|8",
+    ),
+    sourced_wpn(
+        "USN NAVAIR AGM-88G AARGM-ER Program Brief",
+        "SKU-AGM88G-AARGM|AGM-88G AARGM-ER SEAD|AirStrike|260000|200000|300000|0.78|0.22|0.16|6",
+    ),
+    sourced_wpn(
+        "USN AGM-158C LRASM Program Summary",
+        "SKU-LRASM-CONV|AGM-158C LRASM Anti-Ship|AntiShip|380000|320000|500000|0.75|0.28|0.15|6",
+    ),
+    sourced_wpn(
+        "USN / USMC RGM-184A NSM Fact Sheet",
+        "SKU-RGM184-NSM|RGM-184A Naval Strike Missile|AntiShip|220000|185000|250000|0.71|0.28|0.13|8",
+    ),
+    sourced_wpn(
+        "USN BGM-109E Block V Maritime Strike Fact Sheet",
+        "SKU-BGM109E-BLK5|Tomahawk Blk V Conventional|AntiShip|550000|460000|1600000|0.70|0.34|0.12|8",
+    ),
+    sourced_wpn(
+        "ONI / CRS Anti-Ship Cruise Missile Compendium",
+        "SKU-KH35U-CONV|Kh-35U / YJ-18 Conventional AShM|AntiShip|260000|220000|540000|0.68|0.32|0.13|8",
+    ),
+    sourced_wpn(
+        "MDA / USN RIM-174 SM-6 & MIM-104F PAC-3 MSE Fact Sheet",
+        "SKU-SM6-DUAL2|RIM-174 SM-6 / PAC-3 Interceptor|SamIntercept|240000|160000|370000|0.80|0.18|0.10|6",
+    ),
+    sourced_wpn(
+        "USN Mk-48 ADCAP Heavyweight Torpedo Fact Sheet",
+        "SKU-MK48-ADCAP|Mk-48 ADCAP / Heavy Torpedo|Torpedo|55000|38000|58000|0.82|0.12|0.18|4",
+    ),
+    sourced_wpn(
+        "USA PEO Missiles & Space M31 GMLRS Fact Sheet",
+        "SKU-M31-GMLRS|M31 GMLRS / Chunmoo 239mm|ArtilleryMlrs|92000|70000|150000|0.66|0.20|0.11|12",
+    ),
+    sourced_wpn(
+        "CRS IF11991 Precision Strike Missile (PrSM) / SRBM Unitary",
+        "SKU-PRSM-CONV|PrSM / Iskander-M Unitary HE|ArtilleryMlrs|380000|300000|499000|0.69|0.28|0.14|6",
+    ),
+    sourced_wpn(
+        "USA M982 Excalibur / 155mm L52 Extended-Range Fact Sheet",
+        "SKU-155MM-EXCALIBUR|155mm Excalibur / K9 HE|ArtilleryMlrs|45000|40000|54000|0.64|0.08|0.10|16",
+    ),
+    sourced_wpn(
+        "USA M829A4 120mm APFSDS & FGM-148F Javelin Fact Sheet",
+        "SKU-120MM-APFSDS|120mm APFSDS + Javelin ATGM|DirectFire|18000|4000|18500|0.72|0.10|0.09|16",
+    ),
+    sourced_wpn(
+        "TRADOC ODIN 2K25 Krasnopol 152mm Laser-Guided Projectile (OBS-2 calibrated)",
+        "SKU-152MM-KRASNOPOL|152mm Krasnopol / Kornet AT|ArtilleryMlrs|20000|18000|25000|0.62|0.22|0.08|12",
     ),
 ];
 

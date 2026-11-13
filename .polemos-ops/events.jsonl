@@ -151,3 +151,10 @@
 {"ts":"2026-11-13T04:10:50.915Z","task_id":"GW-T05a","cmd":"cargo test -p cloud-gateway","duration_ms":4088,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}
 {"ts":"2026-11-13T04:10:59.183Z","task_id":"GW-T05a","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":8141,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}
 {"ts":"2026-11-13T04:10:59.412Z","task_id":"GW-T05a","cmd":"node tools/check-ratchets.mjs","duration_ms":122,"exit_code":0,"dirty_file_count":6,"head_sha":"6def78b"}
+{"ts":"2026-11-13T04:24:34.881Z","task_id":"GW-T05b","cmd":"cargo test -p cloud-gateway --test phase9_coalition_gateway_e2e","duration_ms":124285,"exit_code":101,"dirty_file_count":14,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:25:13.749Z","task_id":"GW-T05b","cmd":"cargo test -p cloud-gateway","duration_ms":17178,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:27:02.326Z","task_id":"GW-T05b","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":97742,"exit_code":101,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:30:35.722Z","task_id":"GW-T05b","cmd":"cargo test -p cloud-gateway","duration_ms":15675,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:30:46.498Z","task_id":"GW-T05b","cmd":"cargo clippy -p cloud-gateway --all-targets -- -D warnings","duration_ms":1520,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:30:54.080Z","task_id":"GW-T05b","cmd":"cargo fmt --all -- --check","duration_ms":258,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}
+{"ts":"2026-11-13T04:30:54.316Z","task_id":"GW-T05b","cmd":"node tools/check-ratchets.mjs","duration_ms":125,"exit_code":0,"dirty_file_count":15,"head_sha":"bd89e31"}

@@ -149,6 +149,7 @@ pub fn build_api_router() -> Router<GatewayAppState> {
         .route("/api/v1/status", get(get_status_handler))
         .route("/api/v1/orders", post(post_orders_handler))
         .merge(crate::wargame_api::build_wargame_router())
+        .merge(crate::coalition_api::build_coalition_router())
 }
 
 #[cfg(test)]
@@ -220,6 +221,7 @@ mod tests {
             meta: Arc::new(RwLock::new(
                 crate::wargame_types::TheaterRuntimeState::default(),
             )),
+            coalition: Arc::default(),
         };
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();

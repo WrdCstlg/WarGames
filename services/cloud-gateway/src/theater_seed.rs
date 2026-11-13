@@ -198,6 +198,7 @@ pub fn build_seeded_theater_state() -> GatewayAppState {
         meta: Arc::new(RwLock::new(
             crate::wargame_types::TheaterRuntimeState::default(),
         )),
+        coalition: Arc::default(),
     }
 }
 
