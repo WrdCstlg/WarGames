@@ -53,6 +53,7 @@ export function useCommandCenterController(role: SessionRoleName) {
   const [purpose, setPurpose] = useState<SessionPurposeKindName>("SystemExploration");
 
   const [hasLaunchedInSession, setHasLaunchedInSession] = useState(false);
+  const [stageTab, setStageTab] = useState<"MAP" | "RESULTS">("MAP");
   const [cop, setCop] = useState<CopResponseData | null>(null);
   const [plws, setPlws] = useState<PlwsFrameSummary | null>(null);
   const [unfoldPhase, setUnfoldPhase] = useState<UnfoldPhase>("STANDBY");
@@ -192,8 +193,9 @@ export function useCommandCenterController(role: SessionRoleName) {
       });
       setRun(rec); setLedger(rec.assumption_ledger_snapshot); setHasLaunchedInSession(true);
       await refreshCop(true);
+      setStageTab(fastForward ? "RESULTS" : "MAP");
       setUnfoldPhase(fastForward ? "HORIZON_COMPLETE" : "UNFOLDING_LIVE");
-      setToast(fastForward ? `Fast-forwarded ${rec.run_id} (${horizonTicks} ticks)` : `Deployed ${rec.run_id} at T+0 -- unfolding live tick-by-tick.`);
+      setToast(fastForward ? `Fast-forwarded ${rec.run_id} (${horizonTicks} ticks) -- showing victory odds & force losses.` : `Deployed ${rec.run_id} at T+0 -- unfolding live (victory odds & losses updated on right).`);
     } catch (e) { setToast(`Launch failed: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(false); }
   };
 
@@ -230,7 +232,7 @@ export function useCommandCenterController(role: SessionRoleName) {
     theaterRef, setTheaterRef, theaterArchetype, resolvedPosture, sideAShares, setSideAShares, sideBShares, setSideBShares,
     autoBelligerents, autoTheater, setAutoTheater, autoBranches, setAutoBranches, autoRunParams, setAutoRunParams,
     rationaleBullets, horizonTicks, setHorizonTicks, mcRuns, setMcRuns, masterSeed, setMasterSeed, extendedUmbrella, setExtendedUmbrella,
-    purpose, setPurpose, hasLaunchedInSession, cop: displayCop, standbyNotice, plws, unfoldPhase, setUnfoldPhase, unfoldHistory, speed, setSpeed, aiOpfor, setAiOpfor,
+    purpose, setPurpose, hasLaunchedInSession, stageTab, setStageTab, cop: displayCop, standbyNotice, plws, unfoldPhase, setUnfoldPhase, unfoldHistory, speed, setSpeed, aiOpfor, setAiOpfor,
     basemap, setBasemap, mapMode, setMapMode, selUnitId, setSelUnitId, selTrkId, setSelTrkId, sku, setSku, salvo, setSalvo,
     deployTpl, setDeployTpl, auditMsg, setAuditMsg, tierAList, setTierAList, localStatus, setLocalStatus,
     activeModal, setActiveModal, drawerOpen, setDrawerOpen, guidedOpen, setGuidedOpen, validation, run, repVerify, setRepVerify,

@@ -54,8 +54,9 @@ export function sampleCopTick(cop: CopResponseData): UnfoldTickSample {
   const units = cop.truth_units ?? cop.own_units;
   const sideAHulls = units.filter((u) => u.faction_id === 1).reduce((a, u) => a + u.hull_count, 0);
   const sideBHulls = units.filter((u) => u.faction_id === 2).reduce((a, u) => a + u.hull_count, 0);
-  const meanReadiness =
-    units.length > 0 ? units.reduce((a, u) => a + u.readiness_pct, 0) / units.length : 100;
+  const rawReadiness =
+    units.length > 0 ? units.reduce((a, u) => a + u.readiness_pct, 0) / units.length : 1;
+  const meanReadiness = rawReadiness <= 1 ? rawReadiness * 100 : rawReadiness;
   return {
     tick: cop.tick_index,
     sideAHulls,

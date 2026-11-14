@@ -42,10 +42,16 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `GlobalTheatersCatalog`: `services/cloud-gateway/src/global_theaters_data.rs`
 - `SecurityCompetitionResolver`: `services/cloud-gateway/src/security_competition.rs`
 - `CoherentAutoPlanSolver`: `services/cloud-gateway/src/coherent_auto_plan.rs`
+- `CoherentPartyCompletion`: `services/cloud-gateway/src/coherent_party_completion.rs`
 - `DesktopTauriShell`: `apps/desktop-tauri/src/lib.rs`
 - `Symbology2525eDecoder`: `packages/symbology-msdl/src/index.ts`
 - `UiClientShell`: `packages/ui-client/src/App.tsx`
 - `CommandCenterView`: `packages/ui-client/src/CommandCenterView.tsx`
+- `PartiesPickerPanel`: `packages/ui-client/src/PartiesPickerPanel.tsx`
+- `CountryCombobox`: `packages/ui-client/src/CountryCombobox.tsx`
+- `RosterReducer`: `packages/ui-client/src/rosterReducer.ts`
+- `CampaignResultsBoard`: `packages/ui-client/src/CampaignResultsBoard.tsx`
+- `CampaignResultsModel`: `packages/ui-client/src/campaignResultsModel.ts`
 - `WargameStudioView`: `packages/ui-client/src/WargameStudioView.tsx`
 - `CoalitionLabView`: `packages/ui-client/src/CoalitionLabView.tsx`
 - `TacticalCopView`: `packages/ui-client/src/TacticalCopView.tsx`
@@ -228,6 +234,14 @@ classDiagram
         <<Ring 3: packages/ui-client/src/rosterReducer.ts>>
         +applyRosterAction(state, action) RosterState
     }
+    class CampaignResultsBoard {
+        <<Ring 3: packages/ui-client/src/CampaignResultsBoard.tsx>>
+        +Victory KPIs + Branch/Country Force Losses Board (D-034)
+    }
+    class CampaignResultsModel {
+        <<Ring 3: packages/ui-client/src/campaignResultsModel.ts>>
+        +buildCampaignResultsSummary(run, cop) CampaignResultsSummary
+    }
     class WargameStudioView {
         <<Ring 3: packages/ui-client/src/WargameStudioView.tsx>>
         +4-Step Actors -> Theater -> 4-Branch Forces -> Map COP
@@ -298,6 +312,8 @@ classDiagram
     CommandCenterView "1" *-- "1" PartiesPickerPanel : Who is fighting? picker
     PartiesPickerPanel "1" *-- "1..*" CountryCombobox : WAI-ARIA country search
     PartiesPickerPanel "1" --> "1" RosterReducer : SG-1..SG-9 state machine
+    CommandCenterView "1" *-- "1" CampaignResultsBoard : center-stage results & losses
+    CampaignResultsBoard "1" --> "1" CampaignResultsModel : computes victory & P10/P50/P90 losses
     CommandCenterView "1" *-- "1" WorldMapViewport : live T+0 unfolding geographic COP
     WorldMapViewport "1" --> "1" MultiDomainMapCatalog : resolves 12 basemaps & geodesic arcs
     WorldMapViewport "1" *-- "1" MapStrategicOverlays : renders sovereignty, LSG arcs & chokepoints

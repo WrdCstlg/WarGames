@@ -107,11 +107,37 @@ pub struct CoalitionAnalyticalSweepReport {
     pub exploratory_notice: String,
     pub run_count: u32,
     pub regime_probabilities: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub conventional_outcome_probabilities: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub side_a_combat_power_mode: f64,
+    #[serde(default)]
+    pub side_b_combat_power_mode: f64,
     pub side_a_loss_ratio_p10_p50_p90: [f64; 3],
     pub side_b_loss_ratio_p10_p50_p90: [f64; 3],
     pub deterrence_summary: ExistentialDeterrenceSummary,
     pub tornado_bars: Vec<SensitivityTornadoBar>,
     pub rdm_regret_table: Vec<RdmStrategyRow>,
+}
+
+/// Classifies the purely conventional battlefield outcome before `D-019` nuclear war-termination censoring.
+pub fn classify_conventional_outcome(
+    a: TrialSideRealization,
+    b: TrialSideRealization,
+    loss_a: f64,
+    loss_b: f64,
+) -> CampaignRegimeOutcome {
+    let pa = a.power.max(1e-3);
+    let pb = b.power.max(1e-3);
+    let a_collapsed = loss_a >= a.breakpoint;
+    let b_collapsed = loss_b >= b.breakpoint;
+    match (a_collapsed, b_collapsed) {
+        (false, true) => CampaignRegimeOutcome::SideAConventionalAdvantage,
+        (true, false) => CampaignRegimeOutcome::SideBConventionalAdvantage,
+        _ if pa > pb * 1.25 => CampaignRegimeOutcome::SideAConventionalAdvantage,
+        _ if pb > pa * 1.25 => CampaignRegimeOutcome::SideBConventionalAdvantage,
+        _ => CampaignRegimeOutcome::OperationalStalemate,
+    }
 }
 
 /// Evaluates `(loss_ratio_a, loss_ratio_b, regime, escalation_shadow_index)` for one trial.
@@ -150,15 +176,7 @@ pub fn evaluate_trial_realization(
         );
     }
 
-    let a_collapsed = loss_a >= a.breakpoint;
-    let b_collapsed = loss_b >= b.breakpoint;
-    let regime = match (a_collapsed, b_collapsed) {
-        (false, true) => CampaignRegimeOutcome::SideAConventionalAdvantage,
-        (true, false) => CampaignRegimeOutcome::SideBConventionalAdvantage,
-        _ if pa > pb * 1.25 => CampaignRegimeOutcome::SideAConventionalAdvantage,
-        _ if pb > pa * 1.25 => CampaignRegimeOutcome::SideBConventionalAdvantage,
-        _ => CampaignRegimeOutcome::OperationalStalemate,
-    };
+    let regime = classify_conventional_outcome(a, b, loss_a, loss_b);
     (loss_a, loss_b, regime, shadow)
 }
 
@@ -172,6 +190,27 @@ fn quantile_sorted(sorted: &[f64], q: f64) -> f64 {
 
 fn u01_from_rng(rng: &mut impl RngCore) -> f64 {
     (rng.next_u64() as f64) / (u64::MAX as f64)
+}
+
+fn sample_trial_side(
+    s: &SideAnalyticalInputs,
+    nuc: bool,
+    rng: &mut impl RngCore,
+) -> TrialSideRealization {
+    let power = s.committed_combat_power.sample(u01_from_rng(rng))
+        * s.readiness.sample(u01_from_rng(rng))
+        * s.salvo_pk.sample(u01_from_rng(rng))
+        * s.interoperability.sample(u01_from_rng(rng));
+    TrialSideRealization {
+        power,
+        breakpoint: s.will_to_fight_breakpoint.sample(u01_from_rng(rng)),
+        existential_threshold: s.existential_threat_threshold.sample(u01_from_rng(rng)),
+        nuclear_backed: nuc,
+    }
+}
+
+fn mode_effective_power(s: &SideAnalyticalInputs) -> f64 {
+    s.committed_combat_power.mode * s.readiness.mode * s.salvo_pk.mode * s.interoperability.mode
 }
 
 /// Runs deterministic `ChaCha8Rng` Monte Carlo uncertainty sweep, sensitivity tornado, and RDM regret analysis.
@@ -194,54 +233,41 @@ pub fn run_coalition_analytical_sweep(
     .into_iter()
     .map(|r| (r.key().to_string(), 0))
     .collect();
+    let mut conv_counts: BTreeMap<String, u32> = [
+        CampaignRegimeOutcome::SideAConventionalAdvantage,
+        CampaignRegimeOutcome::OperationalStalemate,
+        CampaignRegimeOutcome::SideBConventionalAdvantage,
+    ]
+    .into_iter()
+    .map(|r| (r.key().to_string(), 0))
+    .collect();
     let mut losses_a = Vec::with_capacity(n as usize);
     let mut losses_b = Vec::with_capacity(n as usize);
     let mut shadows = Vec::with_capacity(n as usize);
 
     for run_idx in 0..u64::from(n) {
         let mut rng = hierarchy.stream_for(run_idx, 6, 901);
-        let eff_a = side_a.committed_combat_power.sample(u01_from_rng(&mut rng))
-            * side_a.readiness.sample(u01_from_rng(&mut rng))
-            * side_a.salvo_pk.sample(u01_from_rng(&mut rng))
-            * side_a.interoperability.sample(u01_from_rng(&mut rng));
-        let eff_b = side_b.committed_combat_power.sample(u01_from_rng(&mut rng))
-            * side_b.readiness.sample(u01_from_rng(&mut rng))
-            * side_b.salvo_pk.sample(u01_from_rng(&mut rng))
-            * side_b.interoperability.sample(u01_from_rng(&mut rng));
-        let trial_a = TrialSideRealization {
-            power: eff_a,
-            breakpoint: side_a
-                .will_to_fight_breakpoint
-                .sample(u01_from_rng(&mut rng)),
-            existential_threshold: side_a
-                .existential_threat_threshold
-                .sample(u01_from_rng(&mut rng)),
-            nuclear_backed: nuc_a,
-        };
-        let trial_b = TrialSideRealization {
-            power: eff_b,
-            breakpoint: side_b
-                .will_to_fight_breakpoint
-                .sample(u01_from_rng(&mut rng)),
-            existential_threshold: side_b
-                .existential_threat_threshold
-                .sample(u01_from_rng(&mut rng)),
-            nuclear_backed: nuc_b,
-        };
+        let trial_a = sample_trial_side(side_a, nuc_a, &mut rng);
+        let trial_b = sample_trial_side(side_b, nuc_b, &mut rng);
         let (la, lb, reg, sh) = evaluate_trial_realization(trial_a, trial_b);
+        let conv = classify_conventional_outcome(trial_a, trial_b, la, lb);
         losses_a.push(la);
         losses_b.push(lb);
         shadows.push(sh);
         *counts.entry(reg.key().to_string()).or_insert(0) += 1;
+        *conv_counts.entry(conv.key().to_string()).or_insert(0) += 1;
     }
 
     losses_a.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     losses_b.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     shadows.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    let probs: BTreeMap<String, f64> = counts
-        .into_iter()
-        .map(|(k, c)| (k, f64::from(c) / f64::from(n)))
-        .collect();
+    let to_probs = |m: BTreeMap<String, u32>| {
+        m.into_iter()
+            .map(|(k, c)| (k, f64::from(c) / f64::from(n)))
+            .collect()
+    };
+    let probs: BTreeMap<String, f64> = to_probs(counts);
+    let conv_probs: BTreeMap<String, f64> = to_probs(conv_counts);
     let standoff_p = probs
         .get(CampaignRegimeOutcome::ExistentialDeterrenceStandoff.key())
         .copied()
@@ -252,6 +278,9 @@ pub fn run_coalition_analytical_sweep(
         exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar MR-1750 / Davis MR-638): Outputs show outcome distributions conditional on cited open-source assumptions, never point predictions. Conventional forces only; zero WMD playable.".to_string(),
         run_count: n,
         regime_probabilities: probs,
+        conventional_outcome_probabilities: conv_probs,
+        side_a_combat_power_mode: mode_effective_power(side_a),
+        side_b_combat_power_mode: mode_effective_power(side_b),
         side_a_loss_ratio_p10_p50_p90: [quantile_sorted(&losses_a, 0.10), quantile_sorted(&losses_a, 0.50), quantile_sorted(&losses_a, 0.90)],
         side_b_loss_ratio_p10_p50_p90: [quantile_sorted(&losses_b, 0.10), quantile_sorted(&losses_b, 0.50), quantile_sorted(&losses_b, 0.90)],
         deterrence_summary: ExistentialDeterrenceSummary {

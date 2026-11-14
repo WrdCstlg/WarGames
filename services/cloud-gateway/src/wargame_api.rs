@@ -126,7 +126,8 @@ async fn get_cop_handler(
         .filter(|s| role.is_white_cell() || s.shooter_faction == viewer)
         .cloned()
         .collect();
-    let own_losses: u32 = own_units
+    let loss_src = truth_units.as_deref().unwrap_or(&own_units);
+    let own_losses: u32 = loss_src
         .iter()
         .map(|u| u.initial_hulls.saturating_sub(u.hull_count))
         .sum();

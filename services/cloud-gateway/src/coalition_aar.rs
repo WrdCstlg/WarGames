@@ -255,10 +255,19 @@ pub fn build_coalition_aar_markdown(
     }
     let _ = writeln!(
         md,
-        "\n## 2. Outcome Regime Distribution & Existential Deterrence (`D-019`)"
+        "\n## 2. Conventional Victory Odds, Loss Quantiles & Deterrence (`D-019` / `D-034`)"
+    );
+    for (reg, prob) in &sweep.conventional_outcome_probabilities {
+        let _ = writeln!(md, "- Conventional `{reg}`: **{:.1}%**", prob * 100.0);
+    }
+    let _ = writeln!(
+        md,
+        "- **Expected Loss Quantiles (P10 / P50 / P90):** Side A `{:.1}% / {:.1}% / {:.1}%` | Side B `{:.1}% / {:.1}% / {:.1}%`",
+        sweep.side_a_loss_ratio_p10_p50_p90[0] * 100.0, sweep.side_a_loss_ratio_p10_p50_p90[1] * 100.0, sweep.side_a_loss_ratio_p10_p50_p90[2] * 100.0,
+        sweep.side_b_loss_ratio_p10_p50_p90[0] * 100.0, sweep.side_b_loss_ratio_p10_p50_p90[1] * 100.0, sweep.side_b_loss_ratio_p10_p50_p90[2] * 100.0
     );
     for (reg, prob) in &sweep.regime_probabilities {
-        let _ = writeln!(md, "- `{reg}`: **{:.1}%**", prob * 100.0);
+        let _ = writeln!(md, "- War-termination `{reg}`: **{:.1}%**", prob * 100.0);
     }
     let ds = &sweep.deterrence_summary;
     let _ = writeln!(

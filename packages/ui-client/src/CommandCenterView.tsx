@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import type { AggregateEquipmentClassName } from "@polemos/schemas";
 import { AcademicDrawerModal, downloadStudioBlob } from "./AcademicDrawerModal.js";
+import { buildCampaignResultsSummary } from "./campaignResultsModel.js";
 import { fetchReplicationPackage, postReplicateRun } from "./coalitionApi.js";
 import { ALL_BRANCHES_AUTO, setManualBranchShares } from "./commandCenterUtils.js";
 import { CommandDrilldownModals } from "./CommandDrilldownModals.js";
@@ -18,7 +19,15 @@ export interface CommandCenterViewProps {
 
 export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCenterViewProps): React.JSX.Element {
   const c = useCommandCenterController(role);
-  const knownIso3 = new Set((c.listData?.countries ?? []).map((ct) => ct.iso3));
+  const countries = c.listData?.countries ?? [];
+  const knownIso3 = new Set(countries.map((ct) => ct.iso3));
+  const resultsSummary = useMemo(
+    () => buildCampaignResultsSummary(c.run, c.cop, countries, role),
+    [c.run, c.cop, countries, role],
+  );
+  const exportAar = () => {
+    if (c.run) downloadStudioBlob(`${c.run.run_id}-aar.md`, "text/markdown", c.run.aar_markdown);
+  };
   const rosterIncomplete = c.roster.rosterErrorCode === "ROSTER_INCOMPLETE" || c.sideA.length === 0 || c.sideB.length === 0;
   const launchBlockedReason =
     c.sideA.length === 0 && c.sideB.length === 0
@@ -66,15 +75,15 @@ export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCent
         />
 
         <CommandLaunchAndMapDeck
-          role={role} hasLaunchedInSession={c.hasLaunchedInSession}
+          role={role} hasLaunchedInSession={c.hasLaunchedInSession} stageTab={c.stageTab}
           {...(c.standbyNotice ? { standbyNotice: c.standbyNotice } : {})}
-          launchBlockedReason={launchBlockedReason}
+          launchBlockedReason={launchBlockedReason} run={c.run} resultsSummary={resultsSummary}
           cop={c.cop} catalog={c.catalog} landPolys={c.landPolys}
           coalition={{
             sideA: c.sideA,
             sideB: c.sideB,
             neutrals: c.neutrals,
-            capitals: (c.listData?.countries ?? []).map((ct) => ({ iso3: ct.iso3, name: ct.name, lat: ct.capital_lat_deg, lon: ct.capital_lon_deg })),
+            capitals: countries.map((ct) => ({ iso3: ct.iso3, name: ct.name, lat: ct.capital_lat_deg, lon: ct.capital_lon_deg })),
             lsgByIso3: c.resolvedPosture?.boulding_lsg_by_iso3 ?? {},
             isPeriphery: c.resolvedPosture?.posture === "PeripheryExpeditionary",
           }}
@@ -82,6 +91,7 @@ export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCent
           unfoldPhase={c.unfoldPhase} horizonTicks={c.horizonTicks} speed={c.speed} aiOpfor={c.aiOpfor}
           basemap={c.basemap} mapMode={c.mapMode} selectedUnitId={c.selUnitId} selectedTrackId={c.selTrkId}
           selectedSku={c.sku} salvoCount={c.salvo} deployTplId={c.deployTpl} auditMsg={c.auditMsg}
+          onStageTabChange={c.setStageTab}
           onLaunchAndUnfold={() => void c.executeLaunch(false)} onFastForward={() => void c.executeLaunch(true)}
           onTogglePlayPause={() => c.setUnfoldPhase((p) => (p === "UNFOLDING_LIVE" ? "PAUSED" : "UNFOLDING_LIVE"))}
           onStepOneTick={() => void c.postStep(c.gw, role, 30, 1, c.aiOpfor).then(() => c.refreshCop(false))}
@@ -91,14 +101,17 @@ export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCent
           onFireSalvo={() => { if (!c.selUnit || !c.selTrkId) return; const wpn = c.catalog?.weapons.find((w) => w.sku === c.sku); void c.sendOrd("ENG", "EngageOrder", { target_track_or_node_id: c.selTrkId, munition_sku_id: c.sku, salvo_count: c.salvo, max_range_m: wpn?.max_range_m ?? 180000 }).then(() => c.refreshCop(false)); }}
           onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`Ring 1A rejected WMD: ${e instanceof Error ? e.message : String(e)}`)); }}
           onMapAction={(la, lo) => { const p = c.mapMode === "DEPLOY" ? c.postDeploy(c.gw, role, c.deployTpl, Number(la.toFixed(4)), Number(lo.toFixed(4))) : c.sendOrd("MOV", "MoveOrder", { waypoints: [{ lat_deg: Number(la.toFixed(4)), lon_deg: Number(lo.toFixed(4)), alt_m: c.selUnit?.alt_m ?? 0 }], speed_limit_mps: c.selUnit?.max_speed_mps ?? 20, domain: c.selUnit?.domain ?? "Land" }); void p.then(() => { c.setMapMode("SELECT"); return c.refreshCop(false); }).catch((e) => c.setToast(String(e))); }}
+          onOpenRdmModal={() => c.setActiveModal("OUTCOMES")} onExportAar={exportAar}
         />
 
         <CommandOutcomesDeck
-          role={role} busy={c.busy} rosterIncomplete={rosterIncomplete} resolvedPosture={c.resolvedPosture} validation={c.validation}
-          run={c.run} repVerify={c.repVerify} unfoldHistory={c.unfoldHistory}
+          role={role} busy={c.busy} rosterIncomplete={rosterIncomplete} stageTab={c.stageTab}
+          resolvedPosture={c.resolvedPosture} validation={c.validation}
+          run={c.run} summary={resultsSummary} repVerify={c.repVerify} unfoldHistory={c.unfoldHistory}
+          onToggleResultsView={() => c.setStageTab((t) => (t === "RESULTS" ? "MAP" : "RESULTS"))}
           onValidate={() => void c.handleValidate()} onOpenOutcomesModal={() => c.setActiveModal("OUTCOMES")}
           onOpenSourcesDrawer={() => c.setDrawerOpen(true)} onOpenInjectsModal={() => c.setGuidedOpen(true)}
-          onExportAar={() => { if (c.run) downloadStudioBlob(`${c.run.run_id}-aar.md`, "text/markdown", c.run.aar_markdown); }}
+          onExportAar={exportAar}
           onExportSweepCsv={() => { if (!c.run) return; const sw = c.run.sweep_report; downloadStudioBlob(`${c.run.run_id}-sweep.csv`, "text/csv", ["section,metric,val,low,high", ...Object.entries(sw.regime_probabilities).map(([k, v]) => `REGIME,${k},${v.toFixed(6)},,`), ...sw.tornado_bars.map((t) => `TORNADO,${t.parameter_name},${t.base_metric.toFixed(6)},${t.low_metric.toFixed(6)},${t.high_metric.toFixed(6)}`)].join("\n")); }}
           onExportRepPkg={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => downloadStudioBlob(`${c.run!.run_id}-replication.json`, "application/json", JSON.stringify(pkg, null, 2))); }}
           onVerifyReplay={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => postReplicateRun(c.gw, role, pkg)).then((v) => { c.setRepVerify(v); c.setToast(`Bit-exact replay: ${v.bit_identical}`); }); }}

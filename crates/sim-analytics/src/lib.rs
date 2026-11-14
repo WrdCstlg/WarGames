@@ -16,9 +16,9 @@ pub use cinc_and_index::{
     CountryBalanceRow, CowCincShareResult, CowNmcSixIndicators, OpenIndexWeights,
 };
 pub use deterrence_and_rdm::{
-    evaluate_trial_realization, run_coalition_analytical_sweep, CampaignRegimeOutcome,
-    CoalitionAnalyticalSweepReport, ExistentialDeterrenceSummary, RdmStrategyRow,
-    SensitivityTornadoBar, SideAnalyticalInputs, TriBand, TrialSideRealization,
+    classify_conventional_outcome, evaluate_trial_realization, run_coalition_analytical_sweep,
+    CampaignRegimeOutcome, CoalitionAnalyticalSweepReport, ExistentialDeterrenceSummary,
+    RdmStrategyRow, SensitivityTornadoBar, SideAnalyticalInputs, TriBand, TrialSideRealization,
 };
 pub use export_olap::export_country_balance_csv_and_parquet;
 

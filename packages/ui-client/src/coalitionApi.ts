@@ -133,6 +133,8 @@ export interface RdmStrategyRowDto {
 export interface CoalitionSweepReportDto {
   readonly exploratory_notice: string; readonly run_count: number;
   readonly regime_probabilities: Readonly<Record<string, number>>;
+  readonly conventional_outcome_probabilities?: Readonly<Record<string, number>>;
+  readonly side_a_combat_power_mode?: number; readonly side_b_combat_power_mode?: number;
   readonly side_a_loss_ratio_p10_p50_p90: readonly [number, number, number];
   readonly side_b_loss_ratio_p10_p50_p90: readonly [number, number, number];
   readonly deterrence_summary: {

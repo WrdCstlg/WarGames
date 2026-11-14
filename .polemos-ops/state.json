@@ -326,40 +326,54 @@
       "phase": "Phase 14",
       "title": "BC Parties Picker (Who is fighting?), WAI-ARIA Combobox, Union Alliances & SG-1..SG-7/SG-9 Safeguards",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "143dc3f"
     },
     {
       "id": "UX-T03",
       "phase": "Phase 14",
       "title": "BC Backend ROSTER_INCOMPLETE (SG-5), Order-Independent Seed (SG-8) & Pin-Preserving Ally Completion (SG-9)",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "143dc3f"
     },
     {
       "id": "UX-T04",
       "phase": "Phase 14",
       "title": "BC Offline Atlas Default, Esri Keyless Replacement of CARTO Watermarks & Content-Aware Tile Verifier",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "143dc3f"
     },
     {
       "id": "UX-T05",
       "phase": "Phase 14",
       "title": "BC Phase-Aware Layout (Setup -> Run -> Analyze), Sans Typography, Plain Language & Live Scenario Header",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "143dc3f"
     },
     {
       "id": "UX-T06",
       "phase": "Phase 14",
       "title": "BC Map Unit Clustering (< z8), Hover/Selection Labels (< z9) & Session Standby Isolation",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "143dc3f"
     },
     {
       "id": "UX-T07",
       "phase": "Phase 14",
       "title": "BC WCAG 2.1 AA Toggle aria-pressed, Live Status Toast & Dialog Focus Trapping",
+      "status": "DONE",
+      "commit_sha": "143dc3f"
+    },
+    {
+      "id": "UX-T08",
+      "phase": "Phase 15",
+      "title": "BC Unmasked Conventional Victory Probabilities, Modal Power, WhiteCell Live Hull Losses & Enriched AAR",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T09",
+      "phase": "Phase 15",
+      "title": "BC Top-of-Rail Victory/Losses Cards & Center-Stage CampaignResultsBoard (Branch & Per-Country Losses)",
       "status": "DONE",
       "commit_sha": "HEAD"
     }
@@ -379,7 +393,8 @@
     { "phase": "Phase 11", "title": "Guided 4-Step Wargame Studio, 171 Sovereign States, 16 OSINT Sources & 24 Global Core/Periphery Theaters", "status": "DONE" },
     { "phase": "Phase 12", "title": "Unified Executive Command Center Dashboard, Live T+0 Unfolding & Coherent Multi-Axis Auto-Select", "status": "DONE" },
     { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" },
-    { "phase": "Phase 14", "title": "Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center", "status": "DONE" }
+    { "phase": "Phase 14", "title": "Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center", "status": "DONE" },
+    { "phase": "Phase 15", "title": "Explicit Conventional Victory Odds, Branch/Country Force Losses & Center-Stage Campaign Results Board", "status": "DONE" }
   ],
   "personas": [
     {

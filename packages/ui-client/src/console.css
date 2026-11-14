@@ -398,3 +398,48 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .wg-ratio-bar { display: flex; width: 100%; height: 9px; border-radius: 4px; overflow: hidden; border: 1px solid #243b54; }
 .wg-ratio-a { background: #38bdf8; height: 100%; }
 .wg-ratio-b { background: #f87171; height: 100%; }
+
+
+/* Campaign Results, Possibility of Victory & Force Losses Board (D-034 / UX-T09) */
+.wg-stage-tabs { display: inline-flex; background: #08121d; border: 1px solid #2b4a69; border-radius: 6px; padding: 0.14rem; gap: 0.16rem; }
+.wg-stage-tab {
+  background: transparent; color: #b8d3ee; border: none; border-radius: 4px;
+  padding: 0.28rem 0.62rem; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.wg-stage-tab-cta { color: #fde68a; }
+.wg-stage-tab-on { background: #194772; color: #ffffff; box-shadow: 0 0 0 1px #4aa3eb; }
+
+.wg-outcome-hero-box { border-color: #34608c; background: linear-gradient(180deg, #102033 0%, #0e1928 100%); }
+.wg-verdict-mini { border-radius: 5px; padding: 0.42rem 0.55rem; display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.82rem; }
+.wg-verdict-mini span { font-size: 0.76rem; color: #c4dcf4; }
+.wg-verdict-blue { background: rgba(18, 52, 86, 0.78); border: 1px solid #3b82f6; color: #eff6ff; }
+.wg-verdict-red { background: rgba(76, 22, 33, 0.78); border: 1px solid #ef4444; color: #fef2f2; }
+.wg-verdict-amber { background: rgba(68, 46, 11, 0.78); border: 1px solid #f59e0b; color: #fffbeb; }
+.wg-prob-rows { display: flex; flex-direction: column; gap: 0.34rem; }
+.wg-prob-row { display: flex; flex-direction: column; gap: 0.14rem; }
+
+.wg-results-board {
+  flex: 1; display: flex; flex-direction: column; gap: 0.58rem; padding: 0.68rem 0.8rem;
+  overflow-y: auto; min-height: 0; background: #071019;
+}
+.wg-results-board > * { flex-shrink: 0; }
+.wg-verdict-banner { border-radius: 7px; padding: 0.68rem 0.82rem; display: flex; flex-direction: column; gap: 0.42rem; }
+.wg-verdict-title { font-size: 1.06rem; font-weight: 700; }
+.wg-verdict-sub { margin: 0; font-size: 0.86rem; color: #d8e9fa; }
+.wg-tri-bar { display: flex; width: 100%; height: 11px; border-radius: 999px; overflow: hidden; background: #0b1623; border: 1px solid #2a4766; }
+.wg-tri-a { background: #38bdf8; height: 100%; }
+.wg-tri-s { background: #f59e0b; height: 100%; }
+.wg-tri-b { background: #f87171; height: 100%; }
+
+.wg-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.48rem; }
+@media (max-width: 1100px) { .wg-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wg-kpi-card {
+  background: #0e1a28; border: 1px solid #243d57; border-radius: 6px; padding: 0.55rem 0.68rem;
+  display: flex; flex-direction: column; gap: 0.18rem;
+}
+.wg-kpi-blue { border-color: #2f6ca8; background: rgba(15, 38, 64, 0.72); }
+.wg-kpi-amber { border-color: #966818; background: rgba(48, 34, 10, 0.65); }
+.wg-kpi-red { border-color: #8f3444; background: rgba(58, 20, 29, 0.68); }
+.wg-kpi-num { font-size: 1.45rem; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+.wg-res-loss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.42rem; }
+.wg-res-stat { background: rgba(7, 15, 24, 0.62); border: 1px solid rgba(90, 130, 170, 0.28); border-radius: 5px; padding: 0.36rem 0.48rem; display: flex; flex-direction: column; gap: 0.1rem; }
