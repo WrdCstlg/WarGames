@@ -15,10 +15,7 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
   const c = useCommandCenterController(role);
 
   const assignSide = (iso3: string, t: "A" | "B" | "N" | "NONE") => {
-    c.setAutoBelligerents(false);
-    c.setSideA((p) => (t === "A" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
-    c.setSideB((p) => (t === "B" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
-    c.setNeutrals((p) => (t === "N" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
+    c.dispatchRoster({ type: "ASSIGN_SIDE", iso3, target: t });
   };
 
   return (
@@ -35,10 +32,10 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
           autoTheater={c.autoTheater} autoBranches={c.autoBranches} autoRunParams={c.autoRunParams}
           rationaleBullets={c.rationaleBullets} horizonTicks={c.horizonTicks} mcRuns={c.mcRuns}
           masterSeed={c.masterSeed} extendedUmbrella={c.extendedUmbrella} purpose={c.purpose}
-          onAutoSolveAll={() => { c.setAutoBelligerents(true); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
-          onFocusIso3Change={(iso) => { c.setFocusIso3(iso); c.setInspectedIso3(iso); c.setAutoBelligerents(true); }}
-          onYearChange={c.setAsOfYear} onToggleAutoBelligerents={() => c.setAutoBelligerents((v) => !v)}
-          onApplyPreset={c.applyPreset} onSwapSides={() => { c.setAutoBelligerents(false); c.setSideA(c.sideB); c.setSideB(c.sideA); }}
+          onAutoSolveAll={() => { c.dispatchRoster({ type: "ENABLE_AUTO_BELLIGERENTS" }); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
+          onFocusIso3Change={(iso) => { c.dispatchRoster({ type: "SET_FOCUS_ISO3", iso3: iso }); c.setInspectedIso3(iso); }}
+          onYearChange={c.setAsOfYear} onToggleAutoBelligerents={() => c.dispatchRoster({ type: "TOGGLE_AUTO_BELLIGERENTS" })}
+          onApplyPreset={c.applyPreset} onSwapSides={() => c.dispatchRoster({ type: "SWAP_SIDES" })}
           onOpenActorsModal={() => c.setActiveModal("ACTORS")}
           onToggleAutoTheater={() => c.setAutoTheater((v) => !v)}
           onTheaterRefChange={(r) => { c.setTheaterRef(r); c.setAutoTheater(r === "auto_security_competition"); }}
@@ -99,8 +96,8 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
         purpose={c.purpose} masterSeed={c.masterSeed} mcRuns={c.mcRuns} extendedUmbrella={c.extendedUmbrella}
         validation={c.validation} run={c.run} busy={c.busy} onClose={() => c.setActiveModal("NONE")}
         onYearChange={c.setAsOfYear} onApplyPreset={c.applyPreset}
-        onApplyBloc={(m, t) => { c.setAutoBelligerents(false); const v = m.filter((x) => (c.listData?.countries ?? []).some((x2) => x2.iso3 === x)); if (t === "A") { c.setSideA(v); c.setSideB((p) => p.filter((x) => !v.includes(x))); } else { c.setSideB(v); c.setSideA((p) => p.filter((x) => !v.includes(x))); } }}
-        onAssignSide={assignSide} onSwapSides={() => { c.setAutoBelligerents(false); c.setSideA(c.sideB); c.setSideB(c.sideA); }}
+        onApplyBloc={(m, t) => c.dispatchRoster({ type: "APPLY_BLOC", members: m, target: t, knownIso3: new Set((c.listData?.countries ?? []).map((x2) => x2.iso3)) })}
+        onAssignSide={assignSide} onSwapSides={() => c.dispatchRoster({ type: "SWAP_SIDES" })}
         onInspectCountry={c.setInspectedIso3} onOpenSourcesDrawer={() => c.setDrawerOpen(true)}
         onApplyDoctrine={(dp, t) => { c.setAutoBranches({ GroundForces: false, AirForce: false, NavalForces: false, JointEnablers: false }); if (t !== "B") c.setSideAShares(dp.shareByClass); if (t !== "A") c.setSideBShares(dp.shareByClass); }}
         onSetBranchShare={(s, br, sh) => { c.setAutoBranches((p) => ({ ...p, [br]: false })); if (s === "A") c.setSideAShares((p) => setManualBranchShares(p, br, sh)); else c.setSideBShares((p) => setManualBranchShares(p, br, sh)); }}

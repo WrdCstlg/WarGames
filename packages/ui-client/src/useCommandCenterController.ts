@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ServiceBranchKindName, SessionPurposeKindName } from "@polemos/schemas";
 import {
   fetchCountries, fetchCountryDetail, fetchLedger, fetchSourcesCatalog,
@@ -17,6 +17,7 @@ import type { UnfoldPhase } from "./CommandLaunchAndMapDeck.js";
 import type { UnfoldTickSample } from "./CommandOutcomesDeck.js";
 import type { BranchAutoLocks } from "./CommandSetupRail.js";
 import { DOCTRINE_PRESETS } from "./forceBranchCatalog.js";
+import { applyRosterAction, INITIAL_ROSTER_STATE } from "./rosterReducer.js";
 import type { InspectedSourceItem } from "./SourceDrawerModal.js";
 import type { ForceShareMap } from "./StepForcesPanel.js";
 import {
@@ -39,17 +40,14 @@ export function useCommandCenterController(role: SessionRoleName) {
   const [sources, setSources] = useState<SourcesCatalogRespDto | null>(null);
   const [ledger, setLedger] = useState<readonly AssumptionLedgerEntryDto[]>([]);
 
-  const [focusIso3, setFocusIso3] = useState("USA");
-  const [sideA, setSideA] = useState<readonly string[]>(["USA", "POL", "LTU"]);
-  const [sideB, setSideB] = useState<readonly string[]>(["RUS", "BLR"]);
-  const [neutrals, setNeutrals] = useState<readonly string[]>(["FIN"]);
+  const [roster, dispatchRoster] = useReducer(applyRosterAction, INITIAL_ROSTER_STATE);
+  const { focusIso3, sideA, sideB, neutrals, autoBelligerents } = roster;
   const [inspectedIso3, setInspectedIso3] = useState("USA");
   const [theaterRef, setTheaterRef] = useState("auto_security_competition");
   const [theaterArchetype, setTheaterArchetype] = useState("CONTINENTAL_COMBINED_ARMS");
   const [resolvedPosture, setResolvedPosture] = useState<ResolvedTheaterPostureRespDto | null>(null);
   const [sideAShares, setSideAShares] = useState<ForceShareMap>(DOCTRINE_PRESETS[0]!.shareByClass);
   const [sideBShares, setSideBShares] = useState<ForceShareMap>(DOCTRINE_PRESETS[0]!.shareByClass);
-  const [autoBelligerents, setAutoBelligerents] = useState(true);
   const [autoTheater, setAutoTheater] = useState(true);
   const [autoBranches, setAutoBranches] = useState<BranchAutoLocks>(ALL_BRANCHES_AUTO);
   const [autoRunParams, setAutoRunParams] = useState(true);
@@ -151,7 +149,7 @@ export function useCommandCenterController(role: SessionRoleName) {
       auto_force_branches: activeAutoBranches, auto_run_params: autoRunParams,
     }).then((plan) => {
       if (cancelled) return;
-      if (autoBelligerents) { setSideA(plan.side_a_iso3); setSideB(plan.side_b_iso3); setNeutrals(plan.neutrals_iso3); }
+      dispatchRoster({ type: "APPLY_AUTO_PLAN", sideA: plan.side_a_iso3, sideB: plan.side_b_iso3, neutrals: plan.neutrals_iso3 });
       if (autoTheater) setTheaterRef(plan.theater_ref);
       setResolvedPosture(plan.resolved_posture); setTheaterArchetype(plan.theater_domain_archetype); setRationaleBullets(plan.rationale_bullets);
       setSideAShares((p) => mergeAutoBranchShares(p, plan.side_a_class_shares, latestLocksRef.current));
@@ -222,15 +220,15 @@ export function useCommandCenterController(role: SessionRoleName) {
     }) : Promise.resolve();
 
   const applyPreset = (fp: FlashpointDyadDto) => {
-    setAutoBelligerents(false); setAutoTheater(true);
-    setFocusIso3(fp.side_a_hint[0] ?? "USA"); setSideA(fp.side_a_hint); setSideB(fp.side_b_hint); setNeutrals(fp.neutral_hint);
+    setAutoTheater(true);
+    dispatchRoster({ type: "APPLY_PRESET", preset: fp });
   };
 
   return {
     gw, asOfYear, setAsOfYear, weights, setWeights, listData, catalog, landPolys, detailsMap, sources, ledger, setLedger,
-    focusIso3, setFocusIso3, sideA, setSideA, sideB, setSideB, neutrals, setNeutrals, inspectedIso3, setInspectedIso3,
+    focusIso3, sideA, sideB, neutrals, dispatchRoster, inspectedIso3, setInspectedIso3,
     theaterRef, setTheaterRef, theaterArchetype, resolvedPosture, sideAShares, setSideAShares, sideBShares, setSideBShares,
-    autoBelligerents, setAutoBelligerents, autoTheater, setAutoTheater, autoBranches, setAutoBranches, autoRunParams, setAutoRunParams,
+    autoBelligerents, autoTheater, setAutoTheater, autoBranches, setAutoBranches, autoRunParams, setAutoRunParams,
     rationaleBullets, horizonTicks, setHorizonTicks, mcRuns, setMcRuns, masterSeed, setMasterSeed, extendedUmbrella, setExtendedUmbrella,
     purpose, setPurpose, cop, plws, unfoldPhase, setUnfoldPhase, unfoldHistory, speed, setSpeed, aiOpfor, setAiOpfor,
     basemap, setBasemap, mapMode, setMapMode, selUnitId, setSelUnitId, selTrkId, setSelTrkId, sku, setSku, salvo, setSalvo,
