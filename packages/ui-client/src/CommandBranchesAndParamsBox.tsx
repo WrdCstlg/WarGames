@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { ServiceBranchKindName, SessionPurposeKindName } from "@polemos/schemas";
 import { SESSION_PURPOSES, type CountryDetailRespDto } from "./coalitionApi.js";
 import type { BranchAutoLocks } from "./CommandSetupRail.js";
@@ -32,6 +32,10 @@ export interface CommandBranchesAndParamsProps {
 }
 
 export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): React.JSX.Element {
+  const [forcesOpen, setForcesOpen] = useState(false);
+  const [paramsOpen, setParamsOpen] = useState(false);
+  const allBranchesAuto = Object.values(p.autoBranches).every(Boolean);
+
   const branchStats = (bId: ServiceBranchKindName) => {
     const b = SERVICE_BRANCH_CATALOG.find((x) => x.id === bId)!;
     let uA = 0, uB = 0, sA = 0, sB = 0;
@@ -52,86 +56,118 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
 
   return (
     <>
-      <section className="wg-box" aria-label="3. Ground Air Navy and Joint Enablers">
+      <section className="wg-box" aria-label="Forces committed">
         <div className="wg-sec-hdr">
-          <span>3. GROUND / AIR / NAVY / IADS</span>
-          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenForcesModal}>20-Class Matrix...</button>
+          <span className="wg-card-title">Forces committed</span>
+          <div className="wg-controls">
+            <span className={allBranchesAuto ? "wg-status-auto" : "wg-status-edited"}>
+              {allBranchesAuto ? "Auto: sized to sealift" : "Custom shares"}
+            </span>
+            <button type="button" className="wg-btn-xs" aria-expanded={forcesOpen} onClick={() => setForcesOpen((v) => !v)}>
+              {forcesOpen ? "Hide sliders" : "Adjust"}
+            </button>
+          </div>
         </div>
-        <select
-          aria-label="Apply Manual Doctrine Preset"
-          className="wg-select"
-          value=""
-          onChange={(e) => {
-            const dp = DOCTRINE_PRESETS.find((d) => d.id === e.target.value);
-            if (dp) p.onApplyDoctrine(dp);
-          }}
-        >
-          <option value="">-- Apply Manual Force Doctrine Preset --</option>
-          {DOCTRINE_PRESETS.map((dp) => <option key={dp.id} value={dp.id}>{dp.label} ({dp.description})</option>)}
-        </select>
-        {SERVICE_BRANCH_CATALOG.map((b) => {
-          const st = branchStats(b.id);
-          const isAuto = p.autoBranches[b.id];
-          return (
-            <div key={b.id} className="wg-branch-mini">
-              <div className="wg-kv">
-                <strong>{b.shortTitle}</strong>
-                <button type="button" className={isAuto ? "wg-auto-pill wg-auto-pill-on" : "wg-auto-pill"} onClick={() => p.onToggleBranchAuto(b.id)}>
-                  {isAuto ? "AUTO" : "MANUAL"}
-                </button>
-              </div>
-              <div className="wg-two-col">
-                <label className="wg-lbl">
-                  <span style={{ color: "#7dd3fc" }}>A: {Math.round(st.avgA * 100)}% ({st.uA.toLocaleString()})</span>
-                  <input aria-label={`Side A ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgA} onChange={(e) => p.onSetBranchShare("A", b.id, Number(e.target.value))} />
-                </label>
-                <label className="wg-lbl">
-                  <span style={{ color: "#fca5a5" }}>B: {Math.round(st.avgB * 100)}% ({st.uB.toLocaleString()})</span>
-                  <input aria-label={`Side B ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgB} onChange={(e) => p.onSetBranchShare("B", b.id, Number(e.target.value))} />
-                </label>
-              </div>
+        <div className="wg-btn-strip" style={{ marginTop: 0 }} role="group" aria-label="Branch auto-select locks">
+          {SERVICE_BRANCH_CATALOG.map((b) => {
+            const isAuto = p.autoBranches[b.id];
+            return (
+              <button
+                key={b.id} type="button" aria-pressed={isAuto}
+                className={isAuto ? "wg-auto-pill wg-auto-pill-on" : "wg-auto-pill"}
+                onClick={() => p.onToggleBranchAuto(b.id)}
+              >
+                {b.shortTitle}: {isAuto ? "Auto" : "Manual"}
+              </button>
+            );
+          })}
+        </div>
+        {forcesOpen && (
+          <div className="wg-disclosure-body">
+            <div className="wg-controls" style={{ justifyContent: "space-between" }}>
+              <select
+                aria-label="Apply Force Doctrine Preset" className="wg-select-sm" value=""
+                onChange={(e) => { const dp = DOCTRINE_PRESETS.find((d) => d.id === e.target.value); if (dp) p.onApplyDoctrine(dp); }}
+              >
+                <option value="">Apply force doctrine preset...</option>
+                {DOCTRINE_PRESETS.map((dp) => <option key={dp.id} value={dp.id}>{dp.label}</option>)}
+              </select>
+              <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenForcesModal}>20-class matrix...</button>
             </div>
-          );
-        })}
+            {SERVICE_BRANCH_CATALOG.map((b) => {
+              const st = branchStats(b.id);
+              return (
+                <div key={b.id} className="wg-branch-mini">
+                  <strong>{b.shortTitle}</strong>
+                  <div className="wg-two-col">
+                    <label className="wg-lbl">
+                      <span style={{ color: "#7dd3fc" }}>Side A: {Math.round(st.avgA * 100)}% ({st.uA.toLocaleString()})</span>
+                      <input aria-label={`Side A ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgA} onChange={(e) => p.onSetBranchShare("A", b.id, Number(e.target.value))} />
+                    </label>
+                    <label className="wg-lbl">
+                      <span style={{ color: "#fca5a5" }}>Side B: {Math.round(st.avgB * 100)}% ({st.uB.toLocaleString()})</span>
+                      <input aria-label={`Side B ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgB} onChange={(e) => p.onSetBranchShare("B", b.id, Number(e.target.value))} />
+                    </label>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      <section className="wg-box" aria-label="4. Deterrence Horizon and Sweep Parameters">
+      <section className="wg-box" aria-label="Run settings">
         <div className="wg-sec-hdr">
-          <span>4. HORIZON, DETERRENCE &amp; SWEEP</span>
-          <button type="button" className={p.autoRunParams ? "wg-auto-pill wg-auto-pill-on" : "wg-auto-pill"} onClick={p.onToggleAutoRunParams}>
-            {p.autoRunParams ? "AUTO" : "MANUAL"}
-          </button>
+          <span className="wg-card-title">Run settings</span>
+          <div className="wg-controls">
+            <button type="button" aria-pressed={p.autoRunParams} className={p.autoRunParams ? "wg-auto-pill wg-auto-pill-on" : "wg-auto-pill"} onClick={p.onToggleAutoRunParams}>
+              {p.autoRunParams ? "Auto" : "Manual"}
+            </button>
+            <button type="button" className="wg-btn-xs" aria-expanded={paramsOpen} onClick={() => setParamsOpen((v) => !v)}>
+              {paramsOpen ? "Close" : "Advanced"}
+            </button>
+          </div>
         </div>
-        <div className="wg-two-col">
-          <label className="wg-lbl">
-            <span>Unfold Horizon: <strong>{p.horizonTicks}t</strong></span>
-            <input aria-label="Campaign Unfold Horizon Ticks" type="range" min={6} max={30} step={2} value={p.horizonTicks} onChange={(e) => p.onHorizonTicksChange(Number(e.target.value))} />
-          </label>
-          <label className="wg-lbl">
-            <span>MC Trials: <strong>{p.mcRuns}</strong></span>
-            <input aria-label="Monte Carlo Realizations" type="range" min={32} max={320} step={16} value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value))} />
-          </label>
+        <div className="wg-muted">
+          {p.horizonTicks} ticks, {p.mcRuns} Monte Carlo trials, seed <code className="wg-mono">{p.masterSeed}</code>{p.extendedUmbrella ? ", nuclear umbrella on" : ""}
         </div>
-        <div className="wg-two-col">
-          <label className="wg-lbl">
-            <span>Purpose</span>
-            <select aria-label="Session Purpose" className="wg-select" value={p.purpose} onChange={(e) => p.onPurposeChange(e.target.value as SessionPurposeKindName)}>
-              {SESSION_PURPOSES.map((sp) => <option key={sp} value={sp}>{sp}</option>)}
-            </select>
-          </label>
-          <label className="wg-lbl">
-            <span>Seed</span>
-            <input aria-label="Master Seed" type="number" className="wg-select" value={p.masterSeed} onChange={(e) => p.onMasterSeedChange(Number(e.target.value) || 1)} />
-          </label>
-        </div>
-        <label className="wg-chk">
-          <input type="checkbox" checked={p.extendedUmbrella} onChange={(e) => p.onExtendedUmbrellaChange(e.target.checked)} />
-          <span>Extended Nuclear Umbrella (D-019 / RAND RR-3144)</span>
-        </label>
-        {p.rationaleBullets.length > 0 && (
-          <ul className="wg-rationale-list">
-            {p.rationaleBullets.map((b, i) => <li key={i}>{b}</li>)}
-          </ul>
+        {paramsOpen && (
+          <div className="wg-disclosure-body">
+            <div className="wg-two-col">
+              <label className="wg-lbl">
+                <span>Horizon: <strong>{p.horizonTicks} ticks</strong></span>
+                <input aria-label="Campaign Unfold Horizon Ticks" type="range" min={6} max={30} step={2} value={p.horizonTicks} onChange={(e) => p.onHorizonTicksChange(Number(e.target.value))} />
+              </label>
+              <label className="wg-lbl">
+                <span>Monte Carlo trials: <strong>{p.mcRuns}</strong></span>
+                <input aria-label="Monte Carlo Realizations" type="range" min={32} max={320} step={16} value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value))} />
+              </label>
+            </div>
+            <div className="wg-two-col">
+              <label className="wg-lbl">
+                <span>Session purpose</span>
+                <select aria-label="Session Purpose" className="wg-select" value={p.purpose} onChange={(e) => p.onPurposeChange(e.target.value as SessionPurposeKindName)}>
+                  {SESSION_PURPOSES.map((sp) => <option key={sp} value={sp}>{sp.replace(/([A-Z])/g, " $1").trim()}</option>)}
+                </select>
+              </label>
+              <label className="wg-lbl">
+                <span>Scenario seed</span>
+                <input aria-label="Master Seed" type="number" className="wg-select wg-mono" value={p.masterSeed} onChange={(e) => p.onMasterSeedChange(Number(e.target.value) || 1)} />
+              </label>
+            </div>
+            <label className="wg-chk" title="RAND RR-3144 existential deterrence threshold, decision D-019">
+              <input type="checkbox" checked={p.extendedUmbrella} onChange={(e) => p.onExtendedUmbrellaChange(e.target.checked)} />
+              <span>Extended nuclear deterrence umbrella</span>
+            </label>
+            {p.rationaleBullets.length > 0 && (
+              <details className="wg-details">
+                <summary>Solver rationale ({p.rationaleBullets.length})</summary>
+                <ul className="wg-rationale-list">
+                  {p.rationaleBullets.map((b, i) => <li key={i}>{b}</li>)}
+                </ul>
+              </details>
+            )}
+          </div>
         )}
       </section>
     </>

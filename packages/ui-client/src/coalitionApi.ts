@@ -1,15 +1,7 @@
 import type {
-  AggregateEquipmentClassName,
-  CoalitionScenarioDto,
-  CoalitionSideSpecDto,
-  CountryProfileDto,
-  DatasetManifestEntryDto,
-  DeterrencePostureKindName,
-  ForceInventoryDto,
-  ServiceBranchKindName,
-  SessionPurposeKindName,
-  SourcedValueDto,
-  TheaterEngagementPostureName,
+  AggregateEquipmentClassName, CoalitionScenarioDto, CoalitionSideSpecDto, CountryProfileDto,
+  DatasetManifestEntryDto, DeterrencePostureKindName, ForceInventoryDto, ServiceBranchKindName,
+  SessionPurposeKindName, SourcedValueDto, TheaterEngagementPostureName,
 } from "@polemos/schemas";
 import type { SessionRoleName, TheaterDescriptorDto } from "./wargameClient.js";
 
@@ -183,7 +175,8 @@ export interface ReplicationVerifyRespDto {
 
 export interface CoherentAutoPlanReqDto {
   readonly as_of_year: number; readonly focus_iso3: string;
-  readonly auto_belligerents: boolean; readonly current_side_a: readonly string[];
+  readonly auto_belligerents: boolean; readonly complete_allies?: boolean;
+  readonly current_side_a: readonly string[];
   readonly current_side_b: readonly string[]; readonly current_neutrals: readonly string[];
   readonly auto_theater: boolean; readonly current_theater_ref: string;
   readonly auto_force_branches: readonly ServiceBranchKindName[]; readonly auto_run_params: boolean;
@@ -203,10 +196,15 @@ export interface CoherentAutoPlanRespDto {
   readonly rationale_bullets: readonly string[];
 }
 
+export class GatewayApiError extends Error {
+  readonly code: string; readonly status: number;
+  constructor(status: number, code: string, message: string) { super(message); this.status = status; this.code = code; }
+}
+
 async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const json = (await res.json()) as { data?: T; message?: string; code?: string };
-  if (!res.ok || json.data === undefined) throw new Error(json.message ?? json.code ?? `HTTP ${res.status}`);
+  if (!res.ok || json.data === undefined) throw new GatewayApiError(res.status, json.code ?? `HTTP_${res.status}`, json.message ?? json.code ?? `HTTP ${res.status}`);
   return json.data;
 }
 

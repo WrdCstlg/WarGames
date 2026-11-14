@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ServiceBranchKindName, SessionPurposeKindName } from "@polemos/schemas";
 import {
-  fetchCountries, fetchCountryDetail, fetchLedger, fetchSourcesCatalog,
+  GatewayApiError, fetchCountries, fetchCountryDetail, fetchLedger, fetchSourcesCatalog,
   postCoherentAutoPlan, postLaunchCoalition, postValidateCoalition,
   type AssumptionLedgerEntryDto, type CoalitionRunRecordDto, type CountriesListRespDto,
   type CountryDetailRespDto, type FlashpointDyadDto, type OpenIndexWeightsDto,
   type ReplicationVerifyRespDto, type ResolvedTheaterPostureRespDto, type SourcesCatalogRespDto,
   type ValidateCoalitionRespDto, type VerifyLocalSourcesRespDto,
 } from "./coalitionApi.js";
-import {
-  ALL_BRANCHES_AUTO, buildCoalitionSidesPayload, mergeAutoBranchShares,
-  sampleCopTick, summarizeAutoPlanToast,
-} from "./commandCenterUtils.js";
+import { ALL_BRANCHES_AUTO, buildCoalitionSidesPayload, buildStandbyPreviewCop, formatLiveScenarioSummary, mergeAutoBranchShares, sampleCopTick, summarizeAutoPlanToast } from "./commandCenterUtils.js";
 import type { CommandModalKind } from "./CommandDrilldownModals.js";
 import type { UnfoldPhase } from "./CommandLaunchAndMapDeck.js";
 import type { UnfoldTickSample } from "./CommandOutcomesDeck.js";
@@ -20,12 +17,7 @@ import { DOCTRINE_PRESETS } from "./forceBranchCatalog.js";
 import { applyRosterAction, INITIAL_ROSTER_STATE } from "./rosterReducer.js";
 import type { InspectedSourceItem } from "./SourceDrawerModal.js";
 import type { ForceShareMap } from "./StepForcesPanel.js";
-import {
-  DEFAULT_GATEWAY_URL, fetchCatalog, fetchCop, fetchGeoPolygons, openPlwsWireProbe,
-  postDeploy, postOrder, postStep, roleFaction,
-  type BasemapStyle, type CatalogResponseData, type CopResponseData, type LandPoly,
-  type MapMode, type PlwsFrameSummary, type SessionRoleName,
-} from "./wargameClient.js";
+import { DEFAULT_GATEWAY_URL, fetchCatalog, fetchCop, fetchGeoPolygons, openPlwsWireProbe, postDeploy, postOrder, postStep, roleFaction, type BasemapStyle, type CatalogResponseData, type CopResponseData, type LandPoly, type MapMode, type PlwsFrameSummary, type SessionRoleName } from "./wargameClient.js";
 
 export function useCommandCenterController(role: SessionRoleName) {
   const gw = DEFAULT_GATEWAY_URL;
@@ -41,7 +33,8 @@ export function useCommandCenterController(role: SessionRoleName) {
   const [ledger, setLedger] = useState<readonly AssumptionLedgerEntryDto[]>([]);
 
   const [roster, dispatchRoster] = useReducer(applyRosterAction, INITIAL_ROSTER_STATE);
-  const { focusIso3, sideA, sideB, neutrals, autoBelligerents } = roster;
+  const { focusIso3, sideA, sideB, neutrals, mode, completeAlliesNonce } = roster;
+  const autoBelligerents = mode === "auto";
   const [inspectedIso3, setInspectedIso3] = useState("USA");
   const [theaterRef, setTheaterRef] = useState("auto_security_competition");
   const [theaterArchetype, setTheaterArchetype] = useState("CONTINENTAL_COMBINED_ARMS");
@@ -59,13 +52,14 @@ export function useCommandCenterController(role: SessionRoleName) {
   const [extendedUmbrella, setExtendedUmbrella] = useState(true);
   const [purpose, setPurpose] = useState<SessionPurposeKindName>("SystemExploration");
 
+  const [hasLaunchedInSession, setHasLaunchedInSession] = useState(false);
   const [cop, setCop] = useState<CopResponseData | null>(null);
   const [plws, setPlws] = useState<PlwsFrameSummary | null>(null);
   const [unfoldPhase, setUnfoldPhase] = useState<UnfoldPhase>("STANDBY");
   const [unfoldHistory, setUnfoldHistory] = useState<readonly UnfoldTickSample[]>([]);
   const [speed, setSpeed] = useState(1);
   const [aiOpfor, setAiOpfor] = useState(true);
-  const [basemap, setBasemap] = useState<BasemapStyle>("DARK");
+  const [basemap, setBasemap] = useState<BasemapStyle>("VECTOR");
   const [mapMode, setMapMode] = useState<MapMode>("SELECT");
   const [selUnitId, setSelUnitId] = useState<number | null>(null);
   const [selTrkId, setSelTrkId] = useState<number | null>(null);
@@ -84,7 +78,7 @@ export function useCommandCenterController(role: SessionRoleName) {
   const [repVerify, setRepVerify] = useState<ReplicationVerifyRespDto | null>(null);
   const [modalItem, setModalItem] = useState<InspectedSourceItem | null>(null);
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState("Executive Command Center Ready: Coherent Auto-Select active across 171 sovereign states & 24 world theaters.");
+  const [toast, setToast] = useState("Ready: auto-select suggests coherent parties, theater, and forces; your manual edits are protected.");
   const [solveNonce, setSolveNonce] = useState(0);
 
   const refreshCop = useCallback(async (resetHist = false): Promise<CopResponseData | null> => {
@@ -113,43 +107,42 @@ export function useCommandCenterController(role: SessionRoleName) {
   }, [gw, role, asOfYear, weights]);
 
   useEffect(() => { void fetchGeoPolygons().then(setLandPolys); }, []);
-  useEffect(() => { void refreshCatalog(); void refreshCop(false); }, [refreshCatalog, refreshCop]);
-  useEffect(() => (cop ? openPlwsWireProbe(gw, cop.run_id, role, setPlws) : undefined), [gw, cop?.run_id, cop?.tick_index, role]);
+  useEffect(() => { void refreshCatalog(); if (hasLaunchedInSession) void refreshCop(false); }, [refreshCatalog, refreshCop, hasLaunchedInSession]);
+  useEffect(() => (hasLaunchedInSession && cop ? openPlwsWireProbe(gw, cop.run_id, role, setPlws) : undefined), [hasLaunchedInSession, gw, cop?.run_id, cop?.tick_index, role]);
 
   useEffect(() => {
     const needed = [...new Set([...sideA, ...sideB, inspectedIso3])].filter(Boolean);
     void Promise.all(needed.map((iso) => fetchCountryDetail(gw, role, iso, asOfYear).catch(() => null))).then((rows) => {
-      setDetailsMap((prev) => {
-        const next = new Map(prev);
-        for (const r of rows) if (r) next.set(r.profile.iso3, r);
-        return next;
-      });
+      setDetailsMap((prev) => { const next = new Map(prev); for (const r of rows) if (r) next.set(r.profile.iso3, r); return next; });
     });
   }, [gw, role, asOfYear, sideA, sideB, inspectedIso3]);
 
-  const activeAutoBranches = useMemo(
-    () => (Object.keys(autoBranches) as ServiceBranchKindName[]).filter((b) => autoBranches[b]),
-    [autoBranches],
-  );
-  const autoPlanKey = [
-    solveNonce, asOfYear, focusIso3,
-    autoBelligerents ? "AB1" : `AB0:${sideA.join(",")}:${sideB.join(",")}:${neutrals.join(",")}`,
-    autoTheater ? "AT1" : `AT0:${theaterRef}`,
-    `AF:${activeAutoBranches.join(",")}`, autoRunParams ? "AR1" : "AR0",
-  ].join("|");
-  const latestLocksRef = useRef(autoBranches);
-  latestLocksRef.current = autoBranches;
+  const activeAutoBranches = useMemo(() => (Object.keys(autoBranches) as ServiceBranchKindName[]).filter((b) => autoBranches[b]), [autoBranches]);
+  const autoPlanKey = [solveNonce, asOfYear, focusIso3, completeAlliesNonce, autoBelligerents ? "AB1" : `AB0:${sideA.join(",")}:${sideB.join(",")}:${neutrals.join(",")}`, autoTheater ? "AT1" : `AT0:${theaterRef}`, `AF:${activeAutoBranches.join(",")}`, autoRunParams ? "AR1" : "AR0"].join("|");
+  const latestLocksRef = useRef(autoBranches); latestLocksRef.current = autoBranches;
+  const reqSeqRef = useRef(1); const handledCompleteRef = useRef(0);
+  const activeSeqRef = useRef(roster.activeRequestSeq); activeSeqRef.current = roster.activeRequestSeq;
 
   useEffect(() => {
     let cancelled = false;
+    const isCompleteAllies = completeAlliesNonce > handledCompleteRef.current;
+    handledCompleteRef.current = completeAlliesNonce;
+    const seq = Math.max(reqSeqRef.current, activeSeqRef.current) + 1;
+    reqSeqRef.current = seq;
+    dispatchRoster({ type: "BUMP_REQUEST_SEQ", requestSeq: seq });
+
     void postCoherentAutoPlan(gw, role, {
       as_of_year: asOfYear, focus_iso3: focusIso3, auto_belligerents: autoBelligerents,
+      ...(isCompleteAllies ? { complete_allies: true } : {}),
       current_side_a: sideA, current_side_b: sideB, current_neutrals: neutrals,
       auto_theater: autoTheater, current_theater_ref: theaterRef,
       auto_force_branches: activeAutoBranches, auto_run_params: autoRunParams,
     }).then((plan) => {
-      if (cancelled) return;
-      dispatchRoster({ type: "APPLY_AUTO_PLAN", sideA: plan.side_a_iso3, sideB: plan.side_b_iso3, neutrals: plan.neutrals_iso3 });
+      if (cancelled || seq < reqSeqRef.current) return;
+      dispatchRoster({
+        type: "APPLY_AUTO_PLAN", requestSeq: seq, sideA: plan.side_a_iso3, sideB: plan.side_b_iso3, neutrals: plan.neutrals_iso3,
+        basis: isCompleteAllies ? "completed with treaty allies" : `auto-select around ${focusIso3}`, fromCompleteAllies: isCompleteAllies,
+      });
       if (autoTheater) setTheaterRef(plan.theater_ref);
       setResolvedPosture(plan.resolved_posture); setTheaterArchetype(plan.theater_domain_archetype); setRationaleBullets(plan.rationale_bullets);
       setSideAShares((p) => mergeAutoBranchShares(p, plan.side_a_class_shares, latestLocksRef.current));
@@ -159,22 +152,28 @@ export function useCommandCenterController(role: SessionRoleName) {
         setMcRuns(plan.mc_runs); setMasterSeed(plan.master_seed); setPurpose(plan.session_purpose);
       }
       setToast(summarizeAutoPlanToast(plan));
-    }).catch(() => {});
+    }).catch((err: unknown) => {
+      if (cancelled || seq < reqSeqRef.current) return;
+      if (err instanceof GatewayApiError && err.code === "ROSTER_INCOMPLETE") {
+        dispatchRoster({ type: "MARK_ROSTER_INCOMPLETE" });
+        setToast("Each side needs at least one country before theater and force posture can update.");
+      }
+    });
     return () => { cancelled = true; };
   }, [autoPlanKey, gw, role]);
 
   useEffect(() => {
-    if (unfoldPhase !== "UNFOLDING_LIVE" || role === "GreenNeutral") return undefined;
+    if (unfoldPhase !== "UNFOLDING_LIVE" || !hasLaunchedInSession || role === "GreenNeutral") return undefined;
     const timer = globalThis.setInterval(() => {
       void postStep(gw, role, 30, speed, aiOpfor).then(() => refreshCop(false)).then((next) => {
         if (next && next.tick_index >= horizonTicks) {
           setUnfoldPhase("HORIZON_COMPLETE");
-          setToast(`Horizon complete at Tick ${next.tick_index}: press PLAY / RESUME or STEP +1 to continue unfolding.`);
+          setToast(`Horizon complete at Tick ${next.tick_index}: press Play / Resume or Step +1 to continue unfolding.`);
         }
       }).catch(() => {});
     }, 950);
     return () => globalThis.clearInterval(timer);
-  }, [unfoldPhase, gw, role, speed, aiOpfor, horizonTicks, refreshCop]);
+  }, [unfoldPhase, hasLaunchedInSession, gw, role, speed, aiOpfor, horizonTicks, refreshCop]);
 
   const executeLaunch = async (fastForward: boolean) => {
     if (sideA.length === 0 || sideB.length === 0) return;
@@ -191,14 +190,15 @@ export function useCommandCenterController(role: SessionRoleName) {
         master_seed: masterSeed, campaign_ticks: fastForward ? horizonTicks : 0, mc_runs: mcRuns,
         enable_extended_umbrella: extendedUmbrella, sides, neutrals, tier_a_inventories_json: tierAList,
       });
-      setRun(rec); setLedger(rec.assumption_ledger_snapshot);
+      setRun(rec); setLedger(rec.assumption_ledger_snapshot); setHasLaunchedInSession(true);
       await refreshCop(true);
       setUnfoldPhase(fastForward ? "HORIZON_COMPLETE" : "UNFOLDING_LIVE");
-      setToast(fastForward ? `Fast-forwarded ${rec.run_id} (${horizonTicks} ticks)` : `Deployed ${rec.run_id} at T+0 -- unfolding live tick-by-tick!`);
+      setToast(fastForward ? `Fast-forwarded ${rec.run_id} (${horizonTicks} ticks)` : `Deployed ${rec.run_id} at T+0 -- unfolding live tick-by-tick.`);
     } catch (e) { setToast(`Launch failed: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(false); }
   };
 
   const handleValidate = async () => {
+    if (sideA.length === 0 || sideB.length === 0) return;
     setBusy(true);
     try {
       const front = resolvedPosture?.resolved_theater.id ?? "suwalki_baltic";
@@ -208,33 +208,33 @@ export function useCommandCenterController(role: SessionRoleName) {
     } catch (e) { setToast(`Validation rejected: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(false); }
   };
 
-  const units = cop?.truth_units ?? cop?.own_units ?? [];
+  const displayCop = hasLaunchedInSession ? cop : buildStandbyPreviewCop(role, resolvedPosture?.resolved_theater ?? catalog?.global_theaters?.[0]);
+  const standbyNotice = hasLaunchedInSession ? undefined : "No simulation running for these parties yet -- review setup and press Launch simulation";
+  const units = displayCop?.truth_units ?? displayCop?.own_units ?? [];
   const selUnit = units.find((u) => u.entity_id === selUnitId) ?? null;
   useEffect(() => { if (selUnit) setSku(selUnit.primary_sku); }, [selUnit?.entity_id]);
 
   const sendOrd = (pfx: string, kind: string, payload: Record<string, unknown>) =>
     selUnit ? postOrder(gw, role, {
       order_id: `${pfx}-${Date.now()}`, issuer_id: `${role}-HQ`, faction_id: selUnit.faction_id,
-      target_unit_ids: [selUnit.entity_id], issued_tick: cop?.tick_index ?? 0,
+      target_unit_ids: [selUnit.entity_id], issued_tick: displayCop?.tick_index ?? 0,
       c2_channel: selUnit.domain === "Subsurface" ? "AcousticSub" : "Satcom", payload_type: kind, payload: { kind, ...payload },
     }) : Promise.resolve();
 
-  const applyPreset = (fp: FlashpointDyadDto) => {
-    setAutoTheater(true);
-    dispatchRoster({ type: "APPLY_PRESET", preset: fp });
-  };
+  const applyPreset = (fp: FlashpointDyadDto) => { setAutoTheater(true); dispatchRoster({ type: "REQUEST_FLASHPOINT", preset: fp }); };
+  const scenarioSummary = formatLiveScenarioSummary(sideA, sideB, listData?.countries ?? [], resolvedPosture?.resolved_theater.name, autoTheater, asOfYear, run?.run_id);
 
   return {
-    gw, asOfYear, setAsOfYear, weights, setWeights, listData, catalog, landPolys, detailsMap, sources, ledger, setLedger,
+    gw, roster, asOfYear, setAsOfYear, weights, setWeights, listData, catalog, landPolys, detailsMap, sources, ledger, setLedger,
     focusIso3, sideA, sideB, neutrals, dispatchRoster, inspectedIso3, setInspectedIso3,
     theaterRef, setTheaterRef, theaterArchetype, resolvedPosture, sideAShares, setSideAShares, sideBShares, setSideBShares,
     autoBelligerents, autoTheater, setAutoTheater, autoBranches, setAutoBranches, autoRunParams, setAutoRunParams,
     rationaleBullets, horizonTicks, setHorizonTicks, mcRuns, setMcRuns, masterSeed, setMasterSeed, extendedUmbrella, setExtendedUmbrella,
-    purpose, setPurpose, cop, plws, unfoldPhase, setUnfoldPhase, unfoldHistory, speed, setSpeed, aiOpfor, setAiOpfor,
+    purpose, setPurpose, hasLaunchedInSession, cop: displayCop, standbyNotice, plws, unfoldPhase, setUnfoldPhase, unfoldHistory, speed, setSpeed, aiOpfor, setAiOpfor,
     basemap, setBasemap, mapMode, setMapMode, selUnitId, setSelUnitId, selTrkId, setSelTrkId, sku, setSku, salvo, setSalvo,
     deployTpl, setDeployTpl, auditMsg, setAuditMsg, tierAList, setTierAList, localStatus, setLocalStatus,
     activeModal, setActiveModal, drawerOpen, setDrawerOpen, guidedOpen, setGuidedOpen, validation, run, repVerify, setRepVerify,
-    modalItem, setModalItem, busy, toast, setToast, setSolveNonce, selUnit, refreshCop, refreshCatalog, executeLaunch, handleValidate, sendOrd, applyPreset,
+    modalItem, setModalItem, busy, toast, setToast, setSolveNonce, selUnit, scenarioSummary, refreshCop, refreshCatalog, executeLaunch, handleValidate, sendOrd, applyPreset,
     postDeploy, postStep,
   };
 }

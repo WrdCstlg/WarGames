@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import type { SourcedValueDto } from "@polemos/schemas";
 import {
   fetchLedger, postClassroomInject, postRflexOverride, postVerifyLocalSources,
@@ -6,6 +6,7 @@ import {
   type CountryDetailRespDto, type OpenIndexWeightsDto, type ReplicationVerifyRespDto,
   type SourcesCatalogRespDto, type VerifyLocalSourcesRespDto,
 } from "./coalitionApi.js";
+import { useDialogFocusTrap } from "./CountryCombobox.js";
 import { SeminarAndBalancePanel } from "./SeminarAndBalancePanel.js";
 import { SourceDrawerModal, type InspectedSourceItem } from "./SourceDrawerModal.js";
 import { TierAAndInjectsModal } from "./TierAAndInjectsModal.js";
@@ -57,14 +58,16 @@ export interface StudioModalsAndDrawerProps {
 }
 
 export function AcademicDrawerModal(p: StudioModalsAndDrawerProps): React.JSX.Element {
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(p.drawerOpen, () => p.onSetDrawerOpen(false), drawerRef);
   return (
     <>
       {p.drawerOpen && (
-        <div className="wg-modal-backdrop" onClick={() => p.onSetDrawerOpen(false)}>
-          <div className="wg-drawer-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="wg-modal-backdrop" onClick={() => p.onSetDrawerOpen(false)} role="presentation">
+          <div ref={drawerRef} tabIndex={-1} className="wg-drawer-panel" role="dialog" aria-modal="true" aria-label="OSINT Sources and Static Force Balance" onClick={(e) => e.stopPropagation()}>
             <div className="wg-sec-hdr">
-              <span>ACADEMIC STATIC BALANCE, COUNTRY OSINT PROVENANCE &amp; 16 DATA SOURCES</span>
-              <button type="button" className="wg-btn-xs" onClick={() => p.onSetDrawerOpen(false)}>CLOSE [X]</button>
+              <span>OSINT Provenance, Static Force Balance &amp; 16 Data Sources</span>
+              <button type="button" className="wg-btn-xs" onClick={() => p.onSetDrawerOpen(false)}>Close [Esc]</button>
             </div>
             <SeminarAndBalancePanel
               role={p.role} weights={p.weights} balanceRows={p.balanceRows} selectedIso3Set={p.selectedIso3Set}

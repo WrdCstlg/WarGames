@@ -8,6 +8,7 @@ export type { PlwsFrameSummary };
 export type SessionRoleName = "BlueCommand" | "RedCommand" | "WhiteCellAdjudicator" | "GreenNeutral";
 export type MapMode = "SELECT" | "MOVE" | "STRIKE" | "DEPLOY" | "MEASURE";
 export type BasemapStyle =
+  | "VECTOR"
   | "DARK"
   | "DARK_CLEAN"
   | "ESRI_SAT"
@@ -16,10 +17,9 @@ export type BasemapStyle =
   | "ESRI_TOPO"
   | "USGS_TOPO"
   | "ESRI_OCEAN"
-  | "CARTO_VOYAGER"
-  | "CARTO_LIGHT"
-  | "OSM"
-  | "VECTOR";
+  | "ESRI_STREET"
+  | "ESRI_LIGHT"
+  | "OSM";
 
 export const DEFAULT_GATEWAY_URL = "http://127.0.0.1:18088";
 export const SESSION_ROLES: readonly SessionRoleName[] = ["BlueCommand", "RedCommand", "WhiteCellAdjudicator", "GreenNeutral"];

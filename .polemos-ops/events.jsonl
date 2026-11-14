@@ -248,3 +248,31 @@
 {"ts":"2026-11-14T18:44:31.706Z","task_id":"UX-T01","cmd":"pnpm -r build","duration_ms":6929,"exit_code":0,"dirty_file_count":5,"head_sha":"051de45"}
 {"ts":"2026-11-14T18:44:32.696Z","task_id":"UX-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":525,"exit_code":0,"dirty_file_count":5,"head_sha":"051de45"}
 {"ts":"2026-11-14T18:44:51.419Z","task_id":"UX-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":441,"exit_code":0,"dirty_file_count":5,"head_sha":"051de45"}
+{"ts":"2026-11-14T18:47:50.878Z","task_id":"UX-T03","cmd":"cargo test -p cloud-gateway --test phase14_roster_safeguards_auto_plan --test phase12_command_center_auto_plan","duration_ms":29854,"exit_code":0,"dirty_file_count":5,"head_sha":"054cef7"}
+{"ts":"2026-11-14T18:48:24.926Z","task_id":"UX-T03","cmd":"cargo test -p cloud-gateway --test phase14_roster_safeguards_auto_plan","duration_ms":17863,"exit_code":0,"dirty_file_count":6,"head_sha":"054cef7"}
+{"ts":"2026-11-14T18:50:40.826Z","task_id":"UX-T04","cmd":"node tools/verify-map-tiles.mjs","duration_ms":2518,"exit_code":0,"dirty_file_count":15,"head_sha":"054cef7"}
+{"ts":"2026-11-14T18:50:50.117Z","task_id":"UX-T04","cmd":"cargo test -p desktop-tauri --test desktop_shell_and_sidecar","duration_ms":8965,"exit_code":0,"dirty_file_count":15,"head_sha":"054cef7"}
+{"ts":"2026-11-14T18:56:12.545Z","task_id":"UX-T02","cmd":"node tools/test-roster-reducer.mjs","duration_ms":297,"exit_code":0,"dirty_file_count":17,"head_sha":"054cef7"}
+{"ts":"2026-11-14T18:56:48.021Z","task_id":"UX-T02","cmd":"node tools/test-roster-reducer.mjs","duration_ms":305,"exit_code":0,"dirty_file_count":17,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:07:53.562Z","task_id":"UX-T05","cmd":"pnpm lint:boundaries","duration_ms":2401,"exit_code":1,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:08:44.518Z","task_id":"UX-T05","cmd":"pnpm lint:boundaries","duration_ms":2293,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:08:47.974Z","task_id":"UX-T05","cmd":"pnpm -r typecheck","duration_ms":3314,"exit_code":1,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:09:24.878Z","task_id":"UX-T05","cmd":"pnpm lint:boundaries","duration_ms":2281,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:09:28.400Z","task_id":"UX-T05","cmd":"pnpm -r typecheck","duration_ms":3379,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:09:33.078Z","task_id":"UX-T05","cmd":"pnpm -r build","duration_ms":4539,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:09:33.392Z","task_id":"UX-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":161,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:10:54.510Z","task_id":"UX-T03","cmd":"cargo fmt --all -- --check","duration_ms":461,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:10:58.757Z","task_id":"UX-T03","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":4096,"exit_code":101,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:11:43.606Z","task_id":"UX-T03","cmd":"cargo fmt --all -- --check","duration_ms":348,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:11:46.013Z","task_id":"UX-T03","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":2258,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:11:46.827Z","task_id":"UX-T03","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":666,"exit_code":0,"dirty_file_count":33,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:13:16.328Z","task_id":"UX-T03","cmd":"cargo test --workspace","duration_ms":89338,"exit_code":0,"dirty_file_count":36,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:15:17.579Z","task_id":"UX-T07","cmd":"cargo build --release --locked -p cloud-gateway -p desktop-tauri --features desktop-tauri/custom-protocol","duration_ms":96864,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:15:32.419Z","task_id":"UX-T07","cmd":"node tools/check-license-leaks.mjs","duration_ms":140,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:15:35.357Z","task_id":"UX-T04","cmd":"node tools/verify-map-tiles.mjs","duration_ms":2771,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:19:45.988Z","task_id":"UX-T07","cmd":"pnpm lint:boundaries","duration_ms":1999,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:19:49.381Z","task_id":"UX-T07","cmd":"pnpm -r typecheck","duration_ms":3265,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:19:54.142Z","task_id":"UX-T07","cmd":"pnpm -r build","duration_ms":4564,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:29:21.603Z","task_id":"UX-T07","cmd":"cargo build --release --locked -p desktop-tauri --features desktop-tauri/custom-protocol","duration_ms":534258,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:29:35.268Z","task_id":"UX-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":233,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}
+{"ts":"2026-11-14T19:29:36.038Z","task_id":"UX-T07","cmd":"node tools/package-release.mjs","duration_ms":585,"exit_code":0,"dirty_file_count":39,"head_sha":"054cef7"}

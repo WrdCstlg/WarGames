@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import type { SourcedValueDto } from "@polemos/schemas";
+import { useDialogFocusTrap } from "./CountryCombobox.js";
 
 export interface InspectedSourceItem {
   readonly label: string;
@@ -19,17 +20,8 @@ export interface SourceDrawerModalProps {
 }
 
 export function SourceDrawerModal({ item, onClose }: SourceDrawerModalProps): React.JSX.Element | null {
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!item) return undefined;
-    closeBtnRef.current?.focus();
-    const onKey = (ev: KeyboardEvent): void => {
-      if (ev.key === "Escape") onClose();
-    };
-    globalThis.addEventListener("keydown", onKey);
-    return () => globalThis.removeEventListener("keydown", onKey);
-  }, [item, onClose]);
+  const dlgRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(Boolean(item), onClose, dlgRef);
 
   if (!item) return null;
   const v = item.value;
@@ -37,6 +29,8 @@ export function SourceDrawerModal({ item, onClose }: SourceDrawerModalProps): Re
   return (
     <div className="wg-modal-backdrop" onClick={onClose} role="presentation">
       <div
+        ref={dlgRef}
+        tabIndex={-1}
         className="wg-modal"
         role="dialog"
         aria-modal="true"
@@ -44,9 +38,9 @@ export function SourceDrawerModal({ item, onClose }: SourceDrawerModalProps): Re
         onClick={(e) => e.stopPropagation()}
       >
         <div className="wg-sec-hdr">
-          <span id="wg-src-modal-title">OSINT PROVENANCE RECORD // {item.label}</span>
-          <button ref={closeBtnRef} type="button" className="wg-btn" onClick={onClose}>
-            CLOSE [ESC]
+          <span id="wg-src-modal-title">OSINT Provenance Record // {item.label}</span>
+          <button type="button" className="wg-btn" onClick={onClose}>
+            Close [Esc]
           </button>
         </div>
 

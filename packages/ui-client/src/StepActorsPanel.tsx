@@ -67,17 +67,17 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
     p.sideA.includes(iso) ? "A" : p.sideB.includes(iso) ? "B" : p.neutrals.includes(iso) ? "N" : "NONE";
 
   return (
-    <section className="wg-studio-page" aria-label="Step 1 Belligerents and Coalitions">
+    <section className="wg-studio-page" aria-label="All 171 Sovereign Countries and Coalitions">
       <div className="wg-step-banner">
         <div>
-          <strong>STEP 1 OF 4 // SELECT COUNTRIES, COALITIONS OR GLOBAL RIVALRY</strong>
+          <strong>All 171 Sovereign Countries &amp; Force Directory</strong>
           <div className="wg-muted">
-            Choose any dyad or multi-state coalition from {p.countries.length} sovereign governments ({p.asOfYear} OSINT snapshot). Selecting any dyad automatically defaults Step 2 to their primary security-competition region.
+            Browse, filter, and assign any of the {p.countries.length} sovereign governments ({p.asOfYear} OSINT snapshot). Adding a treaty bloc joins members without replacing your existing picks.
           </div>
         </div>
         <div className="wg-controls">
           <label className="wg-inline-lbl">
-            <span>OSINT Vintage:</span>
+            <span>OSINT Year:</span>
             <select aria-label="OSINT Vintage Year" className="wg-select-sm" value={p.asOfYear} onChange={(e) => p.onYearChange(Number(e.target.value))}>
               {p.availableYears.map((yr) => (
                 <option key={yr} value={yr}>{yr === 2021 ? "2021 Historical Backcast" : `${yr} Current OSINT`}</option>
@@ -85,8 +85,8 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
             </select>
           </label>
           <button type="button" className="wg-btn" onClick={p.onOpenSourcesDrawer}>View 16 OSINT &amp; Academic Sources</button>
-          <button type="button" className="wg-btn wg-btn-pri" disabled={p.sideA.length === 0 || p.sideB.length === 0} onClick={p.onNextStep}>
-            Next: Theater &amp; Periphery -&gt;
+          <button type="button" className="wg-btn wg-btn-pri" onClick={p.onNextStep}>
+            Done
           </button>
         </div>
       </div>
@@ -216,10 +216,18 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
                     </td>
                     <td>
                       <div className="wg-controls">
-                        <button type="button" className={cur === "A" ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onAssignSide(c.iso3, cur === "A" ? "NONE" : "A")}>+ Side A</button>
-                        <button type="button" className={cur === "B" ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onAssignSide(c.iso3, cur === "B" ? "NONE" : "B")}>+ Side B</button>
-                        <button type="button" className={cur === "N" ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onAssignSide(c.iso3, cur === "N" ? "NONE" : "N")}>Neutral</button>
-                        <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(c.iso3); p.onOpenSourcesDrawer(); }}>Inspect</button>
+                        <select
+                          aria-label={`Assign coalition role for ${c.name}`}
+                          className="wg-select-sm"
+                          value={cur}
+                          onChange={(e) => p.onAssignSide(c.iso3, e.target.value as "A" | "B" | "N" | "NONE")}
+                        >
+                          <option value="NONE">Unassigned</option>
+                          <option value="A">Side A</option>
+                          <option value="B">Side B</option>
+                          <option value="N">Neutral</option>
+                        </select>
+                        <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(c.iso3); p.onOpenSourcesDrawer(); }}>Sources</button>
                       </div>
                     </td>
                   </tr>

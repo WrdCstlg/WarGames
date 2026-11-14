@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useRef } from "react";
 import type {
   AggregateEquipmentClassName,
   CountryProfileDto,
@@ -12,6 +12,7 @@ import type {
   ResolvedTheaterPostureRespDto,
   ValidateCoalitionRespDto,
 } from "./coalitionApi.js";
+import { useDialogFocusTrap } from "./CountryCombobox.js";
 import { DeterrenceAndSweepPanel } from "./DeterrenceAndSweepPanel.js";
 import type { DoctrinePreset } from "./forceBranchCatalog.js";
 import { StepActorsPanel } from "./StepActorsPanel.js";
@@ -60,30 +61,24 @@ export interface CommandDrilldownModalsProps {
 }
 
 export function CommandDrilldownModals(p: CommandDrilldownModalsProps): React.JSX.Element | null {
-  useEffect(() => {
-    if (p.activeModal === "NONE") return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") p.onClose();
-    };
-    globalThis.addEventListener("keydown", onKey);
-    return () => globalThis.removeEventListener("keydown", onKey);
-  }, [p.activeModal, p.onClose]);
+  const dlgRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(p.activeModal !== "NONE", p.onClose, dlgRef);
 
   if (p.activeModal === "NONE") return null;
 
   const title =
     p.activeModal === "ACTORS"
-      ? "171 SOVEREIGN STATES, FLASHPOINTS & COALITION MATRIX"
+      ? "All 171 Sovereign Countries, Flashpoints & Alliances"
       : p.activeModal === "FORCES"
-        ? "4-BRANCH & 20-CLASS MILITARY FORCE COMMITMENT MATRIX"
-        : "COMPLETE DETERRENCE, SENSITIVITY TORNADO & LEMPERT RDM MATRIX";
+        ? "4-Branch & 20-Class Military Force Commitment Matrix"
+        : "Deterrence Escalation, Sensitivity Tornado & RDM Matrix";
 
   return (
-    <div className="wg-modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="wg-drawer-panel" style={{ width: "min(1160px, 96vw)" }}>
+    <div className="wg-modal-backdrop" onClick={p.onClose} role="presentation">
+      <div ref={dlgRef} tabIndex={-1} className="wg-drawer-panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} style={{ width: "min(1160px, 96vw)" }}>
         <div className="wg-sec-hdr">
           <strong>{title}</strong>
-          <button type="button" className="wg-btn" onClick={p.onClose}>Close &amp; Return to Command Center</button>
+          <button type="button" className="wg-btn" onClick={p.onClose}>Close &amp; return to Command Center</button>
         </div>
 
         {p.activeModal === "ACTORS" && (

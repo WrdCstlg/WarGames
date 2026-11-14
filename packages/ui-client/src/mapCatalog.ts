@@ -1,6 +1,6 @@
 import type { BasemapStyle } from "./wargameClient.js";
 
-export type BasemapFamily = "C4ISR" | "IMAGERY" | "TOPO" | "NAVAL" | "DAYLIGHT" | "OFFLINE";
+export type BasemapFamily = "OFFLINE" | "C4ISR" | "IMAGERY" | "TOPO" | "NAVAL" | "DAYLIGHT";
 
 export interface BasemapDescriptor {
   readonly id: BasemapStyle;
@@ -15,22 +15,22 @@ export interface BasemapDescriptor {
 }
 
 export const BASEMAP_CATALOG: readonly BasemapDescriptor[] = [
-  { id: "DARK", shortLabel: "C4ISR Dark", fullLabel: "C4ISR Dark Matter @2x (Night Command)", family: "C4ISR", maxNativeZoom: 18, bgHex: "#06101a", tileClass: "wg-tile", defaultLabelsOn: false, attribution: "CARTO / OpenStreetMap" },
-  { id: "DARK_CLEAN", shortLabel: "Dark No-Lbl", fullLabel: "C4ISR Tactical Dark (No Labels @2x)", family: "C4ISR", maxNativeZoom: 18, bgHex: "#050d15", tileClass: "wg-tile", defaultLabelsOn: false, attribution: "CARTO / OpenStreetMap" },
+  { id: "VECTOR", shortLabel: "Offline Atlas", fullLabel: "Offline Global Sovereign Atlas (Natural Earth CC0)", family: "OFFLINE", maxNativeZoom: 16, bgHex: "#06111c", tileClass: "wg-tile", defaultLabelsOn: false, attribution: "Natural Earth 1:110m (Public Domain CC0)" },
+  { id: "DARK", shortLabel: "Dark Gray", fullLabel: "C4ISR Dark Gray Canvas + Borders", family: "C4ISR", maxNativeZoom: 16, bgHex: "#0a1118", tileClass: "wg-tile", defaultLabelsOn: true, attribution: "Esri, HERE, Garmin, OpenStreetMap" },
+  { id: "DARK_CLEAN", shortLabel: "Dark Clean", fullLabel: "C4ISR Dark Gray Base (No Labels)", family: "C4ISR", maxNativeZoom: 16, bgHex: "#091017", tileClass: "wg-tile", defaultLabelsOn: false, attribution: "Esri, HERE, Garmin, OpenStreetMap" },
   { id: "ESRI_SAT", shortLabel: "Satellite", fullLabel: "Satellite Reconnaissance (World Imagery)", family: "IMAGERY", maxNativeZoom: 17, bgHex: "#050d16", tileClass: "wg-tile wg-tile-sat", defaultLabelsOn: true, attribution: "Esri, Maxar, Earthstar Geographics" },
   { id: "EOX_S2", shortLabel: "Sentinel-2", fullLabel: "ESA Copernicus Sentinel-2 Cloudless (10m)", family: "IMAGERY", maxNativeZoom: 14, bgHex: "#050d16", tileClass: "wg-tile wg-tile-sat", defaultLabelsOn: true, attribution: "EOX / Copernicus Sentinel CC-BY 4.0" },
   { id: "OPENTOPO", shortLabel: "Mil Topo", fullLabel: "Military Topographic Contours (SRTM DEM)", family: "TOPO", maxNativeZoom: 16, bgHex: "#0a141e", tileClass: "wg-tile wg-tile-topo-tac", defaultLabelsOn: false, attribution: "OpenTopoMap (CC-BY-SA) / SRTM" },
   { id: "ESRI_TOPO", shortLabel: "Shaded Topo", fullLabel: "World Shaded Topographic Relief", family: "TOPO", maxNativeZoom: 17, bgHex: "#0d1721", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "Esri, USGS, NOAA, Garmin" },
   { id: "USGS_TOPO", shortLabel: "USGS Topo", fullLabel: "USGS National Map Hydro & Contours", family: "TOPO", maxNativeZoom: 16, bgHex: "#0d1721", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "USGS The National Map (Public Domain)" },
   { id: "ESRI_OCEAN", shortLabel: "Bathymetry", fullLabel: "Naval Ocean Bathymetry & Seafloor Relief", family: "NAVAL", maxNativeZoom: 13, bgHex: "#071829", tileClass: "wg-tile wg-tile-ocean", defaultLabelsOn: true, attribution: "Esri, GEBCO, NOAA, NatGeo" },
-  { id: "CARTO_VOYAGER", shortLabel: "Voyager @2x", fullLabel: "Operational Voyager Terrain & Roads (@2x)", family: "DAYLIGHT", maxNativeZoom: 18, bgHex: "#0e1b26", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "CARTO / OpenStreetMap" },
-  { id: "CARTO_LIGHT", shortLabel: "Academic @2x", fullLabel: "Academic Daylight Positron (@2x)", family: "DAYLIGHT", maxNativeZoom: 18, bgHex: "#13202d", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "CARTO / OpenStreetMap" },
+  { id: "ESRI_STREET", shortLabel: "Ops Street", fullLabel: "Operational World Street & Infrastructure", family: "DAYLIGHT", maxNativeZoom: 17, bgHex: "#0e1b26", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "Esri, HERE, Garmin, USGS" },
+  { id: "ESRI_LIGHT", shortLabel: "Light Gray", fullLabel: "Academic Daylight Gray Canvas", family: "DAYLIGHT", maxNativeZoom: 16, bgHex: "#13202d", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: true, attribution: "Esri, HERE, Garmin, OpenStreetMap" },
   { id: "OSM", shortLabel: "OSM Infra", fullLabel: "OpenStreetMap Infrastructure & Rail", family: "DAYLIGHT", maxNativeZoom: 18, bgHex: "#0b1520", tileClass: "wg-tile wg-tile-day", defaultLabelsOn: false, attribution: "OpenStreetMap contributors (ODbL)" },
-  { id: "VECTOR", shortLabel: "Offline Atlas", fullLabel: "Air-Gapped Natural Earth 176-State Vector", family: "OFFLINE", maxNativeZoom: 16, bgHex: "#06111c", tileClass: "wg-tile", defaultLabelsOn: false, attribution: "Natural Earth 1:110m (Public Domain CC0)" },
 ] as const;
 
 export const QUICK_BASEMAP_IDS: readonly BasemapStyle[] = [
-  "DARK", "ESRI_SAT", "OPENTOPO", "ESRI_OCEAN", "CARTO_VOYAGER", "VECTOR",
+  "VECTOR", "DARK", "ESRI_SAT", "OPENTOPO", "ESRI_OCEAN", "ESRI_LIGHT",
 ];
 
 export interface MapOverlayToggles {
@@ -49,7 +49,7 @@ export const DEFAULT_MAP_OVERLAYS: MapOverlayToggles = {
   hillshade: false,
   nauticalSeamarks: false,
   sovereigntyBorders: true,
-  logisticsArcs: true,
+  logisticsArcs: false,
   chokepoints: true,
   graticuleGrid: true,
   miniMap: true,
@@ -111,19 +111,29 @@ export function getBasemapMeta(id: BasemapStyle): BasemapDescriptor {
 export function buildBasemapTileUrl(id: BasemapStyle, z: number, x: number, y: number): string {
   const sb = ["a", "b", "c"][(x + y) % 3] ?? "a";
   switch (id) {
-    case "DARK": return `https://${sb}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`;
-    case "DARK_CLEAN": return `https://${sb}.basemaps.cartocdn.com/dark_nolabels/${z}/${x}/${y}@2x.png`;
+    case "VECTOR": return "";
+    case "DARK":
+    case "DARK_CLEAN": return `https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
     case "ESRI_SAT": return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
     case "EOX_S2": return `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${z}/${y}/${x}.jpg`;
     case "OPENTOPO": return `https://${sb}.tile.opentopomap.org/${z}/${x}/${y}.png`;
     case "ESRI_TOPO": return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
     case "USGS_TOPO": return `https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/${z}/${y}/${x}`;
     case "ESRI_OCEAN": return `https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/${z}/${y}/${x}`;
-    case "CARTO_VOYAGER": return `https://${sb}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`;
-    case "CARTO_LIGHT": return `https://${sb}.basemaps.cartocdn.com/light_all/${z}/${x}/${y}@2x.png`;
+    case "ESRI_STREET": return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+    case "ESRI_LIGHT": return `https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
     case "OSM": return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-    case "VECTOR": return "";
   }
+}
+
+export function buildLabelOverlayUrl(basemap: BasemapStyle, z: number, x: number, y: number): string {
+  if (basemap === "DARK" || basemap === "DARK_CLEAN" || basemap === "VECTOR") {
+    return `https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${y}/${x}`;
+  }
+  if (basemap === "ESRI_LIGHT") {
+    return `https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/${z}/${y}/${x}`;
+  }
+  return `https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`;
 }
 
 export function computeTileGrid(

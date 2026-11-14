@@ -34,7 +34,7 @@ export function TacticalCopView({ role }: { readonly role: SessionRoleName }): R
   const [salvo, setSalvo] = useState(6);
   const [deployTpl, setDeployTpl] = useState("blue_af_f35");
   const [mode, setMode] = useState<MapMode>("SELECT");
-  const [basemap, setBasemap] = useState<BasemapStyle>("DARK");
+  const [basemap, setBasemap] = useState<BasemapStyle>("VECTOR");
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [aiOpfor, setAiOpfor] = useState(true);

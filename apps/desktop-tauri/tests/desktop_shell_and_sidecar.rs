@@ -153,7 +153,6 @@ fn multi_domain_cartography_img_src_csp_allowlist_and_atlas_hold() {
         .expect("img-src directive present");
 
     let required_tile_hosts = [
-        "https://*.basemaps.cartocdn.com",
         "https://tile.openstreetmap.org",
         "https://server.arcgisonline.com",
         "https://services.arcgisonline.com",
@@ -162,6 +161,10 @@ fn multi_domain_cartography_img_src_csp_allowlist_and_atlas_hold() {
         "https://basemap.nationalmap.gov",
         "https://tiles.openseamap.org",
     ];
+    assert!(
+        !img_directive.contains("cartocdn.com"),
+        "watermarked keyless CARTO origin must remain removed under D-033: {img_directive}"
+    );
     for host in required_tile_hosts {
         assert!(
             img_directive.split_whitespace().any(|tok| tok == host),

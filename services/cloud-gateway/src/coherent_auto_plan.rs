@@ -1,4 +1,4 @@
-//! Coherent Multi-Axis Scenario Auto-Select Solver (`D-031` / `GW-T18`).
+//! Coherent Multi-Axis Scenario Auto-Select Solver (`D-031` / `D-033` / `UX-T03`).
 
 use crate::security_competition::{
     resolve_dyad_security_competition_and_posture, ResolvedTheaterPostureResp,
@@ -10,11 +10,18 @@ use polemos_schemas::{
 };
 use serde::{Deserialize, Serialize};
 use sim_geodesy::{Wgs84Coord, Wgs84GeodesicSolver};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "coherent_force_doctrine.rs"]
 mod coherent_force_doctrine;
 use coherent_force_doctrine::{classify_archetype, solve_side_shares};
+
+#[path = "coherent_party_completion.rs"]
+mod coherent_party_completion;
+use coherent_party_completion::{
+    are_defense_allies, canonical_side_seed_key, complete_parties_around_pins, normalize_iso_list,
+    rank_peer_rivals,
+};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CoherentAutoPlanReq {
@@ -22,6 +29,8 @@ pub struct CoherentAutoPlanReq {
     pub as_of_year: Option<u16>,
     pub focus_iso3: String,
     pub auto_belligerents: bool,
+    #[serde(default)]
+    pub complete_allies: bool,
     #[serde(default)]
     pub current_side_a: Vec<String>,
     #[serde(default)]
@@ -56,25 +65,6 @@ pub struct CoherentAutoPlanResp {
     pub master_seed: u64,
     pub session_purpose: SessionPurposeKind,
     pub rationale_bullets: Vec<String>,
-}
-
-fn are_defense_allies(snap: &FrozenForceSnapshot, iso_a: &str, iso_b: &str) -> bool {
-    if snap.alliance_hints.iter().any(|h| {
-        h.defense_pact
-            && ((h.iso3_a == iso_a && h.iso3_b == iso_b)
-                || (h.iso3_a == iso_b && h.iso3_b == iso_a))
-    }) {
-        return true;
-    }
-    let ga = snap
-        .countries
-        .get(iso_a)
-        .and_then(|c| c.deterrence_posture.umbrella_guarantor_iso3.as_deref());
-    let gb = snap
-        .countries
-        .get(iso_b)
-        .and_then(|c| c.deterrence_posture.umbrella_guarantor_iso3.as_deref());
-    ga.is_some() && ga == gb || ga == Some(iso_b) || gb == Some(iso_a)
 }
 
 fn solve_belligerents(
@@ -135,26 +125,8 @@ fn solve_belligerents(
 
     let f_cp = snap.countries.get(focus).expect("verified focus");
     let f_coord = Wgs84Coord::new(f_cp.capital_lat_deg, f_cp.capital_lon_deg, 0.0).expect("coord");
-    let f_mil = f_cp.military_capability.active_personnel.value.max(1.0);
-    let solver = Wgs84GeodesicSolver;
-    let mut ranked: Vec<(f64, String)> = snap
-        .countries
-        .values()
-        .filter(|c| c.iso3 != focus)
-        .filter_map(|c| {
-            let cc = Wgs84Coord::new(c.capital_lat_deg, c.capital_lon_deg, 0.0).ok()?;
-            let dk = solver.inverse_geodesic(f_coord, cc).distance_m / 1_000.0;
-            let c_mil = c.military_capability.active_personnel.value.max(1.0);
-            let parity = 1.0 / (1.0 + (f_mil / c_mil).ln().abs());
-            let non_ally = !are_defense_allies(snap, focus, &c.iso3);
-            let score = (if non_ally { 2.0 } else { 0.3 }) * parity * (3_500.0 / (dk + 350.0));
-            Some((score, c.iso3.clone()))
-        })
-        .collect();
-    ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let rival = ranked
-        .first()
-        .map_or_else(|| "RUS".to_string(), |r| r.1.clone());
+    let ranked = rank_peer_rivals(snap, focus, &BTreeSet::new());
+    let rival = ranked.first().cloned().unwrap_or_else(|| "RUS".to_string());
     let mut side_a = vec![focus.to_string()];
     for c in snap.countries.values() {
         if side_a.len() >= 2 {
@@ -162,17 +134,16 @@ fn solve_belligerents(
         }
         if c.iso3 != focus && c.iso3 != rival && are_defense_allies(snap, focus, &c.iso3) {
             if let Ok(cc) = Wgs84Coord::new(c.capital_lat_deg, c.capital_lon_deg, 0.0) {
-                if solver.inverse_geodesic(f_coord, cc).distance_m / 1_000.0 <= 3_400.0 {
+                if Wgs84GeodesicSolver.inverse_geodesic(f_coord, cc).distance_m / 1_000.0 <= 3_400.0
+                {
                     side_a.push(c.iso3.clone());
                 }
             }
         }
     }
     let neutral = ranked
-        .iter()
-        .map(|(_, iso)| iso)
-        .find(|iso| *iso != &rival && !side_a.contains(iso))
-        .cloned()
+        .into_iter()
+        .find(|iso| iso != &rival && !side_a.contains(iso))
         .into_iter()
         .collect();
     (
@@ -201,20 +172,39 @@ pub fn solve_coherent_auto_plan(
             format!("Unknown ISO3 `{focus}`"),
         ));
     }
+    let norm_a = normalize_iso_list(snap, &req.current_side_a)?;
+    let norm_b = normalize_iso_list(snap, &req.current_side_b)?;
+    let norm_n = normalize_iso_list(snap, &req.current_neutrals)?;
+
     let mut notes = Vec::new();
-    let (side_a, side_b, neutrals) = if req.auto_belligerents
-        || req.current_side_a.is_empty()
-        || req.current_side_b.is_empty()
+    let (side_a, side_b, neutrals) = if req.complete_allies
+        && (!norm_a.is_empty() || !norm_b.is_empty())
     {
+        let comp = complete_parties_around_pins(snap, &norm_a, &norm_b, &norm_n)?;
+        notes.push(comp.rationale);
+        (comp.side_a, comp.side_b, comp.neutrals)
+    } else if req.auto_belligerents {
         let (sa, sb, nn, note) = solve_belligerents(snap, &focus);
         notes.push(note);
         (sa, sb, nn)
     } else {
-        (
-            req.current_side_a.clone(),
-            req.current_side_b.clone(),
-            req.current_neutrals.clone(),
-        )
+        if norm_a.is_empty() || norm_b.is_empty() {
+            return Err((
+                "ROSTER_INCOMPLETE".to_string(),
+                "Both Side A and Side B require at least one country when party auto-select is paused.".to_string(),
+            ));
+        }
+        if norm_a.iter().any(|x| norm_b.contains(x)) {
+            return Err((
+                "COALITION_OVERLAP".to_string(),
+                "Side A and Side B cannot share the same country.".to_string(),
+            ));
+        }
+        let clean_n: Vec<String> = norm_n
+            .into_iter()
+            .filter(|x| !norm_a.contains(x) && !norm_b.contains(x))
+            .collect();
+        (norm_a, norm_b, clean_n)
     };
 
     let requested_th = if req.auto_theater || req.current_theater_ref.trim().is_empty() {
@@ -259,8 +249,11 @@ pub fn solve_coherent_auto_plan(
     let mc_runs = if has_det { 140 } else { 96 };
     let mut hash = 14_695_981_039_346_656_037_u64;
     let seed_key = format!(
-        "{}:{:?}:{:?}:{}",
-        snap.as_of_year, side_a, side_b, resolved.resolved_theater.id
+        "{}:{}:{}:{}",
+        snap.as_of_year,
+        canonical_side_seed_key(&side_a),
+        canonical_side_seed_key(&side_b),
+        resolved.resolved_theater.id
     );
     for b in seed_key.bytes() {
         hash ^= u64::from(b);

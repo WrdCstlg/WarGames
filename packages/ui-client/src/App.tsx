@@ -5,23 +5,33 @@ import { SESSION_ROLES, type SessionRoleName } from "./wargameClient.js";
 
 const CommandCenterView = lazy(() => import("./CommandCenterView.js"));
 
+const ROLE_VISIBILITY_LABELS: Readonly<Record<SessionRoleName, string>> = {
+  WhiteCellAdjudicator: "Ground truth: sees both sides",
+  BlueCommand: "Fog-of-war: Side A sensors only",
+  RedCommand: "Fog-of-war: Side B sensors only",
+  GreenNeutral: "Observer: read-only neutral view",
+};
+
 export function App(): React.JSX.Element {
   const symOk = useMemo(() => verifySymbologyInvariants(), []);
   const [role, setRole] = useState<SessionRoleName>("WhiteCellAdjudicator");
+  const [scenarioSummary, setScenarioSummary] = useState(
+    "United States + 2 vs Russia + 1 -- Baltic Sea & Suwalki Gap (auto) -- 2025 data",
+  );
 
   return (
     <div className="wg-app">
       <header className="wg-topbar">
         <div className="wg-brand">
-          <strong>POLEMOS // EXECUTIVE COMMAND CENTER &amp; GLOBAL WARGAME DASHBOARD</strong>
-          <span className="wg-sub">
-            Coherent Auto-Select | 12 Multi-Domain Maps &amp; GIS | 171 Sovereign Militaries | 24 Global Theaters (Core vs Periphery) | Live T+0 Unfolding | 2525E {symOk ? "OK" : "ERR"}
+          <strong>Polemos Command Center</strong>
+          <span className="wg-sub" aria-live="polite">
+            {scenarioSummary} {symOk ? "" : "(Symbology check warning)"}
           </span>
         </div>
 
         <div className="wg-controls">
           <label className="wg-inline-lbl">
-            <span>Command Role (Fog-of-War):</span>
+            <span>View role:</span>
             <select
               aria-label="Session Role"
               className="wg-select-sm"
@@ -35,13 +45,15 @@ export function App(): React.JSX.Element {
               ))}
             </select>
           </label>
-
-          <span className="wg-pill-ok">CONVENTIONAL ONLY // NO WMD</span>
+          <span className={role === "WhiteCellAdjudicator" ? "wg-role-badge wg-role-truth" : "wg-role-badge"}>
+            {ROLE_VISIBILITY_LABELS[role]}
+          </span>
+          <span className="wg-pill-ok">Conventional only (No WMD)</span>
         </div>
       </header>
 
-      <Suspense fallback={<div className="wg-empty">Loading Polemos Executive Command Center...</div>}>
-        <CommandCenterView role={role} />
+      <Suspense fallback={<div className="wg-empty">Loading Polemos Command Center...</div>}>
+        <CommandCenterView role={role} onScenarioSummaryChange={setScenarioSummary} />
       </Suspense>
     </div>
   );

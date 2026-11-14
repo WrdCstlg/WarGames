@@ -195,6 +195,11 @@ classDiagram
         <<Ring 3: services/cloud-gateway/src/coherent_auto_plan.rs>>
         +solve_coherent_auto_plan() CoherentAutoPlanResp
     }
+    class CoherentPartyCompletion {
+        <<Ring 3: services/cloud-gateway/src/coherent_party_completion.rs>>
+        +complete_parties_around_pins() CompletedParties
+        +canonical_side_seed_key() String
+    }
     class DesktopTauriShell {
         <<Ring 3: apps/desktop-tauri/src/lib.rs>>
         +polemos_asset_protocol_206()
@@ -209,7 +214,19 @@ classDiagram
     }
     class CommandCenterView {
         <<Ring 3: packages/ui-client/src/CommandCenterView.tsx>>
-        +Unified Setup Rail + Live T0 Unfolding COP + Outcomes Deck
+        +Phase-Aware Setup -> Run -> Analyze Dashboard (D-033)
+    }
+    class PartiesPickerPanel {
+        <<Ring 3: packages/ui-client/src/PartiesPickerPanel.tsx>>
+        +SG-1..SG-9 Safeguards + Union Alliances + Provenance Chips
+    }
+    class CountryCombobox {
+        <<Ring 3: packages/ui-client/src/CountryCombobox.tsx>>
+        +WAI-ARIA 1.2 Combobox + useDialogFocusTrap()
+    }
+    class RosterReducer {
+        <<Ring 3: packages/ui-client/src/rosterReducer.ts>>
+        +applyRosterAction(state, action) RosterState
     }
     class WargameStudioView {
         <<Ring 3: packages/ui-client/src/WargameStudioView.tsx>>
@@ -265,6 +282,7 @@ classDiagram
     CloudGatewayService "1" *-- "1" TheaterSeedBuilder : seeds 4 multi-domain theaters
     CoalitionGatewayApi "1" *-- "1" ReplicationPackageApi : mounts UC-5 replication
     CoalitionGatewayApi "1" --> "1" CoherentAutoPlanSolver : solves coherent multi-axis auto-plan
+    CoherentAutoPlanSolver "1" --> "1" CoherentPartyCompletion : SG-8 canonical seed & SG-9 ally pins
     CoherentAutoPlanSolver "1" --> "1" SecurityCompetitionResolver : calibrates Core vs Periphery lift
     CoalitionGatewayApi "1" --> "1" CoalitionCampaignEngine : runs campaign & sweep
     CoalitionCampaignEngine "1" --> "1" FrozenForceSnapshotStore : loads 171-state 2025/2021 snapshots
@@ -276,7 +294,10 @@ classDiagram
     WargameCampaignApi "1" --> "1" WargameSimulationEngine : radar FoW & AI ticks
     WargameSimulationEngine "1" --> "1" HtnDoctrinePlanner : conventional OPFOR orders
     DesktopTauriShell "1" --> "1" DeterministicWorldEcs : async IPC orchestration
-    UiClientShell "1" *-- "1" CommandCenterView : lazy chunk (D-031)
+    UiClientShell "1" *-- "1" CommandCenterView : lazy chunk (D-031 / D-033)
+    CommandCenterView "1" *-- "1" PartiesPickerPanel : Who is fighting? picker
+    PartiesPickerPanel "1" *-- "1..*" CountryCombobox : WAI-ARIA country search
+    PartiesPickerPanel "1" --> "1" RosterReducer : SG-1..SG-9 state machine
     CommandCenterView "1" *-- "1" WorldMapViewport : live T+0 unfolding geographic COP
     WorldMapViewport "1" --> "1" MultiDomainMapCatalog : resolves 12 basemaps & geodesic arcs
     WorldMapViewport "1" *-- "1" MapStrategicOverlays : renders sovereignty, LSG arcs & chokepoints

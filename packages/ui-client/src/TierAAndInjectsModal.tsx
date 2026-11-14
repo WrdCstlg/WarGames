@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import type { AggregateEquipmentClassName, CountryProfileDto, ForceInventoryDto, SourceConfidenceName } from "@polemos/schemas";
 import { EQUIPMENT_CLASSES, type VerifyLocalSourcesRespDto } from "./coalitionApi.js";
+import { useDialogFocusTrap } from "./CountryCombobox.js";
 import type { SessionRoleName } from "./wargameClient.js";
 
 export interface TierAAndInjectsModalProps {
@@ -74,12 +75,8 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
   const [injSide, setInjSide] = useState("SIDE_B");
   const [injReason, setInjReason] = useState("Seminar Turn 2 maritime logistics embargo inject");
 
-  useEffect(() => {
-    if (!p.open) return undefined;
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") p.onClose(); };
-    globalThis.addEventListener("keydown", onKey);
-    return () => globalThis.removeEventListener("keydown", onKey);
-  }, [p.open, p.onClose]);
+  const dlgRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(p.open, p.onClose, dlgRef);
 
   if (!p.open) return null;
 
@@ -103,8 +100,8 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
   };
 
   return (
-    <div className="wg-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wg-stage2-modal-hdr">
-      <div className="wg-modal" style={{ maxWidth: 780, maxHeight: "88vh", overflowY: "auto" }}>
+    <div className="wg-modal-backdrop" onClick={p.onClose} role="presentation">
+      <div ref={dlgRef} tabIndex={-1} className="wg-modal" role="dialog" aria-modal="true" aria-labelledby="wg-stage2-modal-hdr" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 780, maxHeight: "88vh", overflowY: "auto" }}>
         <div className="wg-sec-hdr">
           <span id="wg-stage2-modal-hdr">STAGE 2 // GUIDED TIER A BUILDER, CSV IMPORT, TIER L VERIFIER &amp; INJECTS</span>
           <button type="button" className="wg-btn-xs" onClick={p.onClose}>CLOSE [ESC]</button>

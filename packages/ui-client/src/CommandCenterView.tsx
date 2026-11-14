@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import type { AggregateEquipmentClassName } from "@polemos/schemas";
 import { AcademicDrawerModal, downloadStudioBlob } from "./AcademicDrawerModal.js";
 import { fetchReplicationPackage, postReplicateRun } from "./coalitionApi.js";
@@ -11,31 +11,45 @@ import type { DoctrinePreset } from "./forceBranchCatalog.js";
 import { useCommandCenterController } from "./useCommandCenterController.js";
 import type { SessionRoleName } from "./wargameClient.js";
 
-export function CommandCenterView({ role }: { readonly role: SessionRoleName }): React.JSX.Element {
-  const c = useCommandCenterController(role);
+export interface CommandCenterViewProps {
+  readonly role: SessionRoleName;
+  readonly onScenarioSummaryChange?: (summary: string) => void;
+}
 
-  const assignSide = (iso3: string, t: "A" | "B" | "N" | "NONE") => {
-    c.dispatchRoster({ type: "ASSIGN_SIDE", iso3, target: t });
-  };
+export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCenterViewProps): React.JSX.Element {
+  const c = useCommandCenterController(role);
+  const knownIso3 = new Set((c.listData?.countries ?? []).map((ct) => ct.iso3));
+  const rosterIncomplete = c.roster.rosterErrorCode === "ROSTER_INCOMPLETE" || c.sideA.length === 0 || c.sideB.length === 0;
+  const launchBlockedReason =
+    c.sideA.length === 0 && c.sideB.length === 0
+      ? "Both sides need at least one country"
+      : c.sideA.length === 0
+        ? "Side A needs at least one country"
+        : c.sideB.length === 0
+          ? "Side B needs at least one country"
+          : null;
+
+  useEffect(() => {
+    onScenarioSummaryChange?.(c.scenarioSummary);
+  }, [c.scenarioSummary, onScenarioSummaryChange]);
 
   return (
     <div className="wg-studio-shell">
-      <div className="wg-toast">{c.toast}</div>
-      <div className="wg-cmd-grid">
+      <div className="wg-toast" role="status" aria-live="polite">{c.toast}</div>
+      <div className={c.unfoldPhase === "HORIZON_COMPLETE" && c.hasLaunchedInSession ? "wg-cmd-grid wg-cmd-grid-analyze" : "wg-cmd-grid"}>
         <CommandSetupRail
+          roster={c.roster} dispatchRoster={c.dispatchRoster}
           asOfYear={c.asOfYear} availableYears={c.listData?.available_years ?? [2025, 2021]}
           countries={c.listData?.countries ?? []} flashpoints={c.listData?.flashpoint_dyads ?? []}
+          allianceHints={c.listData?.alliance_hints ?? []}
           globalTheaters={c.catalog?.global_theaters ?? c.catalog?.theaters ?? []} detailsByIso3={c.detailsMap}
-          focusIso3={c.focusIso3} sideA={c.sideA} sideB={c.sideB} neutrals={c.neutrals}
           theaterRef={c.theaterRef} theaterArchetype={c.theaterArchetype} resolvedPosture={c.resolvedPosture}
-          sideAShares={c.sideAShares} sideBShares={c.sideBShares} autoBelligerents={c.autoBelligerents}
+          sideAShares={c.sideAShares} sideBShares={c.sideBShares}
           autoTheater={c.autoTheater} autoBranches={c.autoBranches} autoRunParams={c.autoRunParams}
           rationaleBullets={c.rationaleBullets} horizonTicks={c.horizonTicks} mcRuns={c.mcRuns}
           masterSeed={c.masterSeed} extendedUmbrella={c.extendedUmbrella} purpose={c.purpose}
-          onAutoSolveAll={() => { c.dispatchRoster({ type: "ENABLE_AUTO_BELLIGERENTS" }); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
-          onFocusIso3Change={(iso) => { c.dispatchRoster({ type: "SET_FOCUS_ISO3", iso3: iso }); c.setInspectedIso3(iso); }}
-          onYearChange={c.setAsOfYear} onToggleAutoBelligerents={() => c.dispatchRoster({ type: "TOGGLE_AUTO_BELLIGERENTS" })}
-          onApplyPreset={c.applyPreset} onSwapSides={() => c.dispatchRoster({ type: "SWAP_SIDES" })}
+          onAutoSolveAll={() => { c.dispatchRoster({ type: "REQUEST_AUTO_SOLVE_ALL" }); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
+          onYearChange={c.setAsOfYear}
           onOpenActorsModal={() => c.setActiveModal("ACTORS")}
           onToggleAutoTheater={() => c.setAutoTheater((v) => !v)}
           onTheaterRefChange={(r) => { c.setTheaterRef(r); c.setAutoTheater(r === "auto_security_competition"); }}
@@ -52,7 +66,10 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
         />
 
         <CommandLaunchAndMapDeck
-          role={role} cop={c.cop} catalog={c.catalog} landPolys={c.landPolys}
+          role={role} hasLaunchedInSession={c.hasLaunchedInSession}
+          {...(c.standbyNotice ? { standbyNotice: c.standbyNotice } : {})}
+          launchBlockedReason={launchBlockedReason}
+          cop={c.cop} catalog={c.catalog} landPolys={c.landPolys}
           coalition={{
             sideA: c.sideA,
             sideB: c.sideB,
@@ -72,12 +89,12 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
           onBasemapChange={c.setBasemap} onModeChange={c.setMapMode} onSelectUnit={c.setSelUnitId} onSelectTrack={c.setSelTrkId}
           onSkuChange={c.setSku} onSalvoChange={c.setSalvo} onDeployTplChange={c.setDeployTpl}
           onFireSalvo={() => { if (!c.selUnit || !c.selTrkId) return; const wpn = c.catalog?.weapons.find((w) => w.sku === c.sku); void c.sendOrd("ENG", "EngageOrder", { target_track_or_node_id: c.selTrkId, munition_sku_id: c.sku, salvo_count: c.salvo, max_range_m: wpn?.max_range_m ?? 180000 }).then(() => c.refreshCop(false)); }}
-          onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`RING 1A REJECTED: ${e instanceof Error ? e.message : String(e)}`)); }}
+          onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`Ring 1A rejected WMD: ${e instanceof Error ? e.message : String(e)}`)); }}
           onMapAction={(la, lo) => { const p = c.mapMode === "DEPLOY" ? c.postDeploy(c.gw, role, c.deployTpl, Number(la.toFixed(4)), Number(lo.toFixed(4))) : c.sendOrd("MOV", "MoveOrder", { waypoints: [{ lat_deg: Number(la.toFixed(4)), lon_deg: Number(lo.toFixed(4)), alt_m: c.selUnit?.alt_m ?? 0 }], speed_limit_mps: c.selUnit?.max_speed_mps ?? 20, domain: c.selUnit?.domain ?? "Land" }); void p.then(() => { c.setMapMode("SELECT"); return c.refreshCop(false); }).catch((e) => c.setToast(String(e))); }}
         />
 
         <CommandOutcomesDeck
-          role={role} busy={c.busy} resolvedPosture={c.resolvedPosture} validation={c.validation}
+          role={role} busy={c.busy} rosterIncomplete={rosterIncomplete} resolvedPosture={c.resolvedPosture} validation={c.validation}
           run={c.run} repVerify={c.repVerify} unfoldHistory={c.unfoldHistory}
           onValidate={() => void c.handleValidate()} onOpenOutcomesModal={() => c.setActiveModal("OUTCOMES")}
           onOpenSourcesDrawer={() => c.setDrawerOpen(true)} onOpenInjectsModal={() => c.setGuidedOpen(true)}
@@ -96,8 +113,9 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
         purpose={c.purpose} masterSeed={c.masterSeed} mcRuns={c.mcRuns} extendedUmbrella={c.extendedUmbrella}
         validation={c.validation} run={c.run} busy={c.busy} onClose={() => c.setActiveModal("NONE")}
         onYearChange={c.setAsOfYear} onApplyPreset={c.applyPreset}
-        onApplyBloc={(m, t) => c.dispatchRoster({ type: "APPLY_BLOC", members: m, target: t, knownIso3: new Set((c.listData?.countries ?? []).map((x2) => x2.iso3)) })}
-        onAssignSide={assignSide} onSwapSides={() => c.dispatchRoster({ type: "SWAP_SIDES" })}
+        onApplyBloc={(m, t) => c.dispatchRoster({ type: "ADD_BLOC", side: t, members: m, knownIso3 })}
+        onAssignSide={(iso3, target) => c.dispatchRoster({ type: "ASSIGN_SIDE", iso3, target, knownIso3 })}
+        onSwapSides={() => c.dispatchRoster({ type: "SWAP_SIDES" })}
         onInspectCountry={c.setInspectedIso3} onOpenSourcesDrawer={() => c.setDrawerOpen(true)}
         onApplyDoctrine={(dp, t) => { c.setAutoBranches({ GroundForces: false, AirForce: false, NavalForces: false, JointEnablers: false }); if (t !== "B") c.setSideAShares(dp.shareByClass); if (t !== "A") c.setSideBShares(dp.shareByClass); }}
         onSetBranchShare={(s, br, sh) => { c.setAutoBranches((p) => ({ ...p, [br]: false })); if (s === "A") c.setSideAShares((p) => setManualBranchShares(p, br, sh)); else c.setSideBShares((p) => setManualBranchShares(p, br, sh)); }}

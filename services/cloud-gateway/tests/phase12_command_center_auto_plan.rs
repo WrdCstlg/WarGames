@@ -94,6 +94,7 @@ async fn phase12_coherent_auto_plan_and_t0_live_unfolding_work_end_to_end() {
                     as_of_year: Some(2025),
                     focus_iso3: focus.to_string(),
                     auto_belligerents: true,
+                    complete_allies: false,
                     current_side_a: vec![],
                     current_side_b: vec![],
                     current_neutrals: vec![],

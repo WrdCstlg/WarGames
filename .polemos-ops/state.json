@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 11: Guided 4-Step Wargame Studio, 171 Sovereign States, 16 OSINT Sources & 24 Global Core/Periphery Theaters",
-  "active_task": "GW-T17",
-  "resumption_checkpoint": "Completed GW-T13..GW-T17 (D-027..D-030): 20-class 4-branch force taxonomy, 171 sovereign states & 16 OSINT sources, 24 global theaters with Core Security Competition vs Periphery Expeditionary mechanics, and Unified 4-Step Guided Wargame Studio.",
-  "updated_at": "2026-11-14T02:35:00-05:00",
+  "active_phase": "Phase 14: Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center",
+  "active_task": "UX-T07",
+  "resumption_checkpoint": "Completed UX-T01 (054cef7 BP) and UX-T02..UX-T07 (D-033 BC): Who is fighting? party picker, SG-1..SG-9 safeguards, Offline Atlas default + content-verified Esri tiles, map unit clustering, session standby isolation, readable sans typography, and WCAG 2.1 AA focus/toggle compliance.",
+  "updated_at": "2026-11-14T14:20:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -298,21 +298,70 @@
       "phase": "Phase 13",
       "title": "Global Natural Earth 1:110m CC0 Vector Atlas, Live 16-Endpoint Tile Verification & Tauri HTTPS CSP Allowlist",
       "status": "DONE",
-      "commit_sha": "WORKING_TREE"
+      "commit_sha": "051de45"
     },
     {
       "id": "GW-T22",
       "phase": "Phase 13",
       "title": "12-Basemap Multi-Domain Cartography Engine, Stacked Raster Overlays & Wargaming GIS Overlay Pack",
       "status": "DONE",
-      "commit_sha": "WORKING_TREE"
+      "commit_sha": "051de45"
     },
     {
       "id": "GW-T23",
       "phase": "Phase 13",
       "title": "Phase 13 CSP Mutation Proof, Monotonic D-H13 Ratchets, Release Rebuild & Clean-Tree Lock",
       "status": "DONE",
-      "commit_sha": "WORKING_TREE"
+      "commit_sha": "051de45"
+    },
+    {
+      "id": "UX-T01",
+      "phase": "Phase 14",
+      "title": "BP Pure Extraction of Inline Roster State Transitions into rosterReducer.ts",
+      "status": "DONE",
+      "commit_sha": "054cef7"
+    },
+    {
+      "id": "UX-T02",
+      "phase": "Phase 14",
+      "title": "BC Parties Picker (Who is fighting?), WAI-ARIA Combobox, Union Alliances & SG-1..SG-7/SG-9 Safeguards",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T03",
+      "phase": "Phase 14",
+      "title": "BC Backend ROSTER_INCOMPLETE (SG-5), Order-Independent Seed (SG-8) & Pin-Preserving Ally Completion (SG-9)",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T04",
+      "phase": "Phase 14",
+      "title": "BC Offline Atlas Default, Esri Keyless Replacement of CARTO Watermarks & Content-Aware Tile Verifier",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T05",
+      "phase": "Phase 14",
+      "title": "BC Phase-Aware Layout (Setup -> Run -> Analyze), Sans Typography, Plain Language & Live Scenario Header",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T06",
+      "phase": "Phase 14",
+      "title": "BC Map Unit Clustering (< z8), Hover/Selection Labels (< z9) & Session Standby Isolation",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T07",
+      "phase": "Phase 14",
+      "title": "BC WCAG 2.1 AA Toggle aria-pressed, Live Status Toast & Dialog Focus Trapping",
+      "status": "DONE",
+      "commit_sha": "HEAD"
     }
   ],
   "milestones": [
@@ -329,7 +378,8 @@
     { "phase": "Phase 10", "title": "Native C4ISR Desktop Shell, Ring 1B Coalition Formations, Dynamic Any-Dyad Theaters & Guided Tier A Builder", "status": "DONE" },
     { "phase": "Phase 11", "title": "Guided 4-Step Wargame Studio, 171 Sovereign States, 16 OSINT Sources & 24 Global Core/Periphery Theaters", "status": "DONE" },
     { "phase": "Phase 12", "title": "Unified Executive Command Center Dashboard, Live T+0 Unfolding & Coherent Multi-Axis Auto-Select", "status": "DONE" },
-    { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" }
+    { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" },
+    { "phase": "Phase 14", "title": "Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center", "status": "DONE" }
   ],
   "personas": [
     {

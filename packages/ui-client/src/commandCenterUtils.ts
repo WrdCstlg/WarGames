@@ -1,6 +1,7 @@
 import type {
   AggregateEquipmentClassName,
   CoalitionSideSpecDto,
+  CountryProfileDto,
   ServiceBranchKindName,
 } from "@polemos/schemas";
 import { buildAnalystSv } from "./AcademicDrawerModal.js";
@@ -13,7 +14,7 @@ import type { UnfoldTickSample } from "./CommandOutcomesDeck.js";
 import type { BranchAutoLocks } from "./CommandSetupRail.js";
 import { SERVICE_BRANCH_CATALOG } from "./forceBranchCatalog.js";
 import type { ForceShareMap } from "./StepForcesPanel.js";
-import type { CopResponseData, SessionRoleName } from "./wargameClient.js";
+import type { CopResponseData, SessionRoleName, TheaterDescriptorDto } from "./wargameClient.js";
 
 export const ALL_BRANCHES_AUTO: BranchAutoLocks = {
   GroundForces: true,
@@ -110,7 +111,61 @@ export async function buildCoalitionSidesPayload(
   ];
 }
 
+export const ARCHETYPE_LABELS: Readonly<Record<string, string>> = {
+  CONTINENTAL_COMBINED_ARMS: "Continental combined arms",
+  MARITIME_ARCHIPELAGIC_STRIKE: "Maritime & archipelagic strike",
+  EXPEDITIONARY_LITTORAL_POWER_PROJECTION: "Expeditionary power projection",
+  HIGH_ALTITUDE_MOUNTAIN_ATTRITION: "Mountain & high-altitude defense",
+  INTEGRATED_AIR_MISSILE_SHIELD: "Integrated air & missile defense",
+};
+
+export function formatPlainArchetype(raw: string): string {
+  return ARCHETYPE_LABELS[raw] ?? raw.toLowerCase().replace(/_/g, " ");
+}
+
 export function summarizeAutoPlanToast(plan: CoherentAutoPlanRespDto): string {
-  const post = plan.resolved_posture.posture === "CoreSecurityCompetition" ? "CORE" : "PERIPHERY";
-  return `Coherent Auto-Select [${post}]: ${plan.side_a_iso3.join("+")} vs ${plan.side_b_iso3.join("+")} in ${plan.resolved_posture.resolved_theater.name} (${plan.theater_domain_archetype}).`;
+  const post = plan.resolved_posture.posture === "CoreSecurityCompetition" ? "Core region" : "Periphery expeditionary";
+  return `Auto-select updated (${post}): ${plan.side_a_iso3.join("+")} vs ${plan.side_b_iso3.join("+")} in ${plan.resolved_posture.resolved_theater.name}.`;
+}
+
+export function formatLiveScenarioSummary(
+  sideA: readonly string[],
+  sideB: readonly string[],
+  countries: readonly CountryProfileDto[],
+  theaterName: string | undefined,
+  autoTheater: boolean,
+  asOfYear: number,
+  runId?: string,
+): string {
+  const byIso = new Map(countries.map((c) => [c.iso3, c.name]));
+  const fmtSide = (list: readonly string[], fallback: string) => {
+    if (list.length === 0) return fallback;
+    const lead = byIso.get(list[0]!) ?? list[0]!;
+    return list.length > 1 ? `${lead} + ${list.length - 1}` : lead;
+  };
+  const th = theaterName ? `${theaterName}${autoTheater ? " (auto)" : ""}` : "Select parties";
+  const runTag = runId ? ` -- Run ${runId}` : "";
+  return `${fmtSide(sideA, "No Side A")} vs ${fmtSide(sideB, "No Side B")} -- ${th} -- ${asOfYear === 2021 ? "2021 backcast" : `${asOfYear} data`}${runTag}`;
+}
+
+export function buildStandbyPreviewCop(
+  role: SessionRoleName,
+  theater: TheaterDescriptorDto | undefined,
+): CopResponseData | null {
+  if (!theater) return null;
+  return {
+    run_id: "standby-preview",
+    tick_index: 0,
+    role,
+    filter_mode: role === "WhiteCellAdjudicator" ? "WhiteCellGroundTruth" : "FactionSensorFiltered",
+    state_sha256_hex: "0".repeat(64),
+    theater,
+    own_units: [],
+    ...(role === "WhiteCellAdjudicator" ? { truth_units: [] } : {}),
+    sensor_tracks: [],
+    bda_feed: [],
+    recent_salvos: [],
+    own_losses: 0,
+    confirmed_enemy_kills: 0,
+  };
 }

@@ -72,6 +72,7 @@ export function MapHudControls(p: MapHudControlsProps): React.JSX.Element {
             <button
               key={id}
               type="button"
+              aria-pressed={p.basemap === id}
               className={p.basemap === id ? "wg-chip wg-chip-on" : "wg-chip"}
               title={bm.fullLabel}
               onClick={() => p.onSelectBasemap(id)}
@@ -105,6 +106,7 @@ export function MapHudControls(p: MapHudControlsProps): React.JSX.Element {
 
         <button
           type="button"
+          aria-pressed={p.rulerActive}
           className={p.rulerActive ? "wg-chip wg-chip-on" : "wg-chip"}
           title="Geodesic 2-click range and bearing ruler (km, nm, azimuth)"
           onClick={p.onToggleRuler}

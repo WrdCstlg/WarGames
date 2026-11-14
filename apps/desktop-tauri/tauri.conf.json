@@ -35,7 +35,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost; img-src 'self' polemos-asset: data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://server.arcgisonline.com https://services.arcgisonline.com https://tiles.maps.eox.at https://*.tile.opentopomap.org https://basemap.nationalmap.gov https://tiles.openseamap.org; style-src 'self' 'unsafe-inline'; connect-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost http://127.0.0.1:18088 ws://127.0.0.1:18088 http://127.0.0.1:8080 ws://127.0.0.1:8080; object-src 'none'; base-uri 'self'"
+      "csp": "default-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost; img-src 'self' polemos-asset: data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://services.arcgisonline.com https://tiles.maps.eox.at https://*.tile.opentopomap.org https://basemap.nationalmap.gov https://tiles.openseamap.org; style-src 'self' 'unsafe-inline'; connect-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost http://127.0.0.1:18088 ws://127.0.0.1:18088 http://127.0.0.1:8080 ws://127.0.0.1:8080; object-src 'none'; base-uri 'self'"
     }
   },
   "bundle": {

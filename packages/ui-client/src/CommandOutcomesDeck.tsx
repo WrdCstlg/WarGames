@@ -19,6 +19,7 @@ export interface UnfoldTickSample {
 export interface CommandOutcomesDeckProps {
   readonly role: SessionRoleName;
   readonly busy: boolean;
+  readonly rosterIncomplete: boolean;
   readonly resolvedPosture: ResolvedTheaterPostureRespDto | null;
   readonly validation: ValidateCoalitionRespDto | null;
   readonly run: CoalitionRunRecordDto | null;
@@ -49,20 +50,20 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
     : null;
 
   return (
-    <aside className="wg-cmd-rail wg-cmd-intel" aria-label="Live Unfolding Telemetry Deterrence and Campaign Outcomes">
+    <aside className="wg-cmd-rail wg-cmd-intel" aria-label="Battle telemetry, escalation risk, and campaign outcomes">
       <section className="wg-box" aria-labelledby="wg-unfold-hdr">
         <div className="wg-sec-hdr">
-          <span id="wg-unfold-hdr">LIVE BATTLE UNFOLDING TELEMETRY</span>
-          <span className="wg-clock">{latest ? `TICK ${latest.tick}` : "STANDBY"}</span>
+          <span id="wg-unfold-hdr" className="wg-card-title">Live battle telemetry</span>
+          <span className="wg-clock wg-mono">{latest ? `Tick ${latest.tick}` : "Standby"}</span>
         </div>
         {latest ? (
           <>
             <div className="wg-kv">
-              <strong style={{ color: "#7dd3fc" }}>[SIDE A] Hulls: {latest.sideAHulls}</strong>
+              <strong style={{ color: "#7dd3fc" }}>Side A hulls: {latest.sideAHulls}</strong>
               {p.role === "WhiteCellAdjudicator" ? (
-                <strong style={{ color: "#fca5a5" }}>[SIDE B] Hulls: {latest.sideBHulls}</strong>
+                <strong style={{ color: "#fca5a5" }}>Side B hulls: {latest.sideBHulls}</strong>
               ) : (
-                <span className="wg-muted">Fog-of-War Active ({p.role})</span>
+                <span className="wg-muted">Fog-of-war view ({p.role})</span>
               )}
             </div>
             {p.role === "WhiteCellAdjudicator" && (
@@ -77,22 +78,22 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
               <span>Readiness: <strong>{latest.meanReadiness.toFixed(0)}%</strong></span>
             </div>
             <table className="wg-tbl">
-              <caption>Tick-by-tick combat unfolding attrition log</caption>
+              <caption>Tick-by-tick combat attrition log</caption>
               <thead>
                 <tr>
                   <th scope="col">Tick</th>
-                  <th scope="col">[A] Hulls</th>
-                  <th scope="col">{p.role === "WhiteCellAdjudicator" ? "[B] Hulls" : "Losses"}</th>
+                  <th scope="col">Side A</th>
+                  <th scope="col">{p.role === "WhiteCellAdjudicator" ? "Side B" : "Losses"}</th>
                   <th scope="col">Kills</th>
                 </tr>
               </thead>
               <tbody>
                 {p.unfoldHistory.slice(-5).map((h) => (
                   <tr key={h.tick}>
-                    <td>T{h.tick}</td>
-                    <td>{h.sideAHulls}</td>
-                    <td>{p.role === "WhiteCellAdjudicator" ? h.sideBHulls : h.ownLosses}</td>
-                    <td><strong>{h.confirmedKills}</strong></td>
+                    <td className="wg-mono">T{h.tick}</td>
+                    <td className="wg-mono">{h.sideAHulls}</td>
+                    <td className="wg-mono">{p.role === "WhiteCellAdjudicator" ? h.sideBHulls : h.ownLosses}</td>
+                    <td className="wg-mono"><strong>{h.confirmedKills}</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -100,96 +101,112 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
           </>
         ) : (
           <div className="wg-muted">
-            Click <strong>LAUNCH &amp; UNFOLD SIMULATION</strong> to deploy both coalitions at <code>T+0</code> and track live tick-by-tick attrition, maneuvers, and salvos.
+            Press <strong>Launch simulation</strong> to deploy both sides at <code className="wg-mono">T+0</code> and watch maneuvers, salvos, and attrition unfold.
           </div>
         )}
       </section>
 
-      <section className={isCore ? "wg-posture-mini wg-posture-core" : "wg-posture-mini wg-posture-periph"} aria-label="Posture and Lift Envelope">
+      <section
+        className={`${isCore ? "wg-posture-mini wg-posture-core" : "wg-posture-mini wg-posture-periph"}${p.rosterIncomplete ? " wg-dimmed" : ""}`}
+        aria-label="Theater posture and sealift"
+      >
         <div className="wg-sec-hdr" style={{ marginBottom: 2 }}>
-          <span>POSTURE &amp; SEALIFT ENVELOPE (D-029)</span>
-          <span className={isCore ? "wg-badge-core" : "wg-badge-periph"}>{isCore ? "CORE" : "PERIPHERY"}</span>
+          <span className="wg-card-title">
+            Theater posture &amp; sealift <span className="wg-info-badge" title="Core security competition vs Periphery expeditionary lift cap (decision D-029)">(i)</span>
+          </span>
+          <span className={isCore ? "wg-badge-core" : "wg-badge-periph"}>{isCore ? "Core region" : "Periphery"}</span>
         </div>
-        <div className="wg-muted">{p.run?.posture_rationale ?? p.resolvedPosture?.rationale ?? "Resolving security competition..."}</div>
-        {(p.run?.side_posture_diagnostics ?? []).map((d) => (
-          <div key={d.side_id} className="wg-kv" style={{ marginTop: 3 }}>
-            <span><strong>[{d.side_id.toUpperCase()}]</strong> Heavy: {d.post_cap_heavy_ground_units}/{d.pre_cap_heavy_ground_units}</span>
-            <span>Lift Cap: <strong>{d.expeditionary_lift_capacity}</strong> | D-019: {d.homeland_deterrence_active ? "ON" : "SCOPED"}</span>
-          </div>
-        ))}
+        <div className="wg-muted">
+          {p.rosterIncomplete
+            ? "Paused until both sides have at least one country (showing last valid posture)."
+            : (p.run?.posture_rationale ?? p.resolvedPosture?.rationale ?? "Resolving theater posture...")}
+        </div>
+        {(p.run?.side_posture_diagnostics ?? []).length > 0 && (
+          <details className="wg-details">
+            <summary>Analyst sealift details</summary>
+            {(p.run?.side_posture_diagnostics ?? []).map((d) => (
+              <div key={d.side_id} className="wg-kv" style={{ marginTop: 3 }}>
+                <span><strong>{d.side_id === "side_a" ? "Side A" : "Side B"}</strong> heavy ground: {d.post_cap_heavy_ground_units}/{d.pre_cap_heavy_ground_units}</span>
+                <span>Lift cap: <strong>{d.expeditionary_lift_capacity}</strong></span>
+              </div>
+            ))}
+          </details>
+        )}
       </section>
 
       <section className="wg-box" aria-labelledby="wg-cmd-det">
         <div className="wg-sec-hdr">
-          <span id="wg-cmd-det">D-019 // NUCLEAR DETERRENCE SHADOW</span>
+          <span id="wg-cmd-det" className="wg-card-title">
+            Nuclear escalation risk <span className="wg-info-badge" title="RAND RR-3144 existential non-capitulation shadow, decision D-019">(i)</span>
+          </span>
           {det && <span className="wg-pill">Standoff {pct(det.existential_standoff_probability)}</span>}
         </div>
         {det ? (
           <>
             <div className="wg-metrics">
-              <span>[SIDE A]: {det.side_a_nuclear_backed ? "[NUC-BACKED]" : "[CONV]"} ({pct(det.side_a_existential_threshold)})</span>
-              <span>[SIDE B]: {det.side_b_nuclear_backed ? "[NUC-BACKED]" : "[CONV]"} ({pct(det.side_b_existential_threshold)})</span>
-              <span>Shadow Mean/P90: <strong>{det.mean_escalation_shadow_index.toFixed(2)} / {det.p90_escalation_shadow_index.toFixed(2)}</strong></span>
+              <span>Side A: {det.side_a_nuclear_backed ? "Nuclear-backed" : "Conventional"} ({pct(det.side_a_existential_threshold)})</span>
+              <span>Side B: {det.side_b_nuclear_backed ? "Nuclear-backed" : "Conventional"} ({pct(det.side_b_existential_threshold)})</span>
+              <span>Escalation index (mean / P90): <strong className="wg-mono">{det.mean_escalation_shadow_index.toFixed(2)} / {det.p90_escalation_shadow_index.toFixed(2)}</strong></span>
             </div>
             <div className="wg-muted">{det.deterrence_mechanism_note}</div>
           </>
         ) : (
-          <div className="wg-muted">RAND RR-3144 existential non-capitulation shadow computes automatically upon launch.</div>
+          <div className="wg-muted">Existential escalation risk (conventional simulation only; nuclear use is hard-blocked) computes upon launch.</div>
         )}
       </section>
 
       <section className="wg-box" aria-labelledby="wg-cmd-mc">
         <div className="wg-sec-hdr">
-          <span id="wg-cmd-mc">MONTE CARLO REGIMES &amp; RDM</span>
+          <span id="wg-cmd-mc" className="wg-card-title">Campaign outcome probabilities</span>
           <button type="button" className="wg-btn-xs wg-chip-on" disabled={!p.run} onClick={p.onOpenOutcomesModal}>Full RDM...</button>
         </div>
         {sw && p.run ? (
           <>
             <table className="wg-tbl">
-              <caption>Exploratory outcome regime distribution (N = {sw.run_count})</caption>
+              <caption>Outcome distribution across {sw.run_count} Monte Carlo trials</caption>
               <thead>
                 <tr>
-                  <th scope="col">Outcome Regime</th>
-                  <th scope="col">Prob</th>
+                  <th scope="col">Outcome regime</th>
+                  <th scope="col">Prob.</th>
                   <th scope="col">Share</th>
                 </tr>
               </thead>
               <tbody>
                 {Object.entries(sw.regime_probabilities).map(([reg, prob]) => (
                   <tr key={reg}>
-                    <td><code>{reg.replace(/([A-Z])/g, " $1").trim()}</code></td>
-                    <td><strong>{pct(prob)}</strong></td>
+                    <td>{reg.replace(/([A-Z])/g, " $1").trim()}</td>
+                    <td className="wg-mono"><strong>{pct(prob)}</strong></td>
                     <td><div className="wg-bar-track"><div className="wg-bar-fill" style={{ width: `${Math.min(100, Math.round(prob * 100))}%` }} /></div></td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <div className="wg-metrics">
-              <span>[A] Loss P50: <strong>{pct(sw.side_a_loss_ratio_p10_p50_p90[1])}</strong></span>
-              <span>[B] Loss P50: <strong>{pct(sw.side_b_loss_ratio_p10_p50_p90[1])}</strong></span>
-              {sw.tornado_bars[0] && <span>Top Driver: <strong>{sw.tornado_bars[0].parameter_name}</strong> ({sw.tornado_bars[0].swing_magnitude.toFixed(2)})</span>}
-              {bestRdm && <span>Minimax RDM: <strong>{bestRdm.strategy_id}</strong> (Regret {bestRdm.max_regret.toFixed(2)})</span>}
+              <span>Side A loss P50: <strong className="wg-mono">{pct(sw.side_a_loss_ratio_p10_p50_p90[1])}</strong></span>
+              <span>Side B loss P50: <strong className="wg-mono">{pct(sw.side_b_loss_ratio_p10_p50_p90[1])}</strong></span>
+              {sw.tornado_bars[0] && <span>Top driver: <strong>{sw.tornado_bars[0].parameter_name}</strong></span>}
+              {bestRdm && <span>Lowest-regret posture: <strong>{bestRdm.strategy_id}</strong></span>}
             </div>
           </>
         ) : (
-          <div className="wg-muted">Exploratory distributions (never a single winner verdict) populate on launch.</div>
+          <div className="wg-muted">Exploratory probability distributions (never a single winner verdict) populate upon launch.</div>
         )}
       </section>
 
-      <section className="wg-box" aria-label="Verification Sources and Exports">
+      <section className="wg-box" aria-label="Sources, seminar injects, and replication">
         <div className="wg-sec-hdr">
-          <span>MANAGEMENT &amp; REPLICATION TOOLS</span>
-          {p.validation && <span className="wg-pill-ok">{p.validation.total_allocated_units} Units OK</span>}
+          <span className="wg-card-title">Sources, injects &amp; exports</span>
+          {p.validation && <span className="wg-pill-ok">{p.validation.total_allocated_units} ready units</span>}
         </div>
         <div className="wg-btn-strip" style={{ marginTop: 0 }}>
-          <button type="button" className="wg-btn-xs" disabled={p.busy} onClick={p.onValidate}>Validate Conservation</button>
-          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenSourcesDrawer}>16 OSINT Sources &amp; Balance</button>
-          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenInjectsModal}>Classroom Injects &amp; Tier A</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportAar}>Export AAR (.md)</button>
+          <button type="button" className="wg-btn-xs" disabled={p.busy || p.rosterIncomplete} onClick={p.onValidate}>Check force conservation</button>
+          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenSourcesDrawer}>16 OSINT sources</button>
+          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenInjectsModal}>Seminar injects &amp; CSV</button>
+          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportAar}>AAR (.md)</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportSweepCsv}>Sweep (.csv)</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportRepPkg}>Replication (.json)</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onVerifyReplay}>
-            {p.repVerify ? (p.repVerify.bit_identical ? "Replay: BIT-EXACT" : "Replay: DIFF") : "Verify Replay"}
+            {p.repVerify ? (p.repVerify.bit_identical ? "Replay: bit-exact" : "Replay: diff") : "Verify replay"}
           </button>
         </div>
       </section>
