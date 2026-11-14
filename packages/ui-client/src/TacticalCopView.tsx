@@ -153,7 +153,7 @@ export function TacticalCopView({ role }: { readonly role: SessionRoleName }): R
         <span className="wg-sub">{cop?.theater.name ?? "Connecting..."}</span>
         <div className="wg-controls">
           <select aria-label="Theater" className="wg-select-sm" value={cop?.theater.id ?? "suwalki_baltic"} onChange={(e) => { setPlaying(false); void postScenario(gw, role === "GreenNeutral" ? "WhiteCellAdjudicator" : role, e.target.value).then(refresh); }}>
-            {(catalog?.theaters ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {(catalog?.global_theaters ?? catalog?.theaters ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           <button type="button" className={playing ? "wg-btn wg-btn-warn" : "wg-btn wg-btn-pri"} disabled={role === "GreenNeutral"} onClick={() => setPlaying((v) => !v)}>
             {playing ? "PAUSE" : "PLAY"}

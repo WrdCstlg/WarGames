@@ -31,6 +31,31 @@ impl ValidatedForcePackage {
     pub fn allocations(&self) -> &[AllocatedFrontForce] {
         &self.allocations
     }
+
+    /// Returns a derived `ValidatedForcePackage` applying strict upper-bound caps (`capped <= allocated_units`)
+    /// such as expeditionary airlift/sealift limits in periphery theaters (`D-029`), preserving Ring 1A conservation.
+    pub fn with_expeditionary_unit_caps(
+        &self,
+        max_units_by_member_class: &BTreeMap<(String, AggregateEquipmentClass), u32>,
+    ) -> Self {
+        let allocations = self
+            .allocations
+            .iter()
+            .map(|a| {
+                let mut next = a.clone();
+                if let Some(&cap) =
+                    max_units_by_member_class.get(&(a.iso3.clone(), a.equipment_class))
+                {
+                    next.allocated_units = next.allocated_units.min(cap);
+                }
+                next
+            })
+            .collect();
+        Self {
+            allocations,
+            _seal: SealedCapabilityToken(()),
+        }
+    }
 }
 
 fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, CoalitionInvariantError> {
@@ -38,6 +63,9 @@ fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, Coalition
         "MainBattleTank" | "CLS-MBT" => Some(AggregateEquipmentClass::MainBattleTank),
         "InfantryFightingVehicleApc" | "CLS-IFV-APC" => {
             Some(AggregateEquipmentClass::InfantryFightingVehicleApc)
+        }
+        "MotorizedLightInfantry" | "CLS-INF-BDE" => {
+            Some(AggregateEquipmentClass::MotorizedLightInfantry)
         }
         "SelfPropelledArtillery" | "CLS-SP-ARTY" => {
             Some(AggregateEquipmentClass::SelfPropelledArtillery)
@@ -49,11 +77,15 @@ fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, Coalition
             Some(AggregateEquipmentClass::ShortMediumRangeSam)
         }
         "LongRangeSam" | "CLS-LRSAM" => Some(AggregateEquipmentClass::LongRangeSam),
+        "ConventionalTheaterMissileEw" | "CLS-CONV-SRBM-EW" => {
+            Some(AggregateEquipmentClass::ConventionalTheaterMissileEw)
+        }
         "MultiroleFighter" | "CLS-FIGHTER" => Some(AggregateEquipmentClass::MultiroleFighter),
         "StrikeBomberConventional" | "CLS-STRIKE-CONV" => {
             Some(AggregateEquipmentClass::StrikeBomberConventional)
         }
         "AttackHelicopter" | "CLS-ATK-HELO" => Some(AggregateEquipmentClass::AttackHelicopter),
+        "ArmedUcavDroneWing" | "CLS-UCAV-ISR" => Some(AggregateEquipmentClass::ArmedUcavDroneWing),
         "AewAndIsrAircraft" | "CLS-AEW-ISR" => Some(AggregateEquipmentClass::AewAndIsrAircraft),
         "TankerTransportAircraft" | "CLS-TANKER-LIFT" => {
             Some(AggregateEquipmentClass::TankerTransportAircraft)
@@ -61,6 +93,9 @@ fn parse_equipment_class(raw: &str) -> Result<AggregateEquipmentClass, Coalition
         "AircraftCarrier" | "CLS-CV-CVN" => Some(AggregateEquipmentClass::AircraftCarrier),
         "CruiserDestroyer" | "CLS-CG-DDG" => Some(AggregateEquipmentClass::CruiserDestroyer),
         "FrigateCorvette" | "CLS-FFG-FSG" => Some(AggregateEquipmentClass::FrigateCorvette),
+        "AmphibiousSealiftShip" | "CLS-AMPHIB-LIFT" => {
+            Some(AggregateEquipmentClass::AmphibiousSealiftShip)
+        }
         "AttackSubmarineDiesel" | "CLS-SSK" => Some(AggregateEquipmentClass::AttackSubmarineDiesel),
         "AttackSubmarineNuclearPowered" | "CLS-SSN" => {
             Some(AggregateEquipmentClass::AttackSubmarineNuclearPowered)

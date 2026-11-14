@@ -1,6 +1,6 @@
 {
   "dataset_id": "SRC-UCDP-V26",
-  "citation": "Davies, Shawn, Therese Pettersson & Magnus Oberg (2025). Organized violence 1989-2024, and the challenges of identifying civilian victims. Journal of Peace Research 62(4). CC BY 4.0.",
+  "citation": "Davies, Shawn, Therese Pettersson & Magnus Oberg (2025). Organized violence 1989-2024, Journal of Peace Research 62(4). CC BY 4.0.",
   "flashpoint_dyads": [
     {
       "dyad_id": "DYAD-BALTIC-NATO-RUS",
@@ -23,36 +23,54 @@
       "neutral_hint": []
     },
     {
-      "dyad_id": "DYAD-WESTPAC-TWN-CHN",
-      "theater_ref": "taiwan_strait",
+      "dyad_id": "DYAD-BLACK-SEA-PONTIC",
+      "theater_ref": "black_sea_pontic",
       "side_a_hint": [
-        "TWN",
-        "USA",
-        "JPN",
-        "AUS",
-        "PHL"
+        "UKR",
+        "ROU",
+        "POL"
       ],
       "side_b_hint": [
-        "CHN"
+        "RUS"
       ],
       "neutral_hint": [
-        "SGP",
-        "VNM"
+        "TUR",
+        "MDA"
       ]
     },
     {
-      "dyad_id": "DYAD-KOREA-38N",
-      "theater_ref": "korean_peninsula",
+      "dyad_id": "DYAD-ARCTIC-GIUK",
+      "theater_ref": "arctic_giuk",
       "side_a_hint": [
-        "KOR",
+        "NOR",
+        "DNK",
+        "SWE",
+        "FIN",
+        "GBR",
         "USA",
-        "JPN"
+        "CAN"
       ],
       "side_b_hint": [
-        "PRK"
+        "RUS"
       ],
       "neutral_hint": [
-        "CHN"
+        "ISL"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-WESTERN-BALKANS",
+      "theater_ref": "western_balkans",
+      "side_a_hint": [
+        "HRV",
+        "ALB"
+      ],
+      "side_b_hint": [
+        "SRB"
+      ],
+      "neutral_hint": [
+        "BIH",
+        "MNE",
+        "HUN"
       ]
     },
     {
@@ -74,8 +92,103 @@
       ]
     },
     {
+      "dyad_id": "DYAD-LEVANT-MESOPOTAMIA",
+      "theater_ref": "levant_mesopotamia",
+      "side_a_hint": [
+        "ISR",
+        "JOR"
+      ],
+      "side_b_hint": [
+        "IRN",
+        "SYR"
+      ],
+      "neutral_hint": [
+        "IRQ",
+        "LBN"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-PERSIAN-GULF-HORMUZ",
+      "theater_ref": "persian_gulf_hormuz",
+      "side_a_hint": [
+        "SAU",
+        "ARE",
+        "BHR",
+        "KWT",
+        "USA"
+      ],
+      "side_b_hint": [
+        "IRN"
+      ],
+      "neutral_hint": [
+        "OMN",
+        "QAT"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-RED-SEA-HORN",
+      "theater_ref": "red_sea_horn",
+      "side_a_hint": [
+        "USA",
+        "GBR",
+        "SAU",
+        "DJI"
+      ],
+      "side_b_hint": [
+        "YEM",
+        "IRN"
+      ],
+      "neutral_hint": [
+        "EGY",
+        "ERI"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-SOUTH-CAUCASUS",
+      "theater_ref": "south_caucasus",
+      "side_a_hint": [
+        "ARM"
+      ],
+      "side_b_hint": [
+        "AZE",
+        "TUR"
+      ],
+      "neutral_hint": [
+        "GEO",
+        "IRN"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-CENTRAL-ASIA",
+      "theater_ref": "central_asia",
+      "side_a_hint": [
+        "KGZ"
+      ],
+      "side_b_hint": [
+        "TJK"
+      ],
+      "neutral_hint": [
+        "KAZ",
+        "UZB"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-HIMALAYAN-LAC",
+      "theater_ref": "himalayan_lac",
+      "side_a_hint": [
+        "IND"
+      ],
+      "side_b_hint": [
+        "CHN"
+      ],
+      "neutral_hint": [
+        "NPL",
+        "BTN"
+      ]
+    },
+    {
       "dyad_id": "DYAD-SOUTH-ASIA",
-      "theater_ref": "suwalki_baltic",
+      "theater_ref": "south_asia_punjab",
       "side_a_hint": [
         "IND"
       ],
@@ -83,7 +196,206 @@
         "PAK"
       ],
       "neutral_hint": [
+        "CHN",
+        "BGD"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-WESTPAC-TWN-CHN",
+      "theater_ref": "taiwan_strait",
+      "side_a_hint": [
+        "TWN",
+        "USA",
+        "JPN",
+        "AUS",
+        "PHL"
+      ],
+      "side_b_hint": [
         "CHN"
+      ],
+      "neutral_hint": [
+        "SGP",
+        "VNM"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-SOUTH-CHINA-SEA",
+      "theater_ref": "south_china_sea",
+      "side_a_hint": [
+        "PHL",
+        "VNM",
+        "MYS",
+        "USA"
+      ],
+      "side_b_hint": [
+        "CHN"
+      ],
+      "neutral_hint": [
+        "SGP",
+        "IDN",
+        "BRN"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-EAST-CHINA-SEA",
+      "theater_ref": "east_china_sea",
+      "side_a_hint": [
+        "JPN",
+        "USA"
+      ],
+      "side_b_hint": [
+        "CHN"
+      ],
+      "neutral_hint": [
+        "KOR"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-KOREA-38N",
+      "theater_ref": "korean_peninsula",
+      "side_a_hint": [
+        "KOR",
+        "USA",
+        "JPN"
+      ],
+      "side_b_hint": [
+        "PRK"
+      ],
+      "neutral_hint": [
+        "CHN"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-MEKONG-SE-ASIA",
+      "theater_ref": "southeast_asia_mekong",
+      "side_a_hint": [
+        "THA"
+      ],
+      "side_b_hint": [
+        "MMR"
+      ],
+      "neutral_hint": [
+        "LAO",
+        "KHM",
+        "VNM"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-CORAL-SEA-OCEANIA",
+      "theater_ref": "oceania_coral_sea",
+      "side_a_hint": [
+        "AUS",
+        "NZL",
+        "USA"
+      ],
+      "side_b_hint": [
+        "CHN"
+      ],
+      "neutral_hint": [
+        "PNG",
+        "FJI",
+        "SLB"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-MAGHREB-WEST-MED",
+      "theater_ref": "maghreb_west_med",
+      "side_a_hint": [
+        "MAR"
+      ],
+      "side_b_hint": [
+        "DZA"
+      ],
+      "neutral_hint": [
+        "TUN",
+        "ESP",
+        "MRT"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-NILE-EAST-AFRICA",
+      "theater_ref": "nile_east_africa",
+      "side_a_hint": [
+        "EGY",
+        "SDN"
+      ],
+      "side_b_hint": [
+        "ETH"
+      ],
+      "neutral_hint": [
+        "KEN",
+        "UGA",
+        "SSD"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-SAHEL-WEST-AFRICA",
+      "theater_ref": "sahel_west_africa",
+      "side_a_hint": [
+        "NGA",
+        "SEN",
+        "CIV",
+        "GHA"
+      ],
+      "side_b_hint": [
+        "MLI",
+        "BFA",
+        "NER"
+      ],
+      "neutral_hint": [
+        "TCD",
+        "MRT"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-GREAT-LAKES-SOUTH-AFRICA",
+      "theater_ref": "southern_africa",
+      "side_a_hint": [
+        "COD",
+        "ZAF",
+        "AGO"
+      ],
+      "side_b_hint": [
+        "RWA",
+        "UGA"
+      ],
+      "neutral_hint": [
+        "TZA",
+        "ZMB"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-CARIBBEAN-PANAMA",
+      "theater_ref": "caribbean_panama",
+      "side_a_hint": [
+        "USA",
+        "DOM",
+        "PAN"
+      ],
+      "side_b_hint": [
+        "CUB",
+        "VEN"
+      ],
+      "neutral_hint": [
+        "MEX",
+        "JAM"
+      ]
+    },
+    {
+      "dyad_id": "DYAD-ESSEQUIBO-ANDES",
+      "theater_ref": "northern_andes_essequibo",
+      "side_a_hint": [
+        "GUY",
+        "BRA",
+        "COL"
+      ],
+      "side_b_hint": [
+        "VEN"
+      ],
+      "neutral_hint": [
+        "SUR",
+        "TTO",
+        "PER"
       ]
     }
   ]

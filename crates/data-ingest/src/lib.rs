@@ -4,9 +4,14 @@
 //! Ring 2 Data Ingestion, Provenance Licensing Guard & Triple-Engine SQL Schema Verifier (`data-ingest`).
 
 pub mod alliance_importers;
+pub mod contiguity_mid_importers;
 pub mod local_importers;
 pub mod snapshot;
 pub use alliance_importers::import_atop_alliances_csv;
+pub use contiguity_mid_importers::{
+    import_cow_contiguity_csv, import_cow_mids_csv, import_local_csv_by_id,
+    import_sipri_arms_tiv_csv, LOCAL_CSV_SPECS,
+};
 pub use local_importers::{import_cow_nmc_csv, import_sipri_milex_csv};
 pub use snapshot::{
     AllianceHintRecord, FlashpointDyadHint, FrozenForceSnapshot, LocalDatasetReceipt,

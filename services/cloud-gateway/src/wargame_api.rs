@@ -3,7 +3,7 @@
 
 use crate::{
     api::ApiSuccessEnvelope,
-    theater_catalog::{build_joint_theater, list_theaters},
+    theater_catalog::{build_joint_theater, list_global_theaters, list_theaters},
     wargame_engine::{
         deploy_reserve_unit, enqueue_ai_opponent_orders, recompute_sensor_fow_tracks,
         record_engagements,
@@ -46,9 +46,13 @@ async fn get_theaters_handler(
     State(state): State<GatewayAppState>,
 ) -> Json<ApiSuccessEnvelope<CatalogResponseData>> {
     let mut theaters = list_theaters();
+    let mut global_theaters = list_global_theaters();
     let active = state.meta.read().await.descriptor.clone();
-    if theaters.iter().all(|t| t.id != active.id) {
-        theaters.push(active);
+    if theaters.iter().all(|t| t.id != active.id) && active.id.starts_with("dyad:") {
+        theaters.push(active.clone());
+    }
+    if global_theaters.iter().all(|t| t.id != active.id) {
+        global_theaters.push(active);
     }
     Json(ApiSuccessEnvelope {
         status: "ok".to_string(),
@@ -57,6 +61,7 @@ async fn get_theaters_handler(
             conventional_only: true,
             wmd_allowed: false,
             theaters,
+            global_theaters,
             weapons: conventional_weapons_catalog(),
             reserves: reserve_unit_templates(),
         },

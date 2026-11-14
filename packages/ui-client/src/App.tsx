@@ -3,50 +3,25 @@ import { verifySymbologyInvariants } from "@polemos/symbology-msdl";
 import "./console.css";
 import { SESSION_ROLES, type SessionRoleName } from "./wargameClient.js";
 
-const TacticalCopView = lazy(() => import("./TacticalCopView.js"));
-const CoalitionLabView = lazy(() => import("./CoalitionLabView.js"));
-
-type WorkspaceMode = "COALITION_LAB" | "TACTICAL_COP";
+const WargameStudioView = lazy(() => import("./WargameStudioView.js"));
 
 export function App(): React.JSX.Element {
   const symOk = useMemo(() => verifySymbologyInvariants(), []);
-  const [workspace, setWorkspace] = useState<WorkspaceMode>("COALITION_LAB");
   const [role, setRole] = useState<SessionRoleName>("WhiteCellAdjudicator");
 
   return (
     <div className="wg-app">
       <header className="wg-topbar">
         <div className="wg-brand">
-          <strong>POLEMOS // GLOBAL COALITION &amp; JOINT CONVENTIONAL WARGAME</strong>
+          <strong>POLEMOS // GLOBAL MULTI-DOMAIN CONVENTIONAL WARGAME STUDIO</strong>
           <span className="wg-sub">
-            Academic Open-Source Wargaming Platform (D-015..D-025) | 2525E {symOk ? "OK" : "ERR"} | Anonymous Role (Zero PII)
+            171 Sovereign Militaries | 24 Global Theaters (Core Security Competition vs Periphery) | 16 OSINT &amp; Academic Datasets | 2525E {symOk ? "OK" : "ERR"}
           </span>
         </div>
 
         <div className="wg-controls">
-          <div role="tablist" aria-label="Polemos Primary Workspaces" className="wg-controls">
-            <button
-              role="tab"
-              aria-selected={workspace === "COALITION_LAB"}
-              type="button"
-              className={workspace === "COALITION_LAB" ? "wg-btn wg-btn-pri" : "wg-btn"}
-              onClick={() => setWorkspace("COALITION_LAB")}
-            >
-              [1] GLOBAL COALITION &amp; DETERRENCE LAB
-            </button>
-            <button
-              role="tab"
-              aria-selected={workspace === "TACTICAL_COP"}
-              type="button"
-              className={workspace === "TACTICAL_COP" ? "wg-btn wg-btn-pri" : "wg-btn"}
-              onClick={() => setWorkspace("TACTICAL_COP")}
-            >
-              [2] JOINT TACTICAL MAP COP
-            </button>
-          </div>
-
           <label className="wg-inline-lbl">
-            <span>Role:</span>
+            <span>Command Role (Fog-of-War):</span>
             <select
               aria-label="Session Role"
               className="wg-select-sm"
@@ -65,8 +40,8 @@ export function App(): React.JSX.Element {
         </div>
       </header>
 
-      <Suspense fallback={<div className="wg-empty">Loading workspace module...</div>}>
-        {workspace === "COALITION_LAB" ? <CoalitionLabView role={role} /> : <TacticalCopView role={role} />}
+      <Suspense fallback={<div className="wg-empty">Loading Polemos Global Wargame Studio...</div>}>
+        <WargameStudioView role={role} />
       </Suspense>
     </div>
   );

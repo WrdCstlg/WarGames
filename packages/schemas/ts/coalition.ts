@@ -18,21 +18,35 @@ export interface SourcedValueDto {
   readonly notes?: string;
 }
 
+export type ServiceBranchKindName =
+  | "GroundForces"
+  | "AirForce"
+  | "NavalForces"
+  | "JointEnablers";
+
+export type TheaterEngagementPostureName =
+  | "CoreSecurityCompetition"
+  | "PeripheryExpeditionary";
+
 export type AggregateEquipmentClassName =
   | "MainBattleTank"
   | "InfantryFightingVehicleApc"
+  | "MotorizedLightInfantry"
   | "SelfPropelledArtillery"
   | "MultipleLaunchRocketSystem"
   | "ShortMediumRangeSam"
   | "LongRangeSam"
+  | "ConventionalTheaterMissileEw"
   | "MultiroleFighter"
   | "StrikeBomberConventional"
   | "AttackHelicopter"
+  | "ArmedUcavDroneWing"
   | "AewAndIsrAircraft"
   | "TankerTransportAircraft"
   | "AircraftCarrier"
   | "CruiserDestroyer"
   | "FrigateCorvette"
+  | "AmphibiousSealiftShip"
   | "AttackSubmarineDiesel"
   | "AttackSubmarineNuclearPowered";
 

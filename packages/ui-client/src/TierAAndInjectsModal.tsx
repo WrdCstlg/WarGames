@@ -180,7 +180,7 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
               <caption>Local non-redistributable dataset status in {p.localStatus.checked_directory}</caption>
               <thead><tr><th scope="col">Dataset</th><th scope="col">Expected File</th><th scope="col">Status</th><th scope="col">SHA-256 Receipt / Official Source URL</th></tr></thead>
               <tbody>
-                {p.localStatus.status_items.map((it) => (
+                {[...p.localStatus.status_items, ...(p.localStatus.extended_status_items ?? [])].map((it) => (
                   <tr key={it.dataset_id}>
                     <td><strong>{it.dataset_id}</strong></td>
                     <td><code>{it.expected_filename}</code></td>

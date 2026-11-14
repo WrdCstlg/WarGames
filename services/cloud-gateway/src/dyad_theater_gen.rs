@@ -163,6 +163,7 @@ pub fn generate_dyad_theater_from_snapshot(
         subtitle: format!(
             "WGS-84 Geodesic Theater ({dist_km:.0} km frontline span, az {az_ab:.1} deg)"
         ),
+        macro_region: "Dynamic Border / Maritime Corridor".to_string(),
         center_lat,
         center_lon,
         default_zoom: zoom,

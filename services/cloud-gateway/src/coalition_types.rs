@@ -1,11 +1,12 @@
 //! Phase 9 Global Coalition Gateway Store, Cached Snapshots & REST DTOs (`GW-T05b`).
 
+use crate::security_competition::SidePostureDiagnosticDto;
 use data_ingest::{
     AllianceHintRecord, FlashpointDyadHint, FrozenForceSnapshot, LocalDatasetReceipt,
 };
 use polemos_schemas::{
     CoalitionScenario, CoalitionSideSpec, CountryProfile, DataManifest, ForceInventory,
-    SelectionRuleKind, SessionPurposeKind, SourcedValue,
+    SelectionRuleKind, SessionPurposeKind, SourcedValue, TheaterEngagementPosture,
 };
 use serde::{Deserialize, Serialize};
 use sim_analytics::{CoalitionAnalyticalSweepReport, CountryBalanceRow, OpenIndexWeights};
@@ -81,6 +82,14 @@ pub struct CoalitionRunRecord {
     pub tier_a_overrides_json: Vec<String>,
     pub local_dataset_receipts: Vec<LocalDatasetReceipt>,
     pub aar_markdown: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theater_posture: Option<TheaterEngagementPosture>,
+    #[serde(default)]
+    pub primary_security_competition_theater_id: String,
+    #[serde(default)]
+    pub posture_rationale: String,
+    #[serde(default)]
+    pub side_posture_diagnostics: Vec<SidePostureDiagnosticDto>,
 }
 
 /// Gateway-managed multi-year `FrozenForceSnapshot` store, Assumption Ledger, and run archive.

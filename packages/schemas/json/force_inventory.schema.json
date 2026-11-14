@@ -22,18 +22,22 @@
             "enum": [
               "MainBattleTank",
               "InfantryFightingVehicleApc",
+              "MotorizedLightInfantry",
               "SelfPropelledArtillery",
               "MultipleLaunchRocketSystem",
               "ShortMediumRangeSam",
               "LongRangeSam",
+              "ConventionalTheaterMissileEw",
               "MultiroleFighter",
               "StrikeBomberConventional",
               "AttackHelicopter",
+              "ArmedUcavDroneWing",
               "AewAndIsrAircraft",
               "TankerTransportAircraft",
               "AircraftCarrier",
               "CruiserDestroyer",
               "FrigateCorvette",
+              "AmphibiousSealiftShip",
               "AttackSubmarineDiesel",
               "AttackSubmarineNuclearPowered"
             ]

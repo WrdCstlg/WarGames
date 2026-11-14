@@ -5,8 +5,9 @@ use crate::{
     coalition_engine::validate_coalition_with_snapshot,
     coalition_spawn::spawn_coalition_units,
     coalition_types::{AssumptionLedgerEntry, RflexModifierState, ValidateCoalitionReq},
-    dyad_theater_gen::generate_dyad_theater_from_snapshot,
-    theater_catalog::list_theaters,
+    security_competition::{
+        apply_periphery_expeditionary_posture, resolve_dyad_security_competition_and_posture,
+    },
     wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
     wargame_types::TheaterRuntimeState,
     weapons_catalog::register_all_conventional_weapons,
@@ -22,11 +23,8 @@ use axum::{
 use data_ingest::LocalDatasetReceipt;
 use polemos_schemas::CoalitionScenario;
 use serde::{Deserialize, Serialize};
-use sim_analytics::compute_boulding_lsg_multiplier;
 use sim_core::DeterministicWorldEcs;
-use sim_geodesy::Wgs84Coord;
 use sim_invariants::is_prohibited_wmd_identifier;
-use std::collections::BTreeMap;
 
 /// Portable academic replication package (`UC-5`, `GWS-2` zero Tier L raw row bytes).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -167,43 +165,28 @@ async fn post_replicate_run_handler(
         neutrals: pkg.scenario.neutrals.clone(),
         tier_a_inventories_json: pkg.tier_a_overrides_json.clone(),
     };
-    let (snap, coalition, force_pkg) = match validate_coalition_with_snapshot(&base_snap, &val_req)
-    {
+    let (snap, coalition, raw_pkg) = match validate_coalition_with_snapshot(&base_snap, &val_req) {
         Ok(v) => v,
         Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
     };
 
-    let tref = pkg.scenario.theater_ref.as_str();
-    let desc = if tref == "auto_dyad" || tref.starts_with("dyad:") {
-        match generate_dyad_theater_from_snapshot(
-            &snap,
-            &coalition.sides()[0].members,
-            &coalition.sides()[1].members,
-        ) {
-            Ok(g) => g.theater,
-            Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
-        }
-    } else if let Some(d) = list_theaters().into_iter().find(|t| t.id == tref) {
-        d
-    } else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "UNKNOWN_THEATER",
-            "Unknown theater_ref in replication package",
-        );
+    let resolved_posture = match resolve_dyad_security_competition_and_posture(
+        &snap,
+        &coalition.sides()[0].members,
+        &coalition.sides()[1].members,
+        &pkg.scenario.theater_ref,
+    ) {
+        Ok(r) => r,
+        Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
     };
-
-    let th_center = Wgs84Coord::new(desc.center_lat, desc.center_lon, 0.0).expect("theater center");
-    let mut lsg_by_iso3 = BTreeMap::new();
-    for iso in coalition.sides().iter().flat_map(|s| s.members.iter()) {
-        if let Some(cp) = snap.countries.get(iso) {
-            if let Ok(cap) = Wgs84Coord::new(cp.capital_lat_deg, cp.capital_lon_deg, 0.0) {
-                if let Ok((_, mult)) = compute_boulding_lsg_multiplier(cap, th_center, 0.045) {
-                    lsg_by_iso3.insert(iso.clone(), mult);
-                }
-            }
-        }
-    }
+    let (force_pkg, _) = apply_periphery_expeditionary_posture(
+        resolved_posture.posture,
+        &raw_pkg,
+        &resolved_posture.members,
+        coalition.sides(),
+    );
+    let desc = resolved_posture.resolved_theater;
+    let lsg_by_iso3 = resolved_posture.boulding_lsg_by_iso3;
 
     let mut world = DeterministicWorldEcs::new(&pkg.run_id, pkg.scenario.master_seed);
     register_all_conventional_weapons(&mut world);

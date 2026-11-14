@@ -308,3 +308,33 @@
   3. **Strategic Nuclear Deterrence in Conventional War (`D-019` / `RAND RR-3144`):** `NoWmdInvariant` remains 100% enforced (`0` WMD weapons or `ICBM`/`SLBM`/`SSBN` playable), while nuclear-backed states crossing `existential_threat_threshold` refuse unconditional conventional capitulation and enter `ExistentialDeterrenceStandoff` with quantified `escalation_shadow_index`.
   4. **Exploratory Rigor, Face-Validity & Zero Student PII (`Guardrail 5` / `D-021` / `GWS-9`):** Outputs present Monte Carlo distributions, sensitivity tornados, and Lempert `RDM` minimax regret tables (`MR-1626`); directional behavior matches RAND Baltic (`RR-1253-A` / `RR-2402`) and Taiwan Strait (`MG-888-SRF`) benchmarks; classroom sessions store zero student PII.
 - **Verdict:** `PASS`
+
+
+---
+
+# Project Polemos -- Phase 10 & Phase 11 Global Guided Wargame Studio & Core/Periphery Theater Ledger (`D-026`..`D-030`)
+
+## Phase 10 & Phase 11 Summary (`GW-T09`..`GW-T17`)
+- **Status:** `PASS`
+- **Decision References:** `D-026` (`60b09c1`), `D-027`, `D-028`, `D-029`, `D-030` (`memory/DECISION_LOG.md`)
+
+### 1. Stage 2 Native Desktop, Ring 1B Formations & Any-Dyad Geodesic Theaters (`GW-T09`..`GW-T12`, `D-026`)
+- **Target Suites:**
+  - `cargo test -p sim-core` (`coalition_formations.rs` + `wasm32-unknown-unknown` portability)
+  - `cargo test -p cloud-gateway --test phase10_dyad_theaters_and_local_verify` (`2 passed; 0 failed`)
+- **Invariants Verified:**
+  1. Native Tauri desktop shell (`apps/desktop-tauri`) ships multi-resolution C4ISR RGBA icons, loopback CSP, automatic sibling `cloud-gateway` sidecar launch (`gateway_sidecar.rs`), and Windows Desktop shortcut `Polemos.lnk`.
+  2. `POST /api/v1/theaters/generate` (`auto_dyad` / `dyad:*`) deterministically constructs WGS-84 Vincenty border/frontline theaters for any sovereign dyad and reproduces bit-identically via `/api/v1/runs/replicate` (`R-MUTATION-PROOF`: removing `dyad:*` branch in `replication_api.rs` failed then passed).
+  3. `POST /api/v1/sources/verify-local` returns SHA-256 `LocalDatasetReceipt` records with zero raw Tier L row leakage (`GWS-2`), and `POST /api/v1/adjudication/inject` enforces White-Cell-only RBAC (`403` for non-White-Cell).
+
+### 2. Phase 11: 20-Class 4-Branch Taxonomy, 171 Sovereign States, 16 OSINT Sources & 24 Global Core/Periphery Theaters (`GW-T13`..`GW-T17`, `D-027`..`D-030`)
+- **Target Suites & Gates:**
+  - `node tools/check-license-leaks.mjs` (`[LICENSE-GATE PASS]`)
+  - `cargo test -p data-ingest` (`12 passed; 0 failed`, including `contiguity_mid_importers.rs`)
+  - `cargo test -p cloud-gateway --test phase11_global_theaters_and_periphery` (`1 passed; 0 failed`)
+  - `pnpm lint:boundaries`, `pnpm -r typecheck`, `pnpm -r build`, `node tools/check-ratchets.mjs` (`Exit 0`)
+- **Invariants Verified:**
+  1. **20-Class 4-Branch Force Taxonomy (`D-027`):** Every equipment class maps deterministically to `GroundForces` (5), `AirForce` (6), `NavalForces` (6), or `JointEnablers` (3), enforcing Ring 1A `NoWmdInvariant` and Hamilton largest-remainder conservation.
+  2. **171 Sovereign States & 16 Diverse Sources (`D-028`):** `FrozenForceSnapshot` embeds 171 states across 12 world regions (`2025` & `2021` vintages = `342` profiles & `342` inventories) with 10 license-verified Tier B open sources (`manifest.json` `v2.0.0`) and 6 Tier L DuckDB CSV importers (`COW NMC`, `COW Contiguity`, `COW MIDs`, `SIPRI MILEX`, `SIPRI TIV`, `ATOP`) with zero restricted row leaks.
+  3. **24 Global Regional Theaters & Core vs Periphery Mechanics (`D-029`):** Dyads automatically default to their primary `CoreSecurityCompetition` theater (`IND` vs `CHN` -> `himalayan_lac`; `FRA` vs `RUS` -> European core), while selecting a distant third-region theater (`FRA` vs `RUS` in `sahel_west_africa`, or `IND` vs `CHN` in `southern_cone_atlantic`) activates `PeripheryExpeditionary`, capping distant heavy continental ground units (`MainBattleTank`, `InfantryFightingVehicleApc`, `SelfPropelledArtillery`, `MultipleLaunchRocketSystem`) by airlift/sealift capacity, steepening Boulding `LSG` (`alpha = 0.085`), tightening breakpoints (`* 0.72`), and scoping `D-019` homeland nuclear deterrence strictly to local states (`R-MUTATION-PROOF`: disabling periphery heavy-ground lift cap in `periphery_lift_caps.rs` failed `phase11_global_theaters_and_periphery` with `Exit 1`, and passed with `Exit 0` when restored).
+  4. **Unified 4-Step Guided Wargame Studio & Monotonic Ratchets (`D-030` / `D-H13`):** `WargameStudioView.tsx` compiles with zero ESLint/TS errors, zero files exceeding `Logic <= 300` (`p75 = 277`) or `View <= 250` (`p75 = 225`), `ui_initial_js_bytes = 232,095 / 250,000 B`, `ui_total_js_bytes = 325,271 / 400,000 B`, and `workspace_rust_tests = 72 / 72`.

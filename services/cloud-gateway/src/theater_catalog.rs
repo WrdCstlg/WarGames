@@ -4,6 +4,10 @@
 use crate::catalog_provenance_data::{
     PROVENANCED_BASE_ROWS, PROVENANCED_LEGACY_ROWS, PROVENANCED_THEATER_ROWS, PROVENANCED_UNIT_ROWS,
 };
+use crate::global_theaters_data::{
+    macro_region_for_theater, seed_extra_global_theater_units, synthesized_bases_for_extra_theater,
+    GLOBAL_EXTRA_THEATER_ROWS,
+};
 use crate::weapons_catalog::register_all_conventional_weapons;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -24,6 +28,8 @@ pub struct TheaterDescriptorDto {
     pub id: String,
     pub name: String,
     pub subtitle: String,
+    #[serde(default)]
+    pub macro_region: String,
     pub center_lat: f64,
     pub center_lon: f64,
     pub default_zoom: u8,
@@ -85,6 +91,7 @@ pub fn list_theaters() -> Vec<TheaterDescriptorDto> {
                 id: tid.to_string(),
                 name: p[1].to_string(),
                 subtitle: p[2].to_string(),
+                macro_region: macro_region_for_theater(tid).to_string(),
                 center_lat: p[3].parse().expect("clat"),
                 center_lon: p[4].parse().expect("clon"),
                 default_zoom: p[5].parse().expect("zoom"),
@@ -94,7 +101,42 @@ pub fn list_theaters() -> Vec<TheaterDescriptorDto> {
         .collect()
 }
 
-/// Builds a full Joint Multi-Domain Conventional scenario for `theater_id`.
+/// Lists all 24 Global Regional Operational Theaters (`D-029` / `GW-T15`).
+pub fn list_global_theaters() -> Vec<TheaterDescriptorDto> {
+    let mut all = list_theaters();
+    for entry in GLOBAL_EXTRA_THEATER_ROWS {
+        let p: Vec<&str> = entry.raw.split('|').collect();
+        let tid = p[0];
+        let tname = p[1];
+        let clat: f64 = p[3].parse().expect("clat");
+        let clon: f64 = p[4].parse().expect("clon");
+        let bases = synthesized_bases_for_extra_theater(tid, tname, clat, clon)
+            .into_iter()
+            .map(
+                |(name, kind, faction_id, lat_deg, lon_deg)| StrategicBaseDto {
+                    name,
+                    kind,
+                    faction_id,
+                    lat_deg,
+                    lon_deg,
+                },
+            )
+            .collect();
+        all.push(TheaterDescriptorDto {
+            id: tid.to_string(),
+            name: tname.to_string(),
+            subtitle: p[2].to_string(),
+            macro_region: p[6].to_string(),
+            center_lat: clat,
+            center_lon: clon,
+            default_zoom: p[5].parse().expect("zoom"),
+            bases,
+        });
+    }
+    all
+}
+
+/// Builds a full Joint Multi-Domain Conventional scenario for `theater_id` across all 24 global theaters.
 pub fn build_joint_theater(
     theater_id: &str,
 ) -> Option<(
@@ -102,7 +144,9 @@ pub fn build_joint_theater(
     DeterministicWorldEcs,
     IndexMap<u64, UnitDoctrineMeta>,
 )> {
-    let desc = list_theaters().into_iter().find(|t| t.id == theater_id)?;
+    let desc = list_global_theaters()
+        .into_iter()
+        .find(|t| t.id == theater_id)?;
     let mut world =
         DeterministicWorldEcs::new(format!("polemos-{theater_id}"), 0x504F_4C4D_2026_0014);
     register_all_conventional_weapons(&mut world);
@@ -145,6 +189,9 @@ pub fn build_joint_theater(
             .with_fuel_burn_rate(burn),
         );
         m.insert(meta.entity_id, meta);
+    }
+    if m.is_empty() {
+        seed_extra_global_theater_units(&desc, &mut world, &mut m);
     }
     Some((desc, world, m))
 }

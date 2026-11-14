@@ -15,15 +15,19 @@ pub fn class_combat_weight(eq: AggregateEquipmentClass) -> f64 {
         AggregateEquipmentClass::AircraftCarrier => 45.0,
         AggregateEquipmentClass::AttackSubmarineNuclearPowered => 16.0,
         AggregateEquipmentClass::CruiserDestroyer => 14.0,
+        AggregateEquipmentClass::AmphibiousSealiftShip => 11.0,
         AggregateEquipmentClass::AttackSubmarineDiesel => 10.0,
         AggregateEquipmentClass::StrikeBomberConventional => 9.0,
+        AggregateEquipmentClass::ConventionalTheaterMissileEw => 8.5,
         AggregateEquipmentClass::FrigateCorvette => 8.0,
         AggregateEquipmentClass::LongRangeSam => 7.5,
         AggregateEquipmentClass::AewAndIsrAircraft => 6.0,
         AggregateEquipmentClass::MultiroleFighter => 4.5,
         AggregateEquipmentClass::MultipleLaunchRocketSystem => 3.2,
+        AggregateEquipmentClass::MotorizedLightInfantry => 2.6,
         AggregateEquipmentClass::AttackHelicopter => 2.2,
         AggregateEquipmentClass::ShortMediumRangeSam => 2.0,
+        AggregateEquipmentClass::ArmedUcavDroneWing => 1.8,
         AggregateEquipmentClass::MainBattleTank => 1.6,
         AggregateEquipmentClass::TankerTransportAircraft => 1.5,
         AggregateEquipmentClass::SelfPropelledArtillery => 1.4,
@@ -31,15 +35,27 @@ pub fn class_combat_weight(eq: AggregateEquipmentClass) -> f64 {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct SideAnalyticalBuildCtx<'a> {
+    pub snap: &'a FrozenForceSnapshot,
+    pub allocs: &'a [AllocatedFrontForce],
+    pub lsg_by_iso3: &'a BTreeMap<String, f64>,
+    pub rflex: &'a RflexModifierState,
+    pub enable_extended_umbrella: bool,
+}
+
 pub fn build_side_analytical_inputs(
     side: &CoalitionSideSpec,
     is_side_a: bool,
-    snap: &FrozenForceSnapshot,
-    allocs: &[AllocatedFrontForce],
-    lsg_by_iso3: &BTreeMap<String, f64>,
-    rflex: &RflexModifierState,
-    enable_extended_umbrella: bool,
+    ctx: &SideAnalyticalBuildCtx<'_>,
+    breakpoint_mult: f64,
+    homeland_deterrence_active: bool,
 ) -> SideAnalyticalInputs {
+    let snap = ctx.snap;
+    let allocs = ctx.allocs;
+    let lsg_by_iso3 = ctx.lsg_by_iso3;
+    let rflex = ctx.rflex;
+    let enable_extended_umbrella = ctx.enable_extended_umbrella;
     let mut p_low = 0.0_f64;
     let mut p_mode = 0.0_f64;
     let mut p_high = 0.0_f64;
@@ -140,11 +156,15 @@ pub fn build_side_analytical_inputs(
     } else {
         rflex.side_b_existential_override.as_ref()
     };
+    if !homeland_deterrence_active && rflex_thr.is_none() {
+        posture = DeterrencePostureKind::ConventionalOnly;
+    }
     let (ex_lo, ex_md, ex_hi) = if let Some(ov) = rflex_thr {
         (ov.low, ov.value, ov.high)
     } else {
         best_thr.unwrap_or((0.35, 0.45, 0.55))
     };
+    let bm = breakpoint_mult.clamp(0.40, 1.25);
 
     SideAnalyticalInputs {
         side_id: side.side_id.clone(),
@@ -169,9 +189,9 @@ pub fn build_side_analytical_inputs(
             high: side.interoperability_factor.high,
         },
         will_to_fight_breakpoint: TriBand {
-            low: side.will_to_fight_breakpoint.low,
-            mode: side.will_to_fight_breakpoint.value,
-            high: side.will_to_fight_breakpoint.high,
+            low: (side.will_to_fight_breakpoint.low * bm).clamp(0.08, 0.95),
+            mode: (side.will_to_fight_breakpoint.value * bm).clamp(0.08, 0.95),
+            high: (side.will_to_fight_breakpoint.high * bm).clamp(0.08, 0.95),
         },
         existential_threat_threshold: TriBand {
             low: ex_lo,

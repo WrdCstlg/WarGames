@@ -1,14 +1,17 @@
 //! Ring 3 Deterministic Multi-Country Coalition Campaign & RFLEX Engine (`GW-T05b`).
 
 use crate::{
-    coalition_aar::{build_coalition_aar_markdown, build_side_analytical_inputs},
+    coalition_aar::{
+        build_coalition_aar_markdown, build_side_analytical_inputs, SideAnalyticalBuildCtx,
+    },
     coalition_spawn::spawn_coalition_units,
     coalition_types::{
         AssumptionLedgerEntry, CoalitionRunRecord, LaunchCoalitionScenarioReq,
         RflexAdjudicationOverrideReq, ValidateCoalitionReq,
     },
-    dyad_theater_gen::generate_dyad_theater_from_snapshot,
-    theater_catalog::list_theaters,
+    security_competition::{
+        apply_periphery_expeditionary_posture, resolve_dyad_security_competition_and_posture,
+    },
     wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
     wargame_types::TheaterRuntimeState,
     weapons_catalog::register_all_conventional_weapons,
@@ -16,14 +19,12 @@ use crate::{
 };
 use data_ingest::{FrozenForceSnapshot, IngestError};
 use polemos_schemas::{verify_sourced_value_bounds, CoalitionScenario};
-use sim_analytics::{compute_boulding_lsg_multiplier, run_coalition_analytical_sweep};
+use sim_analytics::run_coalition_analytical_sweep;
 use sim_core::DeterministicWorldEcs;
-use sim_geodesy::Wgs84Coord;
 use sim_invariants::{
     is_prohibited_wmd_identifier, CoalitionInvariantError, CoalitionValidator, InvariantError,
     OrderValidator, ValidatedCoalition, ValidatedForcePackage,
 };
-use std::collections::BTreeMap;
 
 fn hex32(d: &[u8; 32]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
@@ -96,32 +97,21 @@ pub async fn execute_coalition_campaign(
         neutrals: req.neutrals.clone(),
         tier_a_inventories_json: req.tier_a_inventories_json.clone(),
     };
-    let (snap, coalition, pkg) = validate_coalition_with_snapshot(&base_snap, &val_req)?;
-    let desc = if req.theater_ref == "auto_dyad" || req.theater_ref.starts_with("dyad:") {
-        generate_dyad_theater_from_snapshot(
-            &snap,
-            &coalition.sides()[0].members,
-            &coalition.sides()[1].members,
-        )?
-        .theater
-    } else {
-        list_theaters()
-            .into_iter()
-            .find(|t| t.id == req.theater_ref)
-            .ok_or_else(|| cerr("UNKNOWN_THEATER", format!("Unknown `{}`", req.theater_ref)))?
-    };
-
-    let th_center = Wgs84Coord::new(desc.center_lat, desc.center_lon, 0.0).expect("theater center");
-    let mut lsg_by_iso3 = BTreeMap::new();
-    for iso in coalition.sides().iter().flat_map(|s| s.members.iter()) {
-        if let Some(cp) = snap.countries.get(iso) {
-            if let Ok(cap) = Wgs84Coord::new(cp.capital_lat_deg, cp.capital_lon_deg, 0.0) {
-                if let Ok((_, mult)) = compute_boulding_lsg_multiplier(cap, th_center, 0.045) {
-                    lsg_by_iso3.insert(iso.clone(), mult);
-                }
-            }
-        }
-    }
+    let (snap, coalition, raw_pkg) = validate_coalition_with_snapshot(&base_snap, &val_req)?;
+    let resolved_posture = resolve_dyad_security_competition_and_posture(
+        &snap,
+        &coalition.sides()[0].members,
+        &coalition.sides()[1].members,
+        &req.theater_ref,
+    )?;
+    let (pkg, side_diags) = apply_periphery_expeditionary_posture(
+        resolved_posture.posture,
+        &raw_pkg,
+        &resolved_posture.members,
+        coalition.sides(),
+    );
+    let desc = resolved_posture.resolved_theater;
+    let lsg_by_iso3 = resolved_posture.boulding_lsg_by_iso3;
 
     let run_id = format!(
         "coalition-{}-{}",
@@ -148,23 +138,26 @@ pub async fn execute_coalition_campaign(
     let final_sha = hex32(&world.compute_state_sha256());
 
     let umbrella = req.enable_extended_umbrella.unwrap_or(true);
+    let actx = SideAnalyticalBuildCtx {
+        snap: &snap,
+        allocs: pkg.allocations(),
+        lsg_by_iso3: &lsg_by_iso3,
+        rflex: &rflex_snapshot,
+        enable_extended_umbrella: umbrella,
+    };
     let side_a_in = build_side_analytical_inputs(
         &coalition.sides()[0],
         true,
-        &snap,
-        pkg.allocations(),
-        &lsg_by_iso3,
-        &rflex_snapshot,
-        umbrella,
+        &actx,
+        side_diags[0].breakpoint_multiplier,
+        side_diags[0].homeland_deterrence_active,
     );
     let side_b_in = build_side_analytical_inputs(
         &coalition.sides()[1],
         false,
-        &snap,
-        pkg.allocations(),
-        &lsg_by_iso3,
-        &rflex_snapshot,
-        umbrella,
+        &actx,
+        side_diags[1].breakpoint_multiplier,
+        side_diags[1].homeland_deterrence_active,
     );
     let mc_runs = req.mc_runs.unwrap_or(120).clamp(16, 1_000);
     let sweep = run_coalition_analytical_sweep(&side_a_in, &side_b_in, req.master_seed, mc_runs)
@@ -239,6 +232,11 @@ pub async fn execute_coalition_campaign(
         tier_a_overrides_json: req.tier_a_inventories_json,
         local_dataset_receipts: snap.local_dataset_digests.values().cloned().collect(),
         aar_markdown: aar,
+        theater_posture: Some(resolved_posture.posture),
+        primary_security_competition_theater_id: resolved_posture
+            .primary_security_competition_theater_id,
+        posture_rationale: resolved_posture.rationale,
+        side_posture_diagnostics: side_diags,
     };
     store.completed_runs.insert(run_id, rec.clone());
     Ok(rec)

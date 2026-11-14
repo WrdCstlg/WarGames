@@ -138,8 +138,15 @@ impl FrozenForceSnapshot {
             .map_err(|e| IngestError::RedistributionViolation(e.to_string()))?;
             if ds.storage_scope == "BUNDLED" {
                 let expected = match ds.dataset_id.as_str() {
-                    "SRC-CIA-WFB-2026" | "SRC-WDI-MACRO" | "SRC-NE-110M" => &sha_c,
-                    "SRC-USGOV-CRS-DOD" => &sha_i,
+                    "SRC-CIA-WFB-2026"
+                    | "SRC-WDI-MACRO"
+                    | "SRC-NE-110M"
+                    | "SRC-NATO-COMMUNIQUE-2025"
+                    | "SRC-FAS-DETERRENCE-CTX" => &sha_c,
+                    "SRC-USGOV-CRS-DOD"
+                    | "SRC-DIA-MILPOWER"
+                    | "SRC-MOD-WHITEPAPERS-2025"
+                    | "SRC-UNROCA-UNODA" => &sha_i,
                     "SRC-UCDP-V26" => &sha_u,
                     other => {
                         return Err(IngestError::SnapshotIntegrityError(format!(

@@ -85,6 +85,8 @@ pub struct CatalogResponseData {
     pub conventional_only: bool,
     pub wmd_allowed: bool,
     pub theaters: Vec<TheaterDescriptorDto>,
+    #[serde(default)]
+    pub global_theaters: Vec<TheaterDescriptorDto>,
     pub weapons: Vec<ConventionalWeaponDto>,
     pub reserves: Vec<ReserveUnitTemplateDto>,
 }

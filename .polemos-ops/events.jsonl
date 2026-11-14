@@ -190,3 +190,19 @@
 {"ts":"2026-11-13T17:41:33.599Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway --test phase10_dyad_theaters_and_local_verify","duration_ms":4688,"exit_code":101,"dirty_file_count":27,"head_sha":"83d5fff"}
 {"ts":"2026-11-13T17:42:15.536Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway","duration_ms":20295,"exit_code":101,"dirty_file_count":27,"head_sha":"83d5fff"}
 {"ts":"2026-11-13T17:43:25.664Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway","duration_ms":12768,"exit_code":0,"dirty_file_count":29,"head_sha":"83d5fff"}
+{"ts":"2026-11-14T07:18:13.547Z","task_id":"GW-T15","cmd":"cargo test -p cloud-gateway","duration_ms":72284,"exit_code":0,"dirty_file_count":29,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:18:50.765Z","task_id":"GW-T15","cmd":"cargo test -p cloud-gateway --test phase11_global_theaters_and_periphery","duration_ms":14078,"exit_code":101,"dirty_file_count":30,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:19:51.881Z","task_id":"GW-T15","cmd":"cargo test -p cloud-gateway --test phase11_global_theaters_and_periphery","duration_ms":8478,"exit_code":0,"dirty_file_count":30,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:22.073Z","task_id":"GW-T17","cmd":"pnpm lint:boundaries","duration_ms":1505,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:25.606Z","task_id":"GW-T17","cmd":"pnpm -r typecheck","duration_ms":3412,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:26.055Z","task_id":"GW-T17","cmd":"cargo fmt --all -- --check","duration_ms":325,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:26.323Z","task_id":"GW-T17","cmd":"node tools/check-license-leaks.mjs","duration_ms":124,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:26.603Z","task_id":"GW-T17","cmd":"node tools/check-ratchets.mjs","duration_ms":157,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:37:58.545Z","task_id":"GW-T17","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":11069,"exit_code":101,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:39:34.533Z","task_id":"GW-T17","cmd":"cargo fmt --all -- --check","duration_ms":280,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:39:36.876Z","task_id":"GW-T17","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":2217,"exit_code":101,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:39:53.194Z","task_id":"GW-T17","cmd":"cargo fmt --all -- --check","duration_ms":265,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:39:55.630Z","task_id":"GW-T17","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":2316,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:39:58.289Z","task_id":"GW-T17","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":2539,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:41:21.369Z","task_id":"GW-T17","cmd":"cargo test --workspace","duration_ms":82950,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}
+{"ts":"2026-11-14T07:41:21.645Z","task_id":"GW-T17","cmd":"node tools/check-ratchets.mjs","duration_ms":167,"exit_code":0,"dirty_file_count":52,"head_sha":"60b09c1"}

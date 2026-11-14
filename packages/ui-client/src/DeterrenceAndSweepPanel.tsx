@@ -41,10 +41,30 @@ export function DeterrenceAndSweepPanel({ validation, run }: DeterrenceAndSweepP
 
       {!run || !sw || !det ? (
         <div className="wg-box wg-empty">
-          Assign at least one country to <strong>[SIDE-A]</strong> and <strong>[SIDE-B]</strong>, or pick a UCDP flashpoint preset on the left, then press <strong>RUN CAMPAIGN + MC</strong> to compute deterministic ECS adjudication, nuclear deterrence war-termination shadow (D-019), sensitivity tornado (UC-3), and Lempert RDM regret tables.
+          Assign at least one country to <strong>[SIDE-A]</strong> and <strong>[SIDE-B]</strong>, select your Theater and Ground/Air/Navy forces, then press <strong>LAUNCH WARGAME</strong> to compute deterministic ECS adjudication, nuclear deterrence war-termination shadow (D-019), sensitivity tornado (UC-3), and Lempert RDM regret tables.
         </div>
       ) : (
         <>
+          {run.theater_posture && (
+            <section className={run.theater_posture === "CoreSecurityCompetition" ? "wg-posture-card wg-posture-core" : "wg-posture-card wg-posture-periph"}>
+              <div className="wg-sec-hdr">
+                <span className={run.theater_posture === "CoreSecurityCompetition" ? "wg-badge-core" : "wg-badge-periph"}>
+                  {run.theater_posture === "CoreSecurityCompetition" ? "CORE SECURITY COMPETITION" : "PERIPHERY / EXPEDITIONARY"}
+                </span>
+                <span className="wg-pill">Primary Competition: {run.primary_security_competition_theater_id || run.scenario.theater_ref}</span>
+              </div>
+              <div style={{ fontSize: "0.7rem" }}>{run.posture_rationale}</div>
+              {(run.side_posture_diagnostics ?? []).length > 0 && (
+                <div className="wg-metrics">
+                  {(run.side_posture_diagnostics ?? []).map((d) => (
+                    <span key={d.side_id}>
+                      <strong>[{d.side_id.toUpperCase()}]</strong> Heavy Ground: {d.post_cap_heavy_ground_units}/{d.pre_cap_heavy_ground_units} (Lift Cap {d.expeditionary_lift_capacity}) | Breakpoint x{d.breakpoint_multiplier.toFixed(2)} | Homeland D-019: {d.homeland_deterrence_active ? "ACTIVE" : "PERIPHERY-SCOPED OFF"}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
           <section className="wg-box" aria-labelledby="wg-det-hdr">
             <div className="wg-sec-hdr">
               <span id="wg-det-hdr">D-019 // STRATEGIC NUCLEAR DETERRENCE &amp; EXISTENTIAL NON-CAPITULATION (RAND RR-3144)</span>

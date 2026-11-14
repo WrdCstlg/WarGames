@@ -54,45 +54,53 @@ pub struct SourcedValue {
     pub notes: Option<String>,
 }
 
-/// Canonical 16-class conventional equipment taxonomy (`D-023`, `NoWmdInvariant` compliant).
+/// Canonical 20-class conventional equipment taxonomy (`D-027`, `NoWmdInvariant` compliant).
 /// Propulsion-only `AttackSubmarineNuclearPowered` (`SSN`) carries conventional torpedoes/missiles only;
 /// `SSBN`, `ICBM`, and `SLBM` strategic delivery systems are excluded and rejected in Ring 1A.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AggregateEquipmentClass {
     MainBattleTank,
     InfantryFightingVehicleApc,
+    MotorizedLightInfantry,
     SelfPropelledArtillery,
     MultipleLaunchRocketSystem,
     ShortMediumRangeSam,
     LongRangeSam,
+    ConventionalTheaterMissileEw,
     MultiroleFighter,
     StrikeBomberConventional,
     AttackHelicopter,
+    ArmedUcavDroneWing,
     AewAndIsrAircraft,
     TankerTransportAircraft,
     AircraftCarrier,
     CruiserDestroyer,
     FrigateCorvette,
+    AmphibiousSealiftShip,
     AttackSubmarineDiesel,
     AttackSubmarineNuclearPowered,
 }
 
 impl AggregateEquipmentClass {
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 20] = [
         Self::MainBattleTank,
         Self::InfantryFightingVehicleApc,
+        Self::MotorizedLightInfantry,
         Self::SelfPropelledArtillery,
         Self::MultipleLaunchRocketSystem,
         Self::ShortMediumRangeSam,
         Self::LongRangeSam,
+        Self::ConventionalTheaterMissileEw,
         Self::MultiroleFighter,
         Self::StrikeBomberConventional,
         Self::AttackHelicopter,
+        Self::ArmedUcavDroneWing,
         Self::AewAndIsrAircraft,
         Self::TankerTransportAircraft,
         Self::AircraftCarrier,
         Self::CruiserDestroyer,
         Self::FrigateCorvette,
+        Self::AmphibiousSealiftShip,
         Self::AttackSubmarineDiesel,
         Self::AttackSubmarineNuclearPowered,
     ];
@@ -102,39 +110,82 @@ impl AggregateEquipmentClass {
         match self {
             Self::MainBattleTank => "CLS-MBT",
             Self::InfantryFightingVehicleApc => "CLS-IFV-APC",
+            Self::MotorizedLightInfantry => "CLS-INF-BDE",
             Self::SelfPropelledArtillery => "CLS-SP-ARTY",
             Self::MultipleLaunchRocketSystem => "CLS-MLRS",
             Self::ShortMediumRangeSam => "CLS-SHORAD-MRSAM",
             Self::LongRangeSam => "CLS-LRSAM",
+            Self::ConventionalTheaterMissileEw => "CLS-CONV-SRBM-EW",
             Self::MultiroleFighter => "CLS-FIGHTER",
             Self::StrikeBomberConventional => "CLS-STRIKE-CONV",
             Self::AttackHelicopter => "CLS-ATK-HELO",
+            Self::ArmedUcavDroneWing => "CLS-UCAV-ISR",
             Self::AewAndIsrAircraft => "CLS-AEW-ISR",
             Self::TankerTransportAircraft => "CLS-TANKER-LIFT",
             Self::AircraftCarrier => "CLS-CV-CVN",
             Self::CruiserDestroyer => "CLS-CG-DDG",
             Self::FrigateCorvette => "CLS-FFG-FSG",
+            Self::AmphibiousSealiftShip => "CLS-AMPHIB-LIFT",
             Self::AttackSubmarineDiesel => "CLS-SSK",
             Self::AttackSubmarineNuclearPowered => "CLS-SSN",
         }
+    }
+
+    pub const fn service_branch(self) -> ServiceBranchKind {
+        match self {
+            Self::MainBattleTank
+            | Self::InfantryFightingVehicleApc
+            | Self::MotorizedLightInfantry
+            | Self::SelfPropelledArtillery
+            | Self::MultipleLaunchRocketSystem => ServiceBranchKind::GroundForces,
+            Self::MultiroleFighter
+            | Self::StrikeBomberConventional
+            | Self::AttackHelicopter
+            | Self::ArmedUcavDroneWing
+            | Self::AewAndIsrAircraft
+            | Self::TankerTransportAircraft => ServiceBranchKind::AirForce,
+            Self::AircraftCarrier
+            | Self::CruiserDestroyer
+            | Self::FrigateCorvette
+            | Self::AmphibiousSealiftShip
+            | Self::AttackSubmarineDiesel
+            | Self::AttackSubmarineNuclearPowered => ServiceBranchKind::NavalForces,
+            Self::ShortMediumRangeSam | Self::LongRangeSam | Self::ConventionalTheaterMissileEw => {
+                ServiceBranchKind::JointEnablers
+            }
+        }
+    }
+
+    pub const fn is_heavy_continental_ground(self) -> bool {
+        matches!(
+            self,
+            Self::MainBattleTank
+                | Self::InfantryFightingVehicleApc
+                | Self::SelfPropelledArtillery
+                | Self::MultipleLaunchRocketSystem
+        )
     }
 
     pub const fn domain_name(self) -> &'static str {
         match self {
             Self::MainBattleTank
             | Self::InfantryFightingVehicleApc
+            | Self::MotorizedLightInfantry
             | Self::SelfPropelledArtillery
             | Self::MultipleLaunchRocketSystem
             | Self::ShortMediumRangeSam
-            | Self::LongRangeSam => "Land",
+            | Self::LongRangeSam
+            | Self::ConventionalTheaterMissileEw => "Land",
             Self::MultiroleFighter
             | Self::StrikeBomberConventional
             | Self::AttackHelicopter
+            | Self::ArmedUcavDroneWing
             | Self::AewAndIsrAircraft
             | Self::TankerTransportAircraft => "Air",
-            Self::AircraftCarrier | Self::CruiserDestroyer | Self::FrigateCorvette => {
-                "MaritimeSurface"
-            }
+            Self::AircraftCarrier
+            | Self::CruiserDestroyer
+            | Self::FrigateCorvette
+            | Self::AmphibiousSealiftShip => "MaritimeSurface",
             Self::AttackSubmarineDiesel | Self::AttackSubmarineNuclearPowered => "Subsurface",
         }
     }
@@ -226,24 +277,8 @@ pub struct CountryProfile {
     pub competing_estimates: Vec<CompetingFieldEstimate>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ForceInventoryEntry {
-    pub equipment_class: AggregateEquipmentClass,
-    pub platform_label: String,
-    pub inventory_count: SourcedValue,
-    pub readiness_rate: SourcedValue,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ForceInventory {
-    pub iso3: String,
-    pub as_of_year: u16,
-    pub entries: Vec<ForceInventoryEntry>,
-}
-
 pub use crate::coalition_scenario::{
-    CoalitionScenario, CoalitionSideSpec, DataManifest, DatasetManifestEntry, FrontClassCommitment,
-    SelectionRuleKind, SessionPurposeKind,
+    CoalitionScenario, CoalitionSideSpec, DataManifest, DatasetManifestEntry, ForceInventory,
+    ForceInventoryEntry, FrontClassCommitment, SelectionRuleKind, ServiceBranchKind,
+    SessionPurposeKind, TheaterEngagementPosture,
 };

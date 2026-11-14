@@ -85,6 +85,7 @@ fn formation_profile_for_class(
     match eq {
         AggregateEquipmentClass::MultiroleFighter
         | AggregateEquipmentClass::StrikeBomberConventional
+        | AggregateEquipmentClass::ArmedUcavDroneWing
         | AggregateEquipmentClass::AewAndIsrAircraft
         | AggregateEquipmentClass::TankerTransportAircraft => (
             "AirForce",
@@ -98,7 +99,8 @@ fn formation_profile_for_class(
         ),
         AggregateEquipmentClass::AircraftCarrier
         | AggregateEquipmentClass::CruiserDestroyer
-        | AggregateEquipmentClass::FrigateCorvette => (
+        | AggregateEquipmentClass::FrigateCorvette
+        | AggregateEquipmentClass::AmphibiousSealiftShip => (
             "Navy",
             format!("{aff}3000151202000000"),
             0.0,
@@ -119,7 +121,9 @@ fn formation_profile_for_class(
             24,
             28_000.0,
         ),
-        AggregateEquipmentClass::LongRangeSam | AggregateEquipmentClass::ShortMediumRangeSam => (
+        AggregateEquipmentClass::LongRangeSam
+        | AggregateEquipmentClass::ShortMediumRangeSam
+        | AggregateEquipmentClass::ConventionalTheaterMissileEw => (
             "AirDefense",
             format!("{aff}1000161401000000"),
             90.0,
@@ -151,6 +155,7 @@ fn formation_profile_for_class(
             1_400.0,
         ),
         AggregateEquipmentClass::InfantryFightingVehicleApc
+        | AggregateEquipmentClass::MotorizedLightInfantry
         | AggregateEquipmentClass::AttackHelicopter => (
             "Infantry",
             format!("{aff}1000181210000000"),

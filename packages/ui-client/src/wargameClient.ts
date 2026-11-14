@@ -47,6 +47,7 @@ export interface TheaterDescriptorDto {
   readonly id: string;
   readonly name: string;
   readonly subtitle: string;
+  readonly macro_region?: string;
   readonly center_lat: number;
   readonly center_lon: number;
   readonly default_zoom: number;
@@ -129,6 +130,7 @@ export interface CatalogResponseData {
   readonly conventional_only: boolean;
   readonly wmd_allowed: boolean;
   readonly theaters: readonly TheaterDescriptorDto[];
+  readonly global_theaters?: readonly TheaterDescriptorDto[];
   readonly weapons: readonly ConventionalWeaponDto[];
   readonly reserves: readonly ReserveUnitTemplateDto[];
 }

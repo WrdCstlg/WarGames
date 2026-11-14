@@ -1,66 +1,126 @@
 {
-  "manifest_version": "1.0.0",
-  "generated_at": "2026-11-12T18:55:00Z",
+  "manifest_version": "2.0.0",
+  "generated_at": "2026-11-14T02:00:00Z",
   "selection_rule": "TierPrecedenceMostRecent",
   "datasets": [
     {
       "dataset_id": "SRC-CIA-WFB-2026",
-      "source_name": "CIA World Factbook Final Archived Edition (Bundled Macro & Branch Profiles)",
+      "source_name": "CIA World Factbook Final Archived Edition (Sovereign Macro & Service Branch Profiles)",
       "source_version": "2026.01-final",
       "source_uri": "https://www.cia.gov/stories/story/spotlighting-the-world-factbook-as-we-bid-a-fond-farewell/",
       "license_tier": "PUBLIC_DOMAIN",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
-      "attribution_notice": "US Government work in the public domain (17 U.S.C. 105); CIA Agency seal excluded (50 U.S.C. 403m). Flagged stale post-2026-02-04."
+      "sha256_hex": "25512443f91d0e453f0e630e4cea1dc490d65625c62c9b3e41034e7e44b6000a",
+      "attribution_notice": "US Government public domain work (17 U.S.C. 105); CIA Agency seal excluded (50 U.S.C. 403m)."
     },
     {
       "dataset_id": "SRC-WDI-MACRO",
-      "source_name": "World Bank World Development Indicators (SP.POP.TOTL & NY.GDP.MKTP.CD Only)",
+      "source_name": "World Bank World Development Indicators (SP.POP.TOTL & NY.GDP.MKTP.CD)",
       "source_version": "2025-CCBY4",
       "source_uri": "https://datacatalog.worldbank.org/public-licenses",
       "license_tier": "CC_BY",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+      "sha256_hex": "25512443f91d0e453f0e630e4cea1dc490d65625c62c9b3e41034e7e44b6000a",
       "attribution_notice": "World Bank WDI SP.POP.TOTL and NY.GDP.MKTP.CD licensed under CC BY 4.0 (excludes SIPRI/IISS MS.MIL.* series per D-023)."
     },
     {
       "dataset_id": "SRC-NE-110M",
-      "source_name": "Natural Earth 1:110m Cultural Vectors & Sovereign Capitals",
+      "source_name": "Natural Earth 1:110m Sovereign Capitals, Coastlines & Contiguity Vectors",
       "source_version": "5.1.2",
       "source_uri": "https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md",
       "license_tier": "PUBLIC_DOMAIN",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+      "sha256_hex": "25512443f91d0e453f0e630e4cea1dc490d65625c62c9b3e41034e7e44b6000a",
       "attribution_notice": "Natural Earth public domain geographic reference."
     },
     {
+      "dataset_id": "SRC-NATO-COMMUNIQUE-2025",
+      "source_name": "NATO Public Diplomacy Defence Expenditure & Personnel Tables (32 Allies)",
+      "source_version": "2025.06",
+      "source_uri": "https://www.nato.int/cps/en/natohq/topics_49198.htm",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "25512443f91d0e453f0e630e4cea1dc490d65625c62c9b3e41034e7e44b6000a",
+      "attribution_notice": "Official NATO public-release allied defense expenditure and force structure statistics."
+    },
+    {
+      "dataset_id": "SRC-FAS-DETERRENCE-CTX",
+      "source_name": "Federation of American Scientists Public Deterrence Posture & Alliance Umbrella Context",
+      "source_version": "2025-open",
+      "source_uri": "https://fas.org/initiative/status-world-nuclear-forces/",
+      "license_tier": "CC_BY",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "25512443f91d0e453f0e630e4cea1dc490d65625c62c9b3e41034e7e44b6000a",
+      "attribution_notice": "Read-only strategic deterrence context per D-019 and RAND RR-3144; zero WMD systems playable."
+    },
+    {
       "dataset_id": "SRC-USGOV-CRS-DOD",
-      "source_name": "US Congressional Research Service & DoD Public Domain Force Assessments",
+      "source_name": "US Congressional Research Service & DoD Unclassified Force Assessments",
       "source_version": "2025.11",
       "source_uri": "https://crsreports.congress.gov/",
       "license_tier": "PUBLIC_DOMAIN",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "6fda9cdffda203568fb1b96e3e928c38b1dd4a6ec539f1864b89e26c042eb486",
-      "attribution_notice": "US Government public domain CRS & DoD unclassified conventional force interval estimates (17 U.S.C. 105)."
+      "sha256_hex": "a8986e7f0905b2b0f632b39c09c3daba47b751505ef213b80deadeb91a7880a6",
+      "attribution_notice": "US Government public domain CRS and DoD unclassified conventional force interval estimates (17 U.S.C. 105)."
+    },
+    {
+      "dataset_id": "SRC-DIA-MILPOWER",
+      "source_name": "US Defense Intelligence Agency Unclassified Military Power Series",
+      "source_version": "2025-open",
+      "source_uri": "https://www.dia.mil/Military-Power-Publications/",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "a8986e7f0905b2b0f632b39c09c3daba47b751505ef213b80deadeb91a7880a6",
+      "attribution_notice": "US Defense Intelligence Agency unclassified Military Power series (17 U.S.C. 105)."
+    },
+    {
+      "dataset_id": "SRC-MOD-WHITEPAPERS-2025",
+      "source_name": "Official National Ministries of Defense White Papers & Statistical Abstracts",
+      "source_version": "2025-compendium",
+      "source_uri": "https://www.mod.go.jp/en/publ/w_paper/",
+      "license_tier": "CC_BY",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "a8986e7f0905b2b0f632b39c09c3daba47b751505ef213b80deadeb91a7880a6",
+      "attribution_notice": "Compiled from official open-government MoD Defense White Papers (UK, Japan, ROK, ROC, Australia, Poland, France, Germany, India)."
+    },
+    {
+      "dataset_id": "SRC-UNROCA-UNODA",
+      "source_name": "UN Register of Conventional Arms (7 Categories) & UNODA Standardized Force Reports",
+      "source_version": "2025-unoda",
+      "source_uri": "https://www.unroca.org/",
+      "license_tier": "PUBLIC_DOMAIN",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": true,
+      "storage_scope": "BUNDLED",
+      "sha256_hex": "a8986e7f0905b2b0f632b39c09c3daba47b751505ef213b80deadeb91a7880a6",
+      "attribution_notice": "United Nations Office for Disarmament Affairs (UNROCA/UNODA) public member-state conventional holdings and transfer reports."
     },
     {
       "dataset_id": "SRC-UCDP-V26",
-      "source_name": "Uppsala Conflict Data Program (UCDP/PRIO Armed Conflict Dyad Summary)",
+      "source_name": "Uppsala Conflict Data Program (UCDP/PRIO Global Security-Competition Dyad Summary)",
       "source_version": "25.1-26.1",
       "source_uri": "https://ucdp.uu.se/downloads/",
       "license_tier": "CC_BY",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "a5a3a94aa436615dd6adfc022092a16207869c792d47d3da2451d87bdd3c0315",
+      "sha256_hex": "6fc1b5d50d5d02eb5fcdd3335cf23f1de66614fbb86ae8e9e24c057ecf28d768",
       "attribution_notice": "Davies, Pettersson & Oberg (2025), Journal of Peace Research, licensed under CC BY 4.0."
     },
     {
@@ -74,7 +134,33 @@
       "storage_scope": "LOCAL_ONLY",
       "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
       "attribution_notice": "Singer, Bremer, and Stuckey (1972). Non-commercial academic use only; no third-party redistribution.",
-      "download_instructions": "Download NMC-60-abridged.zip / NMC_v7_0.csv from correlatesofwar.org and place in data/local/cow_nmc.csv."
+      "download_instructions": "Download NMC_v7_0.csv from correlatesofwar.org and place in data/local/cow_nmc.csv."
+    },
+    {
+      "dataset_id": "SRC-COW-CONTIGUITY-V32",
+      "source_name": "Correlates of War Direct Contiguity v3.2 (Land & Maritime Borders)",
+      "source_version": "3.2",
+      "source_uri": "https://correlatesofwar.org/data-sets/direct-contiguity/",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Stinnett et al. (2002), COW Direct Contiguity v3.2. Non-commercial academic use only.",
+      "download_instructions": "Download contdird.csv from correlatesofwar.org/data-sets/direct-contiguity/ into data/local/cow_contiguity.csv."
+    },
+    {
+      "dataset_id": "SRC-COW-MID-V5",
+      "source_name": "Correlates of War Militarized Interstate Disputes (MIDs) v5.0",
+      "source_version": "5.0",
+      "source_uri": "https://correlatesofwar.org/data-sets/MIDs/",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Palmer et al. (2022), COW MIDs v5.0. Non-commercial academic use only.",
+      "download_instructions": "Download MIDB_5.0.csv / dyadic MID CSV into data/local/cow_mids.csv."
     },
     {
       "dataset_id": "SRC-SIPRI-MILEX-2025",
@@ -88,6 +174,19 @@
       "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
       "attribution_notice": "Information from the Stockholm International Peace Research Institute (SIPRI), https://www.sipri.org/databases/milex.",
       "download_instructions": "Export SIPRI MILEX CSV from sipri.org/databases/milex into data/local/sipri_milex.csv."
+    },
+    {
+      "dataset_id": "SRC-SIPRI-ARMS-TIV",
+      "source_name": "SIPRI Arms Transfers Database & Trend-Indicator Values (TIV)",
+      "source_version": "2025",
+      "source_uri": "https://www.sipri.org/databases/armstransfers",
+      "license_tier": "NON_COMMERCIAL_RESTRICTED",
+      "commercial_build_allowed": false,
+      "redistribution_allowed": false,
+      "storage_scope": "LOCAL_ONLY",
+      "sha256_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "attribution_notice": "Information from SIPRI Arms Transfers Database, https://www.sipri.org/databases/armstransfers.",
+      "download_instructions": "Export SIPRI Arms Transfers TIV CSV into data/local/sipri_arms_tiv.csv."
     },
     {
       "dataset_id": "SRC-ATOP-V51",

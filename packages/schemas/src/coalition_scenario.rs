@@ -1,7 +1,40 @@
 //! Ring 0 Data Manifest & Multi-Country Coalition Scenario Contracts (`GW-T01`).
 
-use crate::coalition::SourcedValue;
+use crate::coalition::{AggregateEquipmentClass, SourcedValue};
 use serde::{Deserialize, Serialize};
+
+/// Service branch grouping for intuitive multi-domain force selection (`D-027`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum ServiceBranchKind {
+    GroundForces,
+    AirForce,
+    NavalForces,
+    JointEnablers,
+}
+
+/// Strategic relationship between a selected theater and the belligerents (`D-029`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum TheaterEngagementPosture {
+    CoreSecurityCompetition,
+    PeripheryExpeditionary,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForceInventoryEntry {
+    pub equipment_class: AggregateEquipmentClass,
+    pub platform_label: String,
+    pub inventory_count: SourcedValue,
+    pub readiness_rate: SourcedValue,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForceInventory {
+    pub iso3: String,
+    pub as_of_year: u16,
+    pub entries: Vec<ForceInventoryEntry>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SelectionRuleKind {

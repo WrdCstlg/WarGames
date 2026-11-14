@@ -12,7 +12,12 @@ const BUNDLED_DATASET_FILE_MAP = {
   "SRC-CIA-WFB-2026": "countries_tier_b.json",
   "SRC-WDI-MACRO": "countries_tier_b.json",
   "SRC-NE-110M": "countries_tier_b.json",
+  "SRC-NATO-COMMUNIQUE-2025": "countries_tier_b.json",
+  "SRC-FAS-DETERRENCE-CTX": "countries_tier_b.json",
   "SRC-USGOV-CRS-DOD": "force_inventories_seed.json",
+  "SRC-DIA-MILPOWER": "force_inventories_seed.json",
+  "SRC-MOD-WHITEPAPERS-2025": "force_inventories_seed.json",
+  "SRC-UNROCA-UNODA": "force_inventories_seed.json",
   "SRC-UCDP-V26": "ucdp_dyad_summary.json",
 };
 
