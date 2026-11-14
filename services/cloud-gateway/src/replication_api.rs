@@ -5,6 +5,7 @@ use crate::{
     coalition_engine::validate_coalition_with_snapshot,
     coalition_spawn::spawn_coalition_units,
     coalition_types::{AssumptionLedgerEntry, RflexModifierState, ValidateCoalitionReq},
+    dyad_theater_gen::generate_dyad_theater_from_snapshot,
     theater_catalog::list_theaters,
     wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
     wargame_types::TheaterRuntimeState,
@@ -147,17 +148,6 @@ async fn post_replicate_run_handler(
         }
     }
 
-    let Some(desc) = list_theaters()
-        .into_iter()
-        .find(|t| t.id == pkg.scenario.theater_ref)
-    else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "UNKNOWN_THEATER",
-            "Unknown theater_ref in replication package",
-        );
-    };
-
     let year = pkg.scenario.as_of_year;
     let base_snap = {
         let store = state.coalition.read().await;
@@ -183,6 +173,26 @@ async fn post_replicate_run_handler(
         Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
     };
 
+    let tref = pkg.scenario.theater_ref.as_str();
+    let desc = if tref == "auto_dyad" || tref.starts_with("dyad:") {
+        match generate_dyad_theater_from_snapshot(
+            &snap,
+            &coalition.sides()[0].members,
+            &coalition.sides()[1].members,
+        ) {
+            Ok(g) => g.theater,
+            Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
+        }
+    } else if let Some(d) = list_theaters().into_iter().find(|t| t.id == tref) {
+        d
+    } else {
+        return err_resp(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "UNKNOWN_THEATER",
+            "Unknown theater_ref in replication package",
+        );
+    };
+
     let th_center = Wgs84Coord::new(desc.center_lat, desc.center_lon, 0.0).expect("theater center");
     let mut lsg_by_iso3 = BTreeMap::new();
     for iso in coalition.sides().iter().flat_map(|s| s.members.iter()) {
@@ -200,7 +210,7 @@ async fn post_replicate_run_handler(
     let unit_meta = spawn_coalition_units(
         &mut world,
         &desc,
-        force_pkg.allocations(),
+        &force_pkg,
         coalition.neutrals(),
         &lsg_by_iso3,
     );

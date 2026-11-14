@@ -1,9 +1,7 @@
 #![deny(clippy::disallowed_types)]
 #![deny(clippy::float_cmp)]
 
-//! Ring 3 Multiplayer Cloud Gateway (`cloud-gateway`).
-//! Enforces server-side RBAC Perceptual Fog-of-War filtering prior to FlatBuffers serialization
-//! so non-White-Cell clients never receive `EntityTruthRecord` structs or unspotted enemy coordinates.
+//! Ring 3 Multiplayer Cloud Gateway (`cloud-gateway`) enforcing `SL-13` Perceptual Fog-of-War.
 
 use axum::{
     extract::{
@@ -31,9 +29,11 @@ pub mod coalition_spawn;
 pub mod coalition_types;
 pub mod config;
 pub mod cors;
+pub mod dyad_theater_gen;
 pub mod replication_api;
 pub mod theater_catalog;
 pub mod theater_seed;
+pub mod tier_a_and_local_api;
 pub mod wargame_api;
 pub mod wargame_engine;
 pub mod wargame_types;

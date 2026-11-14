@@ -42,14 +42,21 @@ fn check_cmd_role(q: &WsSessionQuery) -> Result<SessionRole, (StatusCode, &'stat
     Ok(role)
 }
 
-async fn get_theaters_handler() -> Json<ApiSuccessEnvelope<CatalogResponseData>> {
+async fn get_theaters_handler(
+    State(state): State<GatewayAppState>,
+) -> Json<ApiSuccessEnvelope<CatalogResponseData>> {
+    let mut theaters = list_theaters();
+    let active = state.meta.read().await.descriptor.clone();
+    if theaters.iter().all(|t| t.id != active.id) {
+        theaters.push(active);
+    }
     Json(ApiSuccessEnvelope {
         status: "ok".to_string(),
         code: "CATALOG_READY".to_string(),
         data: CatalogResponseData {
             conventional_only: true,
             wmd_allowed: false,
-            theaters: list_theaters(),
+            theaters,
             weapons: conventional_weapons_catalog(),
             reserves: reserve_unit_templates(),
         },

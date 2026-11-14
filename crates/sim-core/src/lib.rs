@@ -1,15 +1,17 @@
 #![deny(clippy::disallowed_types)]
 #![deny(clippy::float_cmp)]
 
-//! Ring 1B Deterministic ECS Core (`sim-core`).
-//! Enforces private ECS component state mutated exclusively via `sim_invariants` capability tokens
-//! (`ValidatedOrder`, `ValidatedDisaggregation`, `ValidatedReaggregation`), deterministic `IndexMap`
-//! entity storage, WGS-84 ellipsoid waypoint kinematics, Hughes salvo / RK4 Lanchester combat
-//! adjudication, and hierarchical `ChaCha8Rng` stream derivation.
+//! Ring 1B Deterministic ECS Core (`sim-core`): private ECS state mutated solely via Ring 1A tokens.
 
+pub mod coalition_formations;
 pub mod combat;
 pub mod kinematics;
 pub mod scale;
+
+pub use coalition_formations::{
+    instantiate_validated_force_package, sample_sourced_value_chacha8, SpawnedFormationDoctrine,
+    SUBSYSTEM_COALITION_UNCERTAINTY,
+};
 
 pub use combat::{
     lanchester_square_invariant, resolve_tactical_salvo, solve_lanchester_rk4,
@@ -54,10 +56,10 @@ pub enum SubsystemRngTag {
     SalvoAdjudication = 3,
     LogisticsAttrition = 4,
     ScaleDisaggregation = 5,
+    CoalitionUncertainty = 6,
 }
 
 /// Deterministic PRNG stream hierarchy derived strictly from `(master_seed, tick_index, subsystem_tag, entity_id)`.
-/// Zero OS entropy is ever invoked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeterministicRngHierarchy {
     master_seed: u64,
@@ -67,24 +69,20 @@ impl DeterministicRngHierarchy {
     pub const fn new(master_seed: u64) -> Self {
         Self { master_seed }
     }
-
     pub const fn master_seed(&self) -> u64 {
         self.master_seed
     }
 
-    /// Derives an isolated 256-bit seed and constructs a `ChaCha8Rng` for `(master_seed, tick_index, subsystem_tag, entity_id)`.
     pub fn stream_for(&self, tick_index: u64, subsystem_tag: u32, entity_id: u64) -> ChaCha8Rng {
         let mut seed_bytes = [0u8; 32];
         seed_bytes[0..8].copy_from_slice(&self.master_seed.to_le_bytes());
         seed_bytes[8..16].copy_from_slice(&tick_index.to_le_bytes());
         seed_bytes[16..20].copy_from_slice(&subsystem_tag.to_le_bytes());
         seed_bytes[20..28].copy_from_slice(&entity_id.to_le_bytes());
-        // Domain separation constant ("PLMS" in ASCII)
         seed_bytes[28..32].copy_from_slice(&0x534D_4C50u32.to_le_bytes());
         ChaCha8Rng::from_seed(seed_bytes)
     }
 
-    /// Draws a deterministic uniform `u64` sample for the given tuple.
     pub fn sample_u64(&self, tick_index: u64, subsystem_tag: u32, entity_id: u64) -> u64 {
         let mut rng = self.stream_for(tick_index, subsystem_tag, entity_id);
         rng.next_u64()

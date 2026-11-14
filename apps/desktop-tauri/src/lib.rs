@@ -4,16 +4,22 @@
 //! Ring 3 Native Desktop Shell (`desktop-tauri`).
 
 pub mod asset_protocol;
+pub mod gateway_sidecar;
 pub mod ipc_commands;
 
+use gateway_sidecar::GatewaySidecarGuard;
 use ipc_commands::DesktopSimHandle;
 use std::path::PathBuf;
 
-/// Builds and configures the Tauri v2 application with the async `polemos-asset://` protocol
-/// and non-blocking Tokio IPC command handlers.
-pub fn build_tauri_app(asset_sandbox_root: PathBuf) -> tauri::Builder<tauri::Wry> {
+/// Builds and configures the Tauri v2 application with the async `polemos-asset://` protocol,
+/// managed loopback `GatewaySidecarGuard`, and non-blocking Tokio IPC command handlers.
+pub fn build_tauri_app(
+    asset_sandbox_root: PathBuf,
+    sidecar_guard: GatewaySidecarGuard,
+) -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
         .manage(DesktopSimHandle::default())
+        .manage(sidecar_guard)
         .register_asynchronous_uri_scheme_protocol(
             "polemos-asset",
             move |_ctx, request, responder| {

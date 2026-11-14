@@ -7,6 +7,7 @@ use crate::{
         AssumptionLedgerEntry, CoalitionRunRecord, LaunchCoalitionScenarioReq,
         RflexAdjudicationOverrideReq, ValidateCoalitionReq,
     },
+    dyad_theater_gen::generate_dyad_theater_from_snapshot,
     theater_catalog::list_theaters,
     wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
     wargame_types::TheaterRuntimeState,
@@ -81,15 +82,6 @@ pub async fn execute_coalition_campaign(
     if is_prohibited_wmd_identifier(&req.scenario_id) || is_prohibited_wmd_identifier(&req.name) {
         return Err(cerr("WMD_PROHIBITED", "Prohibited WMD identifier"));
     }
-    let Some(desc) = list_theaters()
-        .into_iter()
-        .find(|t| t.id == req.theater_ref)
-    else {
-        return Err(cerr(
-            "UNKNOWN_THEATER",
-            format!("Unknown theater `{}`", req.theater_ref),
-        ));
-    };
     let year = req.as_of_year.unwrap_or(2025);
     let (base_snap, rflex_snapshot) = {
         let store = state.coalition.read().await;
@@ -105,6 +97,19 @@ pub async fn execute_coalition_campaign(
         tier_a_inventories_json: req.tier_a_inventories_json.clone(),
     };
     let (snap, coalition, pkg) = validate_coalition_with_snapshot(&base_snap, &val_req)?;
+    let desc = if req.theater_ref == "auto_dyad" || req.theater_ref.starts_with("dyad:") {
+        generate_dyad_theater_from_snapshot(
+            &snap,
+            &coalition.sides()[0].members,
+            &coalition.sides()[1].members,
+        )?
+        .theater
+    } else {
+        list_theaters()
+            .into_iter()
+            .find(|t| t.id == req.theater_ref)
+            .ok_or_else(|| cerr("UNKNOWN_THEATER", format!("Unknown `{}`", req.theater_ref)))?
+    };
 
     let th_center = Wgs84Coord::new(desc.center_lat, desc.center_lon, 0.0).expect("theater center");
     let mut lsg_by_iso3 = BTreeMap::new();
@@ -125,13 +130,9 @@ pub async fn execute_coalition_campaign(
     );
     let mut world = DeterministicWorldEcs::new(&run_id, req.master_seed);
     register_all_conventional_weapons(&mut world);
-    let unit_meta = spawn_coalition_units(
-        &mut world,
-        &desc,
-        pkg.allocations(),
-        coalition.neutrals(),
-        &lsg_by_iso3,
-    );
+    let unit_meta =
+        spawn_coalition_units(&mut world, &desc, &pkg, coalition.neutrals(), &lsg_by_iso3);
+    let active_theater_id = desc.id.clone();
     let mut meta = TheaterRuntimeState::from_joint(desc, unit_meta);
     let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
     let ticks = req.campaign_ticks.unwrap_or(8).clamp(1, 60);
@@ -174,7 +175,7 @@ pub async fn execute_coalition_campaign(
         name: req.name,
         security_classification: "UNCLASSIFIED".to_string(),
         session_purpose: req.session_purpose,
-        theater_ref: req.theater_ref,
+        theater_ref: active_theater_id,
         start_date: format!("{year}-06-01"),
         as_of_year: year,
         is_backcast: req.is_backcast.unwrap_or(year < 2025),

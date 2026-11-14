@@ -24,9 +24,11 @@ export interface SeminarAndBalancePanelProps {
   readonly repVerify: ReplicationVerifyRespDto | null;
   readonly onWeightsChange: (next: OpenIndexWeightsDto) => void;
   readonly onOpenSource: (item: InspectedSourceItem) => void;
+  readonly onOpenGuidedModal: () => void;
   readonly onSubmitRflex: (scope: string, val: number, rationale: string) => void;
   readonly onExportAar: () => void;
   readonly onExportCsv: () => void;
+  readonly onExportSweepCsv: () => void;
   readonly onExportRepPkg: () => void;
   readonly onVerifyReplay: () => void;
 }
@@ -169,10 +171,13 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
         <div className="wg-scroll">
           <div className="wg-box">
             <div className="wg-sec-hdr">
-              <span>UC-4 // WHITE-CELL RFLEX OVERRIDE</span>
+              <span>UC-4 // WHITE-CELL RFLEX &amp; INJECTS</span>
               <span className="wg-tag">{p.role}</span>
             </div>
-            <div className="wg-muted">Anonymous team roles only; zero student PII stored (D-021 / GWS-9). WhiteCellAdjudicator required to log RFLEX overrides.</div>
+            <div className="wg-muted">Anonymous team roles only; zero student PII stored (D-021 / GWS-9).</div>
+            <button type="button" className="wg-btn wg-btn-pri" onClick={p.onOpenGuidedModal}>
+              OPEN CLASSROOM INJECTS &amp; TIER L VERIFIER
+            </button>
             <label className="wg-lbl">
               <span>Target Parameter</span>
               <select className="wg-select" value={rflexScope} onChange={(e) => setRflexScope(e.target.value)}>
@@ -197,9 +202,10 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
 
           <div className="wg-box">
             <div className="wg-sec-hdr">
-              <span>UC-4 &amp; UC-5 // EXPORTS &amp; BIT-EXACT REPLICATION</span>
+              <span>UC-1..UC-5 // EXPORTS &amp; BIT-EXACT REPLICATION</span>
             </div>
             <button type="button" className="wg-btn" onClick={p.onExportCsv}>EXPORT BALANCE CSV (UC-1)</button>
+            <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportSweepCsv}>EXPORT MC SWEEP &amp; TORNADO CSV (UC-2/3)</button>
             <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportAar}>EXPORT SEMINAR AAR (.MD, UC-4)</button>
             <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportRepPkg}>EXPORT REPLICATION PACKAGE (.JSON, UC-5)</button>
             <button type="button" className="wg-btn wg-btn-pri" disabled={!p.run || p.role === "GreenNeutral"} onClick={p.onVerifyReplay}>

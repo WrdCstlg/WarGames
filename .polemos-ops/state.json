@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 9: Global Coalition Wargaming on Open-Source Force Data (COMPLETE)",
-  "active_task": "NONE",
-  "resumption_checkpoint": "Phase 9 (GW-T00..GW-T08, D-015..D-025) completed and locked on local main across all 6 Personas and 10 QA gates.",
-  "updated_at": "2026-11-12T23:55:00-05:00",
+  "active_phase": "Phase 10 (Stage 2): Native Desktop Launch, Any-Dyad Geodesic Theaters & Guided Academic Builder",
+  "active_task": "GW-T12",
+  "resumption_checkpoint": "Completed GW-T09..GW-T12 (D-026): C4ISR desktop icon suite + Polemos.lnk, loopback gateway sidecar, Ring 1B coalition formations, Stage 2 any-dyad geodesic theaters, and guided Tier A builder.",
+  "updated_at": "2026-11-13T20:01:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -207,7 +207,35 @@
       "phase": "Phase 9",
       "title": "License-Leak CI Gate, RAND Face-Validity Suite, SE-3 Diagrams, Persona 6 & Final Lock",
       "status": "DONE",
-      "commit_sha": "COMMITTED_LOCAL_MAIN"
+      "commit_sha": "83d5fff"
+    },
+    {
+      "id": "GW-T09",
+      "phase": "Phase 10",
+      "title": "Polemos Multi-Res C4ISR Icon Suite, Tauri Loopback CSP, Gateway Sidecar & Desktop Shortcut",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
+    },
+    {
+      "id": "GW-T10",
+      "phase": "Phase 10",
+      "title": "Ring 1B sim-core ValidatedForcePackage Formations & ChaCha8Rng CoalitionUncertainty Tag",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
+    },
+    {
+      "id": "GW-T11",
+      "phase": "Phase 10",
+      "title": "Stage 2 Dynamic Any-Dyad WGS-84 Geodesic Theater Generator, Tier L Verifier & Seminar Injects",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
+    },
+    {
+      "id": "GW-T12",
+      "phase": "Phase 10",
+      "title": "Guided Tier A Cited Inventory Builder, CSV Template, Alliance Hints & Desktop/Compose Release",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
     }
   ],
   "milestones": [
@@ -220,7 +248,8 @@
     { "phase": "Phase 6", "title": "Cloud Multiplayer REST/WS Adjudication & Red/Blue/White-Cell FoW", "status": "DONE" },
     { "phase": "Phase 7", "title": "Monte Carlo Sweep Harness & DuckDB After-Action Analytics", "status": "DONE" },
     { "phase": "Phase 8", "title": "Joint Air/Navy/Ground Conventional Wargaming System & Ring 1A NoWmdInvariant", "status": "DONE" },
-    { "phase": "Phase 9", "title": "Global Coalition Wargaming on Cited Open-Source Force Data, D-019 Deterrence Shadow & Academic Replication", "status": "DONE" }
+    { "phase": "Phase 9", "title": "Global Coalition Wargaming on Cited Open-Source Force Data, D-019 Deterrence Shadow & Academic Replication", "status": "DONE" },
+    { "phase": "Phase 10", "title": "Native C4ISR Desktop Shell, Ring 1B Coalition Formations, Dynamic Any-Dyad Theaters & Guided Tier A Builder", "status": "DONE" }
   ],
   "personas": [
     {

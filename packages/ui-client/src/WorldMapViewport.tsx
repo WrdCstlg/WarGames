@@ -104,7 +104,7 @@ export function WorldMapViewport(p: WorldMapProps): React.JSX.Element {
         const g = unproj(e.clientX - rect.left, e.clientY - rect.top);
         if (p.mapMode === "MOVE" || p.mapMode === "DEPLOY" || e.shiftKey) p.onMapAction(g.lat, g.lon);
       }}
-      onWheel={(e) => { e.preventDefault(); setZoom((z) => Math.max(5, Math.min(11, z + (e.deltaY < 0 ? 1 : -1)))); }}
+      onWheel={(e) => { e.preventDefault(); setZoom((z) => Math.max(3, Math.min(11, z + (e.deltaY < 0 ? 1 : -1)))); }}
     >
       {tiles.map((t) => (
         <img
@@ -204,7 +204,7 @@ export function WorldMapViewport(p: WorldMapProps): React.JSX.Element {
           <button key={b} type="button" className={p.basemap === b ? "wg-chip wg-chip-on" : "wg-chip"} onClick={() => p.onBasemapChange(b)}>{b}</button>
         ))}
         <button type="button" className="wg-chip" onClick={() => setZoom((z) => Math.min(11, z + 1))}>+</button>
-        <button type="button" className="wg-chip" onClick={() => setZoom((z) => Math.max(5, z - 1))}>-</button>
+        <button type="button" className="wg-chip" onClick={() => setZoom((z) => Math.max(3, z - 1))}>-</button>
         <button type="button" className="wg-chip" onClick={() => p.cop && (setCtr({ lat: p.cop.theater.center_lat, lon: p.cop.theater.center_lon }), setZoom(p.cop.theater.default_zoom))}>Fit</button>
       </div>
 

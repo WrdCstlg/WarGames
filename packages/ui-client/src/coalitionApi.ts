@@ -9,7 +9,7 @@ import type {
   SessionPurposeKindName,
   SourcedValueDto,
 } from "@polemos/schemas";
-import type { SessionRoleName } from "./wargameClient.js";
+import type { SessionRoleName, TheaterDescriptorDto } from "./wargameClient.js";
 
 export const EQUIPMENT_CLASSES: readonly AggregateEquipmentClassName[] = [
   "MainBattleTank", "InfantryFightingVehicleApc", "SelfPropelledArtillery", "MultipleLaunchRocketSystem",
@@ -35,14 +35,15 @@ export interface CountryBalanceRowDto {
 }
 
 export interface FlashpointDyadDto {
-  readonly dyad_id: string; readonly title: string; readonly theater_ref: string;
-  readonly side_a_iso3: readonly string[]; readonly side_b_iso3: readonly string[];
-  readonly source_id: string; readonly locator: string;
+  readonly dyad_id: string; readonly theater_ref: string;
+  readonly side_a_hint: readonly string[]; readonly side_b_hint: readonly string[];
+  readonly neutral_hint: readonly string[];
 }
 
 export interface AllianceHintDto {
-  readonly alliance_id: string; readonly name: string;
-  readonly members_iso3: readonly string[]; readonly source_id: string;
+  readonly iso3_a: string; readonly iso3_b: string;
+  readonly defense_pact: boolean; readonly neutrality_pact: boolean;
+  readonly source_id: string; readonly as_of_year: number;
 }
 
 export interface CountriesListRespDto {
@@ -64,9 +65,35 @@ export interface CountryDetailRespDto {
 
 export interface LocalDatasetReceiptDto {
   readonly dataset_id: string;
-  readonly file_name: string;
+  readonly source_version: string;
+  readonly license_tier: string;
   readonly sha256_hex: string;
-  readonly row_count: number;
+  readonly imported_rows: number;
+  readonly download_instructions: string;
+}
+
+export interface LocalDatasetStatusItemDto {
+  readonly dataset_id: string;
+  readonly expected_filename: string;
+  readonly present: boolean;
+  readonly official_download_url: string;
+  readonly receipt?: LocalDatasetReceiptDto;
+}
+
+export interface VerifyLocalSourcesRespDto {
+  readonly checked_directory: string;
+  readonly updated_snapshot_sha256_2025: string;
+  readonly status_items: readonly LocalDatasetStatusItemDto[];
+}
+
+export interface GeneratedDyadTheaterRespDto {
+  readonly theater: TheaterDescriptorDto;
+  readonly frontline_side_a_iso3: string;
+  readonly frontline_side_b_iso3: string;
+  readonly geodesic_distance_km: number;
+  readonly initial_azimuth_deg: number;
+  readonly bbox_min_lat_lon_max_lat_lon: readonly [number, number, number, number];
+  readonly boulding_lsg_by_iso3: Readonly<Record<string, number>>;
 }
 
 export interface SourcesCatalogRespDto {
@@ -94,14 +121,14 @@ export interface AssumptionLedgerEntryDto {
 }
 
 export interface AllocatedFrontForceDto {
-  readonly side_id: string;
   readonly faction_id: number;
+  readonly side_id: string;
   readonly iso3: string;
   readonly front_id: string;
   readonly equipment_class: AggregateEquipmentClassName;
-  readonly national_inventory: number;
+  readonly platform_label: string;
+  readonly available_ready_units: number;
   readonly allocated_units: number;
-  readonly effective_ready_units: number;
 }
 
 export interface ValidateCoalitionRespDto {
@@ -188,40 +215,32 @@ export interface ReplicationVerifyRespDto {
 async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const json = (await res.json()) as { data?: T; message?: string; code?: string };
-  if (!res.ok || json.data === undefined) {
-    throw new Error(json.message ?? json.code ?? `HTTP ${res.status}`);
-  }
+  if (!res.ok || json.data === undefined) throw new Error(json.message ?? json.code ?? `HTTP ${res.status}`);
   return json.data;
 }
 
-export const fetchCountries = (gw: string, role: SessionRoleName, year: number, w: OpenIndexWeightsDto) =>
-  reqJson<CountriesListRespDto>(
-    `${gw}/api/v1/countries?role=${role}&as_of_year=${year}&w_gdp=${w.gdp_weight}&w_pop=${w.population_weight}&w_per=${w.personnel_weight}&w_mex=${w.expenditure_weight}&w_rdy=${w.readiness_weight}&w_mob=${w.mobilization_weight}`,
-  );
+const postJson = <T>(url: string, body: unknown) =>
+  reqJson<T>(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
+export const fetchCountries = (gw: string, role: SessionRoleName, year: number, w: OpenIndexWeightsDto) =>
+  reqJson<CountriesListRespDto>(`${gw}/api/v1/countries?role=${role}&as_of_year=${year}&w_gdp=${w.gdp_weight}&w_pop=${w.population_weight}&w_per=${w.personnel_weight}&w_mex=${w.expenditure_weight}&w_rdy=${w.readiness_weight}&w_mob=${w.mobilization_weight}`);
 export const fetchCountryDetail = (gw: string, role: SessionRoleName, iso3: string, year: number) =>
   reqJson<CountryDetailRespDto>(`${gw}/api/v1/countries/${encodeURIComponent(iso3)}?role=${role}&as_of_year=${year}`);
-
-export const fetchSourcesCatalog = (gw: string, role: SessionRoleName) =>
-  reqJson<SourcesCatalogRespDto>(`${gw}/api/v1/sources?role=${role}`);
-
-export const fetchLedger = (gw: string, role: SessionRoleName) =>
-  reqJson<readonly AssumptionLedgerEntryDto[]>(`${gw}/api/v1/ledger?role=${role}`);
-
-export const postValidateCoalition = (
-  gw: string,
-  role: SessionRoleName,
-  body: { as_of_year: number; sides: readonly CoalitionSideSpecDto[]; neutrals: readonly string[]; tier_a_inventories_json: readonly string[] },
-) => reqJson<ValidateCoalitionRespDto>(`${gw}/api/v1/coalitions/validate?role=${role}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
+export const fetchSourcesCatalog = (gw: string, role: SessionRoleName) => reqJson<SourcesCatalogRespDto>(`${gw}/api/v1/sources?role=${role}`);
+export const fetchLedger = (gw: string, role: SessionRoleName) => reqJson<readonly AssumptionLedgerEntryDto[]>(`${gw}/api/v1/ledger?role=${role}`);
+export const postValidateCoalition = (gw: string, role: SessionRoleName, body: { as_of_year: number; sides: readonly CoalitionSideSpecDto[]; neutrals: readonly string[]; tier_a_inventories_json: readonly string[] }) =>
+  postJson<ValidateCoalitionRespDto>(`${gw}/api/v1/coalitions/validate?role=${role}`, body);
 export const postLaunchCoalition = (gw: string, role: SessionRoleName, body: Record<string, unknown>) =>
-  reqJson<CoalitionRunRecordDto>(`${gw}/api/v1/scenarios/coalition?role=${role}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
+  postJson<CoalitionRunRecordDto>(`${gw}/api/v1/scenarios/coalition?role=${role}`, body);
 export const postRflexOverride = (gw: string, role: SessionRoleName, body: { target_scope: string; override_value: SourcedValueDto; rationale: string }) =>
-  reqJson<AssumptionLedgerEntryDto>(`${gw}/api/v1/adjudication/override?role=${role}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
+  postJson<AssumptionLedgerEntryDto>(`${gw}/api/v1/adjudication/override?role=${role}`, body);
+export const postGenerateDyadTheater = (gw: string, role: SessionRoleName, body: { as_of_year: number; side_a_iso3: readonly string[]; side_b_iso3: readonly string[] }) =>
+  postJson<GeneratedDyadTheaterRespDto>(`${gw}/api/v1/theaters/generate?role=${role}`, body);
+export const postVerifyLocalSources = (gw: string, role: SessionRoleName) =>
+  reqJson<VerifyLocalSourcesRespDto>(`${gw}/api/v1/sources/verify-local?role=${role}`, { method: "POST" });
+export const postClassroomInject = (gw: string, role: SessionRoleName, body: { inject_code: string; target_side: string; rationale: string }) =>
+  postJson<AssumptionLedgerEntryDto>(`${gw}/api/v1/adjudication/inject?role=${role}`, body);
 export const fetchReplicationPackage = (gw: string, role: SessionRoleName, runId: string) =>
   reqJson<ReplicationPackageDto>(`${gw}/api/v1/runs/${encodeURIComponent(runId)}/replication-package?role=${role}`);
-
 export const postReplicateRun = (gw: string, role: SessionRoleName, pkg: ReplicationPackageDto) =>
-  reqJson<ReplicationVerifyRespDto>(`${gw}/api/v1/runs/replicate?role=${role}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pkg) });
+  postJson<ReplicationVerifyRespDto>(`${gw}/api/v1/runs/replicate?role=${role}`, pkg);

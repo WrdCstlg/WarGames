@@ -183,3 +183,10 @@
 {"ts":"2026-11-13T04:58:51.761Z","task_id":"GW-T08","cmd":"pnpm -r build","duration_ms":2844,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
 {"ts":"2026-11-13T04:58:52.038Z","task_id":"GW-T08","cmd":"node tools/check-ratchets.mjs","duration_ms":138,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
 {"ts":"2026-11-13T04:58:52.250Z","task_id":"GW-T08","cmd":"node tools/check-license-leaks.mjs","duration_ms":90,"exit_code":0,"dirty_file_count":10,"head_sha":"30ed471"}
+{"ts":"2026-11-13T17:29:05.185Z","task_id":"GW-T09","cmd":"node tools/generate-polemos-icons.mjs","duration_ms":182,"exit_code":0,"dirty_file_count":9,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:33:05.319Z","task_id":"GW-T09","cmd":"cargo test -p desktop-tauri","duration_ms":135533,"exit_code":0,"dirty_file_count":15,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:36:50.421Z","task_id":"GW-T10","cmd":"cargo test -p sim-core --test coalition_formations_audit","duration_ms":2209,"exit_code":101,"dirty_file_count":20,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:37:48.807Z","task_id":"GW-T10","cmd":"cargo test -p sim-core --test coalition_formations_audit","duration_ms":1040,"exit_code":0,"dirty_file_count":20,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:41:33.599Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway --test phase10_dyad_theaters_and_local_verify","duration_ms":4688,"exit_code":101,"dirty_file_count":27,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:42:15.536Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway","duration_ms":20295,"exit_code":101,"dirty_file_count":27,"head_sha":"83d5fff"}
+{"ts":"2026-11-13T17:43:25.664Z","task_id":"GW-T11","cmd":"cargo test -p cloud-gateway","duration_ms":12768,"exit_code":0,"dirty_file_count":29,"head_sha":"83d5fff"}

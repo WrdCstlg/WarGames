@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import type { CountryProfileDto, DeterrencePostureKindName, SessionPurposeKindName } from "@polemos/schemas";
-import { SESSION_PURPOSES, type FlashpointDyadDto } from "./coalitionApi.js";
+import { SESSION_PURPOSES, type AllianceHintDto, type FlashpointDyadDto } from "./coalitionApi.js";
 import type { SessionRoleName } from "./wargameClient.js";
 
 export interface CoalitionBuilderPanelProps {
@@ -9,6 +9,7 @@ export interface CoalitionBuilderPanelProps {
   readonly availableYears: readonly number[];
   readonly countries: readonly CountryProfileDto[];
   readonly flashpoints: readonly FlashpointDyadDto[];
+  readonly allianceHints: readonly AllianceHintDto[];
   readonly theaters: readonly { readonly id: string; readonly name: string }[];
   readonly sideA: readonly string[];
   readonly sideB: readonly string[];
@@ -20,10 +21,11 @@ export interface CoalitionBuilderPanelProps {
   readonly masterSeed: number;
   readonly mcRuns: number;
   readonly extendedUmbrella: boolean;
-  readonly tierAJson: string;
+  readonly tierACount: number;
   readonly busy: boolean;
   readonly onYearChange: (year: number) => void;
   readonly onApplyPreset: (dyad: FlashpointDyadDto) => void;
+  readonly onApplyBloc: (members: readonly string[], target: "A" | "B") => void;
   readonly onAssignSide: (iso3: string, target: "A" | "B" | "N" | "NONE") => void;
   readonly onInspectCountry: (iso3: string) => void;
   readonly onTheaterChange: (id: string) => void;
@@ -32,10 +34,16 @@ export interface CoalitionBuilderPanelProps {
   readonly onMasterSeedChange: (v: number) => void;
   readonly onMcRunsChange: (v: number) => void;
   readonly onExtendedUmbrellaChange: (v: boolean) => void;
-  readonly onTierAJsonChange: (v: string) => void;
+  readonly onOpenGuidedModal: () => void;
   readonly onValidate: () => void;
   readonly onLaunchCampaign: () => void;
 }
+
+const TREATY_BLOCS: ReadonlyArray<{ readonly label: string; readonly iso3: readonly string[] }> = [
+  { label: "NATO-Front", iso3: ["USA", "POL", "LTU", "LVA", "EST", "DEU", "GBR", "FIN", "SWE"] },
+  { label: "US-JPN-KOR", iso3: ["USA", "JPN", "KOR"] },
+  { label: "AUKUS", iso3: ["USA", "GBR", "AUS"] },
+];
 
 function postureBadge(kind: DeterrencePostureKindName): string {
   if (kind === "IndependentDeterrent") return "[NUC-IND]";
@@ -57,6 +65,12 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
     if (p.neutrals.includes(iso3)) return "[NEUTRAL]";
     return "[UNASSIGNED]";
   };
+
+  const atopAllies = useMemo(() => {
+    const lead = p.sideA[0];
+    if (!lead || p.allianceHints.length === 0) return [];
+    return [...new Set(p.allianceHints.filter((a) => a.defense_pact && (a.iso3_a === lead || a.iso3_b === lead)).map((a) => (a.iso3_a === lead ? a.iso3_b : a.iso3_a)))];
+  }, [p.sideA, p.allianceHints]);
 
   return (
     <aside className="wg-side wg-side-left" aria-label="Coalition Builder and Force Commitment">
@@ -91,12 +105,25 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
               <option value="" disabled>Select cited UCDP flashpoint preset...</option>
               {p.flashpoints.map((d) => (
                 <option key={d.dyad_id} value={d.dyad_id}>
-                  {d.title} ({d.side_a_iso3.join("+")} vs {d.side_b_iso3.join("+")})
+                  {d.dyad_id} ({d.side_a_hint.join("+")} vs {d.side_b_hint.join("+")})
                 </option>
               ))}
             </select>
           </label>
         ) : null}
+
+        <div className="wg-btn-strip" aria-label="Treaty and Alliance Bloc Hints">
+          {TREATY_BLOCS.map((b) => (
+            <button key={b.label} type="button" className="wg-btn-xs" onClick={() => p.onApplyBloc(b.iso3, "A")}>
+              +{b.label} (A)
+            </button>
+          ))}
+          {atopAllies.length > 0 ? (
+            <button type="button" className="wg-btn-xs wg-btn-pri" onClick={() => p.onApplyBloc([p.sideA[0]!, ...atopAllies], "A")}>
+              +ATOP Pacts ({atopAllies.length})
+            </button>
+          ) : null}
+        </div>
 
         <div className="wg-metrics">
           <span><strong>[SIDE-A]:</strong> {p.sideA.join(", ") || "None"}</span>
@@ -107,25 +134,16 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
 
       <label className="wg-lbl">
         <span>Filter Recognized States (ISO-3 / Name / Region)</span>
-        <input
-          type="search"
-          className="wg-select"
-          placeholder="Search USA, CHN, POL, TWN, RUS..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
+        <input type="search" className="wg-select" placeholder="Search USA, CHN, IND, PAK, BRA, TUR..." value={filter} onChange={(e) => setFilter(e.target.value)} />
       </label>
 
       <div className="wg-scroll" role="list" aria-label="State Roster">
         {filtered.map((c) => {
           const badge = sideBadge(c.iso3);
-          const isInspected = p.inspectedIso3 === c.iso3;
           return (
-            <div key={c.iso3} role="listitem" className={isInspected ? "wg-ucard wg-ucard-sel" : "wg-ucard"}>
+            <div key={c.iso3} role="listitem" className={p.inspectedIso3 === c.iso3 ? "wg-ucard wg-ucard-sel" : "wg-ucard"}>
               <div className="wg-ucard-top">
-                <span>
-                  <strong>{c.iso3}</strong> {c.name}
-                </span>
+                <span><strong>{c.iso3}</strong> {c.name}</span>
                 <span className="wg-tag">{badge} {postureBadge(c.deterrence_posture.posture)}</span>
               </div>
               <div className="wg-metrics">
@@ -147,8 +165,9 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
       <div className="wg-box">
         <div className="wg-mode-row">
           <label className="wg-lbl">
-            <span>Operational Theater</span>
+            <span>Operational Theater (Preset or Any-Dyad)</span>
             <select className="wg-select" value={p.theaterRef} onChange={(e) => p.onTheaterChange(e.target.value)}>
+              <option value="auto_dyad">Auto-Generate WGS-84 Dyad Corridor (Any States)</option>
               {(p.theaters.length > 0 ? p.theaters : [{ id: "suwalki_baltic", name: "Baltic / Suwalki" }]).map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
@@ -164,14 +183,7 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
 
         <label className="wg-lbl">
           <span>Committed Force Share Across All 16 Classes: {(p.commitShare * 100).toFixed(0)}%</span>
-          <input
-            type="range"
-            min={0.05}
-            max={1.0}
-            step={0.05}
-            value={p.commitShare}
-            onChange={(e) => p.onCommitShareChange(Number(e.target.value))}
-          />
+          <input type="range" min={0.05} max={1.0} step={0.05} value={p.commitShare} onChange={(e) => p.onCommitShareChange(Number(e.target.value))} />
         </label>
 
         <div className="wg-mode-row">
@@ -181,7 +193,7 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
           </label>
           <label className="wg-lbl">
             <span>Monte Carlo Trials</span>
-            <input type="number" min={8} max={500} className="wg-select" value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value) || 64)} />
+            <input type="number" min={16} max={500} className="wg-select" value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value) || 64)} />
           </label>
         </div>
 
@@ -190,17 +202,9 @@ export function CoalitionBuilderPanel(p: CoalitionBuilderPanelProps): React.JSX.
           <span>Enable Extended Nuclear Deterrence Umbrella (D-019)</span>
         </label>
 
-        <details className="wg-details">
-          <summary>Tier A Analyst-Authored Inventory JSON Override (Optional)</summary>
-          <textarea
-            aria-label="Tier A Analyst Inventory JSON"
-            className="wg-select wg-textarea"
-            rows={2}
-            placeholder='Optional ForceInventory JSON with SourcedValue citations...'
-            value={p.tierAJson}
-            onChange={(e) => p.onTierAJsonChange(e.target.value)}
-          />
-        </details>
+        <button type="button" className="wg-btn" onClick={p.onOpenGuidedModal}>
+          GUIDED TIER A / CSV / LOCAL SOURCES ({p.tierACount})
+        </button>
 
         <div className="wg-mode-row">
           <button type="button" className="wg-btn" disabled={p.busy || p.sideA.length === 0 || p.sideB.length === 0} onClick={p.onValidate}>

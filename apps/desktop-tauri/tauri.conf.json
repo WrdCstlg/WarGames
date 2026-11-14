@@ -35,7 +35,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self' polemos-asset: ipc: http://ipc.localhost; img-src 'self' polemos-asset: data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' polemos-asset: ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'"
+      "csp": "default-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost; img-src 'self' polemos-asset: data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; connect-src 'self' polemos-asset: ipc: http://ipc.localhost https://ipc.localhost http://127.0.0.1:18088 ws://127.0.0.1:18088 http://127.0.0.1:8080 ws://127.0.0.1:8080; object-src 'none'; base-uri 'self'"
     }
   },
   "bundle": {
