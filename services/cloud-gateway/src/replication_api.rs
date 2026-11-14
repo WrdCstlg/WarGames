@@ -199,7 +199,7 @@ async fn post_replicate_run_handler(
     );
     let mut meta = TheaterRuntimeState::from_joint(desc, unit_meta);
     let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
-    let ticks = pkg.campaign_ticks.clamp(1, 60);
+    let ticks = pkg.campaign_ticks.min(60);
     for _ in 0..ticks {
         for fac in [1u16, 2u16] {
             enqueue_ai_opponent_orders(&mut world, &mut meta, &tracks, fac);

@@ -3,7 +3,7 @@ import { verifySymbologyInvariants } from "@polemos/symbology-msdl";
 import "./console.css";
 import { SESSION_ROLES, type SessionRoleName } from "./wargameClient.js";
 
-const WargameStudioView = lazy(() => import("./WargameStudioView.js"));
+const CommandCenterView = lazy(() => import("./CommandCenterView.js"));
 
 export function App(): React.JSX.Element {
   const symOk = useMemo(() => verifySymbologyInvariants(), []);
@@ -13,9 +13,9 @@ export function App(): React.JSX.Element {
     <div className="wg-app">
       <header className="wg-topbar">
         <div className="wg-brand">
-          <strong>POLEMOS // GLOBAL MULTI-DOMAIN CONVENTIONAL WARGAME STUDIO</strong>
+          <strong>POLEMOS // EXECUTIVE COMMAND CENTER &amp; GLOBAL WARGAME DASHBOARD</strong>
           <span className="wg-sub">
-            171 Sovereign Militaries | 24 Global Theaters (Core Security Competition vs Periphery) | 16 OSINT &amp; Academic Datasets | 2525E {symOk ? "OK" : "ERR"}
+            Coherent Auto-Select | 171 Sovereign Militaries | 24 Global Theaters (Core vs Periphery) | Live T+0 Unfolding | 2525E {symOk ? "OK" : "ERR"}
           </span>
         </div>
 
@@ -40,8 +40,8 @@ export function App(): React.JSX.Element {
         </div>
       </header>
 
-      <Suspense fallback={<div className="wg-empty">Loading Polemos Global Wargame Studio...</div>}>
-        <WargameStudioView role={role} />
+      <Suspense fallback={<div className="wg-empty">Loading Polemos Executive Command Center...</div>}>
+        <CommandCenterView role={role} />
       </Suspense>
     </div>
   );

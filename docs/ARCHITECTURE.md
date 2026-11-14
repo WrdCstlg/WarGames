@@ -10,7 +10,7 @@ Project Polemos is a multi-scale deterministic wargaming simulation, analysis, a
 | **Ring 0** | `packages/schemas` (`polemos-schemas`, `@polemos/schemas`), `crates/sim-geodesy` | FlatBuffers (`.fbs`) wire schemas, C-BML, SISO MSDL & Coalition/Provenance Draft 2020-12 JSON schemas (`coalition.rs`, `coalition_scenario.rs`, `coalition_validators.rs`), 20-class 4-branch `AggregateEquipmentClass` / `ServiceBranchKind` taxonomy (`D-027`), `TheaterEngagementPosture` (`CoreSecurityCompetition` vs `PeripheryExpeditionary`, `D-029`), `SourcedValue` interval contracts (`GWS-5`), `D-023` multi-source precedence resolver, and pure Rust WGS-84/ECEF ellipsoid geodesy (`Wgs84GeodesicSolver`). Zero I/O, zero async runtime dependencies, full `wasm32-unknown-unknown` portability. |
 | **Ring 1** | `crates/sim-invariants` (Ring 1A), `crates/sim-core` (Ring 1B) | Sealed `ValidatedOrder`, `ValidatedDisaggregation`, `ValidatedReaggregation`, `ValidatedCoalition` (`coalition_gate.rs`), and `ValidatedForcePackage` (`force_package_gate.rs`, including `with_expeditionary_unit_caps` for `D-029` periphery airlift/sealift bounds) capability tokens, strict conventional-only `NoWmdInvariant` gate (`wmd_gate.rs`), Hamilton largest-remainder MORS conservation gate, `IndexMap` ECS state, Ring 1B `coalition_formations.rs` (`D-026`), WGS-84 ellipsoid waypoint kinematics (`kinematics.rs`), Hughes salvo + RK4 Lanchester combat solvers (`combat.rs`), and `(master_seed, tick_index, subsystem_tag, entity_id)` `ChaCha8Rng` stream derivation. Imports Ring 0 only. |
 | **Ring 2** | `crates/data-ingest`, `crates/sim-compute-gpu`, `crates/sim-ai-c2`, `crates/sim-analytics` | Operational and analytical persistence adapters (PostgreSQL/PostGIS/TimescaleDB, SQLite WAL + R-Tree, DuckDB OLAP with `0002_provenance_redistribution.sql` `chk_redistribution_gate`), canonical SHA-256 `FrozenForceSnapshot` across 171 sovereign states (`2025` & `2021` vintages), 10 Tier B open sources & 6 Tier L DuckDB CSV importers (`snapshot.rs`, `local_importers.rs`, `contiguity_mid_importers.rs`, `D-028`), `4/3`-Earth-curvature CPU viewshed (`cpu_viewshed.rs`), HTN C-BML doctrine planner (`planner.rs`), COW CINC & Open Composite Index + Boulding `LSG` (`cinc_and_index.rs`), and `D-019` Strategic Nuclear Deterrence + Tornado / Lempert `RDM` regret analytics (`deterrence_and_rdm.rs`, `rdm_sensitivity.rs`). `duckdb` is strictly confined to `sim-analytics` and `data-ingest`. |
-| **Ring 3** | `apps/desktop-tauri`, `services/cloud-gateway`, `packages/symbology-msdl`, `packages/ui-client` | Native Tauri v2 desktop shell (`polemos-asset://` HTTP 206 byte-range handler, loopback gateway sidecar `gateway_sidecar.rs`, C4ISR icons & `Polemos.lnk`), non-root containerized Axum multiplayer & global coalition wargame gateway (24 global regional theaters `global_theaters_data.rs`, `security_competition.rs` Core vs Periphery posture resolver `/api/v1/theaters/resolve-posture`, dynamic any-dyad theaters `dyad_theater_gen.rs`, RBAC `SL-13` Fog-of-War & zero Tier L leakage), MIL-STD-2525E SVG symbology decoder, and `React.lazy` Unified 4-Step Guided Wargame Studio (`WargameStudioView.tsx`, `D-030`). |
+| **Ring 3** | `apps/desktop-tauri`, `services/cloud-gateway`, `packages/symbology-msdl`, `packages/ui-client` | Native Tauri v2 desktop shell (`polemos-asset://` HTTP 206 byte-range handler, loopback gateway sidecar `gateway_sidecar.rs`, C4ISR icons & `Polemos.lnk`), non-root containerized Axum multiplayer & global coalition wargame gateway (24 global regional theaters `global_theaters_data.rs`, `security_competition.rs` Core vs Periphery posture resolver `/api/v1/theaters/resolve-posture`, `coherent_auto_plan.rs` multi-axis auto-select solver `/api/v1/coalitions/auto-plan`, dynamic any-dyad theaters `dyad_theater_gen.rs`, RBAC `SL-13` Fog-of-War & zero Tier L leakage), MIL-STD-2525E SVG symbology decoder, and `React.lazy` Unified Executive Command Center Dashboard (`CommandCenterView.tsx`, `D-031`). |
 
 ## 3. Domain, Store & Adapter Structural Model (`SE-3`)
 
@@ -41,9 +41,11 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `TheaterSeedBuilder`: `services/cloud-gateway/src/theater_seed.rs`
 - `GlobalTheatersCatalog`: `services/cloud-gateway/src/global_theaters_data.rs`
 - `SecurityCompetitionResolver`: `services/cloud-gateway/src/security_competition.rs`
+- `CoherentAutoPlanSolver`: `services/cloud-gateway/src/coherent_auto_plan.rs`
 - `DesktopTauriShell`: `apps/desktop-tauri/src/lib.rs`
 - `Symbology2525eDecoder`: `packages/symbology-msdl/src/index.ts`
 - `UiClientShell`: `packages/ui-client/src/App.tsx`
+- `CommandCenterView`: `packages/ui-client/src/CommandCenterView.tsx`
 - `WargameStudioView`: `packages/ui-client/src/WargameStudioView.tsx`
 - `CoalitionLabView`: `packages/ui-client/src/CoalitionLabView.tsx`
 - `TacticalCopView`: `packages/ui-client/src/TacticalCopView.tsx`
@@ -186,6 +188,10 @@ classDiagram
         +resolve_dyad_security_competition_and_posture()
         +apply_periphery_expeditionary_posture()
     }
+    class CoherentAutoPlanSolver {
+        <<Ring 3: services/cloud-gateway/src/coherent_auto_plan.rs>>
+        +solve_coherent_auto_plan() CoherentAutoPlanResp
+    }
     class DesktopTauriShell {
         <<Ring 3: apps/desktop-tauri/src/lib.rs>>
         +polemos_asset_protocol_206()
@@ -196,7 +202,11 @@ classDiagram
     }
     class UiClientShell {
         <<Ring 3: packages/ui-client/src/App.tsx>>
-        +React.lazy Guided Wargame Studio Shell (D-030)
+        +React.lazy Executive Command Center Shell (D-031)
+    }
+    class CommandCenterView {
+        <<Ring 3: packages/ui-client/src/CommandCenterView.tsx>>
+        +Unified Setup Rail + Live T0 Unfolding COP + Outcomes Deck
     }
     class WargameStudioView {
         <<Ring 3: packages/ui-client/src/WargameStudioView.tsx>>
@@ -239,6 +249,8 @@ classDiagram
     CloudGatewayService "1" *-- "1" CoalitionGatewayApi : mounts coalition/countries/RFLEX
     CloudGatewayService "1" *-- "1" TheaterSeedBuilder : seeds 4 multi-domain theaters
     CoalitionGatewayApi "1" *-- "1" ReplicationPackageApi : mounts UC-5 replication
+    CoalitionGatewayApi "1" --> "1" CoherentAutoPlanSolver : solves coherent multi-axis auto-plan
+    CoherentAutoPlanSolver "1" --> "1" SecurityCompetitionResolver : calibrates Core vs Periphery lift
     CoalitionGatewayApi "1" --> "1" CoalitionCampaignEngine : runs campaign & sweep
     CoalitionCampaignEngine "1" --> "1" FrozenForceSnapshotStore : loads 171-state 2025/2021 snapshots
     CoalitionCampaignEngine "1" --> "1" SecurityCompetitionResolver : resolves Core vs Periphery posture
@@ -249,7 +261,10 @@ classDiagram
     WargameCampaignApi "1" --> "1" WargameSimulationEngine : radar FoW & AI ticks
     WargameSimulationEngine "1" --> "1" HtnDoctrinePlanner : conventional OPFOR orders
     DesktopTauriShell "1" --> "1" DeterministicWorldEcs : async IPC orchestration
-    UiClientShell "1" *-- "1" WargameStudioView : lazy chunk (D-030)
+    UiClientShell "1" *-- "1" CommandCenterView : lazy chunk (D-031)
+    CommandCenterView "1" *-- "1" WorldMapViewport : live T+0 unfolding geographic COP
+    CommandCenterView "1..*" --> "1" CoalitionGatewayApi : coherent auto-plan & live unfolding REST
+    UiClientShell "1" *-- "0..1" WargameStudioView : 4-step studio module (D-030)
     WargameStudioView "1" *-- "1" TacticalCopView : Step 4 Live Map COP
     WargameStudioView "1..*" --> "1" CoalitionGatewayApi : 4-branch forces & Core/Periphery REST
     TacticalCopView "1" *-- "1" WorldMapViewport : renders geographic COP

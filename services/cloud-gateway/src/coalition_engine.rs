@@ -125,7 +125,7 @@ pub async fn execute_coalition_campaign(
     let active_theater_id = desc.id.clone();
     let mut meta = TheaterRuntimeState::from_joint(desc, unit_meta);
     let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
-    let ticks = req.campaign_ticks.unwrap_or(8).clamp(1, 60);
+    let ticks = req.campaign_ticks.unwrap_or(8).min(60);
     for _ in 0..ticks {
         for fac in [1u16, 2u16] {
             enqueue_ai_opponent_orders(&mut world, &mut meta, &tracks, fac);

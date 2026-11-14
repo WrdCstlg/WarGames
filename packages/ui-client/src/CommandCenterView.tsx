@@ -1,0 +1,120 @@
+import React from "react";
+import type { AggregateEquipmentClassName } from "@polemos/schemas";
+import { AcademicDrawerModal, downloadStudioBlob } from "./AcademicDrawerModal.js";
+import { fetchReplicationPackage, postReplicateRun } from "./coalitionApi.js";
+import { ALL_BRANCHES_AUTO, setManualBranchShares } from "./commandCenterUtils.js";
+import { CommandDrilldownModals } from "./CommandDrilldownModals.js";
+import { CommandLaunchAndMapDeck } from "./CommandLaunchAndMapDeck.js";
+import { CommandOutcomesDeck } from "./CommandOutcomesDeck.js";
+import { CommandSetupRail } from "./CommandSetupRail.js";
+import type { DoctrinePreset } from "./forceBranchCatalog.js";
+import { useCommandCenterController } from "./useCommandCenterController.js";
+import type { SessionRoleName } from "./wargameClient.js";
+
+export function CommandCenterView({ role }: { readonly role: SessionRoleName }): React.JSX.Element {
+  const c = useCommandCenterController(role);
+
+  const assignSide = (iso3: string, t: "A" | "B" | "N" | "NONE") => {
+    c.setAutoBelligerents(false);
+    c.setSideA((p) => (t === "A" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
+    c.setSideB((p) => (t === "B" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
+    c.setNeutrals((p) => (t === "N" ? [...p.filter((x) => x !== iso3), iso3] : p.filter((x) => x !== iso3)));
+  };
+
+  return (
+    <div className="wg-studio-shell">
+      <div className="wg-toast">{c.toast}</div>
+      <div className="wg-cmd-grid">
+        <CommandSetupRail
+          asOfYear={c.asOfYear} availableYears={c.listData?.available_years ?? [2025, 2021]}
+          countries={c.listData?.countries ?? []} flashpoints={c.listData?.flashpoint_dyads ?? []}
+          globalTheaters={c.catalog?.global_theaters ?? c.catalog?.theaters ?? []} detailsByIso3={c.detailsMap}
+          focusIso3={c.focusIso3} sideA={c.sideA} sideB={c.sideB} neutrals={c.neutrals}
+          theaterRef={c.theaterRef} theaterArchetype={c.theaterArchetype} resolvedPosture={c.resolvedPosture}
+          sideAShares={c.sideAShares} sideBShares={c.sideBShares} autoBelligerents={c.autoBelligerents}
+          autoTheater={c.autoTheater} autoBranches={c.autoBranches} autoRunParams={c.autoRunParams}
+          rationaleBullets={c.rationaleBullets} horizonTicks={c.horizonTicks} mcRuns={c.mcRuns}
+          masterSeed={c.masterSeed} extendedUmbrella={c.extendedUmbrella} purpose={c.purpose}
+          onAutoSolveAll={() => { c.setAutoBelligerents(true); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
+          onFocusIso3Change={(iso) => { c.setFocusIso3(iso); c.setInspectedIso3(iso); c.setAutoBelligerents(true); }}
+          onYearChange={c.setAsOfYear} onToggleAutoBelligerents={() => c.setAutoBelligerents((v) => !v)}
+          onApplyPreset={c.applyPreset} onSwapSides={() => { c.setAutoBelligerents(false); c.setSideA(c.sideB); c.setSideB(c.sideA); }}
+          onOpenActorsModal={() => c.setActiveModal("ACTORS")}
+          onToggleAutoTheater={() => c.setAutoTheater((v) => !v)}
+          onTheaterRefChange={(r) => { c.setTheaterRef(r); c.setAutoTheater(r === "auto_security_competition"); }}
+          onToggleBranchAuto={(br) => c.setAutoBranches((p) => ({ ...p, [br]: !p[br] }))}
+          onSetBranchShare={(s, br, sh) => { c.setAutoBranches((p) => ({ ...p, [br]: false })); if (s === "A") c.setSideAShares((p) => setManualBranchShares(p, br, sh)); else c.setSideBShares((p) => setManualBranchShares(p, br, sh)); }}
+          onApplyDoctrine={(dp: DoctrinePreset) => { c.setAutoBranches({ GroundForces: false, AirForce: false, NavalForces: false, JointEnablers: false }); c.setSideAShares(dp.shareByClass); c.setSideBShares(dp.shareByClass); c.setToast(`Applied ${dp.label} manual doctrine.`); }}
+          onOpenForcesModal={() => c.setActiveModal("FORCES")}
+          onToggleAutoRunParams={() => c.setAutoRunParams((v) => !v)}
+          onHorizonTicksChange={(n) => { c.setAutoRunParams(false); c.setHorizonTicks(n); }}
+          onMcRunsChange={(n) => { c.setAutoRunParams(false); c.setMcRuns(n); }}
+          onMasterSeedChange={(n) => { c.setAutoRunParams(false); c.setMasterSeed(n); }}
+          onExtendedUmbrellaChange={(b) => { c.setAutoRunParams(false); c.setExtendedUmbrella(b); }}
+          onPurposeChange={(p) => { c.setAutoRunParams(false); c.setPurpose(p); }}
+        />
+
+        <CommandLaunchAndMapDeck
+          role={role} cop={c.cop} catalog={c.catalog} landPolys={c.landPolys} plws={c.plws} busy={c.busy}
+          unfoldPhase={c.unfoldPhase} horizonTicks={c.horizonTicks} speed={c.speed} aiOpfor={c.aiOpfor}
+          basemap={c.basemap} mapMode={c.mapMode} selectedUnitId={c.selUnitId} selectedTrackId={c.selTrkId}
+          selectedSku={c.sku} salvoCount={c.salvo} deployTplId={c.deployTpl} auditMsg={c.auditMsg}
+          onLaunchAndUnfold={() => void c.executeLaunch(false)} onFastForward={() => void c.executeLaunch(true)}
+          onTogglePlayPause={() => c.setUnfoldPhase((p) => (p === "UNFOLDING_LIVE" ? "PAUSED" : "UNFOLDING_LIVE"))}
+          onStepOneTick={() => void c.postStep(c.gw, role, 30, 1, c.aiOpfor).then(() => c.refreshCop(false))}
+          onSpeedChange={c.setSpeed} onToggleAiOpfor={() => c.setAiOpfor((v) => !v)}
+          onBasemapChange={c.setBasemap} onModeChange={c.setMapMode} onSelectUnit={c.setSelUnitId} onSelectTrack={c.setSelTrkId}
+          onSkuChange={c.setSku} onSalvoChange={c.setSalvo} onDeployTplChange={c.setDeployTpl}
+          onFireSalvo={() => { if (!c.selUnit || !c.selTrkId) return; const wpn = c.catalog?.weapons.find((w) => w.sku === c.sku); void c.sendOrd("ENG", "EngageOrder", { target_track_or_node_id: c.selTrkId, munition_sku_id: c.sku, salvo_count: c.salvo, max_range_m: wpn?.max_range_m ?? 180000 }).then(() => c.refreshCop(false)); }}
+          onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`RING 1A REJECTED: ${e instanceof Error ? e.message : String(e)}`)); }}
+          onMapAction={(la, lo) => { const p = c.mapMode === "DEPLOY" ? c.postDeploy(c.gw, role, c.deployTpl, Number(la.toFixed(4)), Number(lo.toFixed(4))) : c.sendOrd("MOV", "MoveOrder", { waypoints: [{ lat_deg: Number(la.toFixed(4)), lon_deg: Number(lo.toFixed(4)), alt_m: c.selUnit?.alt_m ?? 0 }], speed_limit_mps: c.selUnit?.max_speed_mps ?? 20, domain: c.selUnit?.domain ?? "Land" }); void p.then(() => { c.setMapMode("SELECT"); return c.refreshCop(false); }).catch((e) => c.setToast(String(e))); }}
+        />
+
+        <CommandOutcomesDeck
+          role={role} busy={c.busy} resolvedPosture={c.resolvedPosture} validation={c.validation}
+          run={c.run} repVerify={c.repVerify} unfoldHistory={c.unfoldHistory}
+          onValidate={() => void c.handleValidate()} onOpenOutcomesModal={() => c.setActiveModal("OUTCOMES")}
+          onOpenSourcesDrawer={() => c.setDrawerOpen(true)} onOpenInjectsModal={() => c.setGuidedOpen(true)}
+          onExportAar={() => { if (c.run) downloadStudioBlob(`${c.run.run_id}-aar.md`, "text/markdown", c.run.aar_markdown); }}
+          onExportSweepCsv={() => { if (!c.run) return; const sw = c.run.sweep_report; downloadStudioBlob(`${c.run.run_id}-sweep.csv`, "text/csv", ["section,metric,val,low,high", ...Object.entries(sw.regime_probabilities).map(([k, v]) => `REGIME,${k},${v.toFixed(6)},,`), ...sw.tornado_bars.map((t) => `TORNADO,${t.parameter_name},${t.base_metric.toFixed(6)},${t.low_metric.toFixed(6)},${t.high_metric.toFixed(6)}`)].join("\n")); }}
+          onExportRepPkg={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => downloadStudioBlob(`${c.run!.run_id}-replication.json`, "application/json", JSON.stringify(pkg, null, 2))); }}
+          onVerifyReplay={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => postReplicateRun(c.gw, role, pkg)).then((v) => { c.setRepVerify(v); c.setToast(`Bit-exact replay: ${v.bit_identical}`); }); }}
+        />
+      </div>
+
+      <CommandDrilldownModals
+        activeModal={c.activeModal} asOfYear={c.asOfYear} availableYears={c.listData?.available_years ?? [2025, 2021]}
+        countries={c.listData?.countries ?? []} flashpoints={c.listData?.flashpoint_dyads ?? []} detailsByIso3={c.detailsMap}
+        sideA={c.sideA} sideB={c.sideB} neutrals={c.neutrals} inspectedIso3={c.inspectedIso3}
+        sideAShares={c.sideAShares} sideBShares={c.sideBShares} resolvedPosture={c.resolvedPosture}
+        purpose={c.purpose} masterSeed={c.masterSeed} mcRuns={c.mcRuns} extendedUmbrella={c.extendedUmbrella}
+        validation={c.validation} run={c.run} busy={c.busy} onClose={() => c.setActiveModal("NONE")}
+        onYearChange={c.setAsOfYear} onApplyPreset={c.applyPreset}
+        onApplyBloc={(m, t) => { c.setAutoBelligerents(false); const v = m.filter((x) => (c.listData?.countries ?? []).some((x2) => x2.iso3 === x)); if (t === "A") { c.setSideA(v); c.setSideB((p) => p.filter((x) => !v.includes(x))); } else { c.setSideB(v); c.setSideA((p) => p.filter((x) => !v.includes(x))); } }}
+        onAssignSide={assignSide} onSwapSides={() => { c.setAutoBelligerents(false); c.setSideA(c.sideB); c.setSideB(c.sideA); }}
+        onInspectCountry={c.setInspectedIso3} onOpenSourcesDrawer={() => c.setDrawerOpen(true)}
+        onApplyDoctrine={(dp, t) => { c.setAutoBranches({ GroundForces: false, AirForce: false, NavalForces: false, JointEnablers: false }); if (t !== "B") c.setSideAShares(dp.shareByClass); if (t !== "A") c.setSideBShares(dp.shareByClass); }}
+        onSetBranchShare={(s, br, sh) => { c.setAutoBranches((p) => ({ ...p, [br]: false })); if (s === "A") c.setSideAShares((p) => setManualBranchShares(p, br, sh)); else c.setSideBShares((p) => setManualBranchShares(p, br, sh)); }}
+        onSetClassShare={(s: "A" | "B", cls: AggregateEquipmentClassName, sh: number) => { if (s === "A") c.setSideAShares((p) => ({ ...p, [cls]: sh })); else c.setSideBShares((p) => ({ ...p, [cls]: sh })); }}
+        onPurposeChange={(p) => { c.setAutoRunParams(false); c.setPurpose(p); }}
+        onMasterSeedChange={(s) => { c.setAutoRunParams(false); c.setMasterSeed(s); }}
+        onMcRunsChange={(n) => { c.setAutoRunParams(false); c.setMcRuns(n); }}
+        onExtendedUmbrellaChange={(b) => { c.setAutoRunParams(false); c.setExtendedUmbrella(b); }}
+        onValidate={() => void c.handleValidate()} onLaunchFromModal={() => void c.executeLaunch(false)}
+      />
+
+      <AcademicDrawerModal
+        gw={c.gw} role={role} asOfYear={c.asOfYear} drawerOpen={c.drawerOpen} guidedOpen={c.guidedOpen}
+        weights={c.weights} balanceRows={c.listData?.balance_rows ?? []} countries={c.listData?.countries ?? []}
+        selectedIso3Set={new Set([...c.sideA, ...c.sideB, ...c.neutrals])} detail={c.detailsMap.get(c.inspectedIso3) ?? null}
+        sources={c.sources} ledger={c.ledger} run={c.run} repVerify={c.repVerify} tierAList={c.tierAList}
+        localStatus={c.localStatus} modalItem={c.modalItem} onWeightsChange={c.setWeights}
+        onSetDrawerOpen={c.setDrawerOpen} onSetGuidedOpen={c.setGuidedOpen} onSetModalItem={c.setModalItem}
+        onSetLedger={c.setLedger} onSetTierAList={c.setTierAList} onSetLocalStatus={c.setLocalStatus}
+        onRefreshCatalog={c.refreshCatalog} onToast={c.setToast}
+      />
+    </div>
+  );
+}
+
+export default CommandCenterView;

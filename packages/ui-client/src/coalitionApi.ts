@@ -6,6 +6,7 @@ import type {
   DatasetManifestEntryDto,
   DeterrencePostureKindName,
   ForceInventoryDto,
+  ServiceBranchKindName,
   SessionPurposeKindName,
   SourcedValueDto,
   TheaterEngagementPostureName,
@@ -180,6 +181,28 @@ export interface ReplicationVerifyRespDto {
   readonly bit_identical: boolean; readonly reproduced_final_state_sha256: string; readonly expected_final_state_sha256: string;
 }
 
+export interface CoherentAutoPlanReqDto {
+  readonly as_of_year: number; readonly focus_iso3: string;
+  readonly auto_belligerents: boolean; readonly current_side_a: readonly string[];
+  readonly current_side_b: readonly string[]; readonly current_neutrals: readonly string[];
+  readonly auto_theater: boolean; readonly current_theater_ref: string;
+  readonly auto_force_branches: readonly ServiceBranchKindName[]; readonly auto_run_params: boolean;
+}
+
+export interface CoherentAutoPlanRespDto {
+  readonly as_of_year: number; readonly focus_iso3: string;
+  readonly side_a_iso3: readonly string[]; readonly side_b_iso3: readonly string[]; readonly neutrals_iso3: readonly string[];
+  readonly theater_ref: string; readonly resolved_posture: ResolvedTheaterPostureRespDto;
+  readonly theater_domain_archetype: string;
+  readonly side_a_class_shares: Readonly<Record<AggregateEquipmentClassName, number>>;
+  readonly side_b_class_shares: Readonly<Record<AggregateEquipmentClassName, number>>;
+  readonly side_a_branch_shares: Readonly<Record<ServiceBranchKindName, number>>;
+  readonly side_b_branch_shares: Readonly<Record<ServiceBranchKindName, number>>;
+  readonly enable_extended_umbrella: boolean; readonly campaign_horizon_ticks: number;
+  readonly mc_runs: number; readonly master_seed: number; readonly session_purpose: SessionPurposeKindName;
+  readonly rationale_bullets: readonly string[];
+}
+
 async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const json = (await res.json()) as { data?: T; message?: string; code?: string };
@@ -214,3 +237,5 @@ export const fetchReplicationPackage = (gw: string, role: SessionRoleName, runId
   reqJson<ReplicationPackageDto>(`${gw}/api/v1/runs/${encodeURIComponent(runId)}/replication-package?role=${role}`);
 export const postReplicateRun = (gw: string, role: SessionRoleName, pkg: ReplicationPackageDto) =>
   postJson<ReplicationVerifyRespDto>(`${gw}/api/v1/runs/replicate?role=${role}`, pkg);
+export const postCoherentAutoPlan = (gw: string, role: SessionRoleName, body: CoherentAutoPlanReqDto) =>
+  postJson<CoherentAutoPlanRespDto>(`${gw}/api/v1/coalitions/auto-plan?role=${role}`, body);

@@ -23,6 +23,10 @@ use std::path::Path;
 mod classroom_injects_api;
 pub use classroom_injects_api::ClassroomInjectReq;
 
+#[path = "coherent_auto_plan.rs"]
+pub mod coherent_auto_plan;
+pub use coherent_auto_plan::{solve_coherent_auto_plan, CoherentAutoPlanReq, CoherentAutoPlanResp};
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LocalDatasetStatusItem {
     pub dataset_id: String,
@@ -194,8 +198,23 @@ async fn post_verify_local_sources_handler(
     )
 }
 
+async fn post_coherent_auto_plan_handler(
+    Query(query): Query<WsSessionQuery>,
+    State(state): State<GatewayAppState>,
+    Json(req): Json<CoherentAutoPlanReq>,
+) -> Response {
+    match load_snap_for_year(&state, &query, req.as_of_year).await {
+        Ok(s) => map_domain_res("COHERENT_PLAN_READY", solve_coherent_auto_plan(&s, &req)),
+        Err((st, c, m)) => err_json(st, c, m),
+    }
+}
+
 pub fn build_stage2_coalition_router() -> Router<GatewayAppState> {
     Router::new()
+        .route(
+            "/api/v1/coalitions/auto-plan",
+            post(post_coherent_auto_plan_handler),
+        )
         .route(
             "/api/v1/theaters/generate",
             post(post_generate_dyad_theater_handler),
