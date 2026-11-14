@@ -15,7 +15,7 @@ export function App(): React.JSX.Element {
         <div className="wg-brand">
           <strong>POLEMOS // EXECUTIVE COMMAND CENTER &amp; GLOBAL WARGAME DASHBOARD</strong>
           <span className="wg-sub">
-            Coherent Auto-Select | 171 Sovereign Militaries | 24 Global Theaters (Core vs Periphery) | Live T+0 Unfolding | 2525E {symOk ? "OK" : "ERR"}
+            Coherent Auto-Select | 12 Multi-Domain Maps &amp; GIS | 171 Sovereign Militaries | 24 Global Theaters (Core vs Periphery) | Live T+0 Unfolding | 2525E {symOk ? "OK" : "ERR"}
           </span>
         </div>
 

@@ -93,25 +93,53 @@ html, body, #root { margin: 0; padding: 0; height: 100%; background: #070d14; co
 
 .wg-map { position: relative; overflow: hidden; background: #06101a; user-select: none; cursor: grab; }
 .wg-map:active { cursor: grabbing; }
-.wg-tile { position: absolute; width: 256px; height: 256px; pointer-events: none; opacity: 0.92; }
+.wg-tile { position: absolute; width: 256px; height: 256px; pointer-events: none; opacity: 0.94; }
 .wg-tile-osm { filter: invert(0.88) hue-rotate(180deg) brightness(0.82) contrast(1.12); }
-.wg-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wg-tile-sat { opacity: 0.97; filter: contrast(1.06) saturate(1.08); }
+.wg-tile-topo-tac { opacity: 0.92; filter: brightness(0.86) contrast(1.1); }
+.wg-tile-day { opacity: 0.9; filter: brightness(0.92) contrast(1.05); }
+.wg-tile-ocean { opacity: 0.95; filter: saturate(1.15) contrast(1.08); }
+.wg-tile-hill { opacity: 0.34; mix-blend-mode: multiply; }
+.wg-tile-ovl { opacity: 0.92; }
+.wg-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
 .wg-marker { cursor: pointer; }
 .wg-unit-lbl { fill: #e6f2ff; font-size: 9.5px; font-weight: 700; paint-order: stroke; stroke: #050b12; stroke-width: 3px; }
 .wg-trk-lbl { fill: #fecaca; font-size: 9px; font-weight: 700; paint-order: stroke; stroke: #050b12; stroke-width: 3px; }
 .wg-base-lbl { fill: #9ec3e6; font-size: 9px; font-weight: 700; paint-order: stroke; stroke: #050b12; stroke-width: 3px; }
+.wg-grid-lbl { fill: #8fb8df; font-size: 8.5px; font-weight: 700; paint-order: stroke; stroke: #040910; stroke-width: 2.5px; }
+.wg-arc-lbl { fill: #e0f2fe; font-size: 8.8px; font-weight: 700; paint-order: stroke; stroke: #040910; stroke-width: 3px; }
+.wg-chk-lbl { fill: #bae6fd; font-size: 8.5px; font-weight: 700; paint-order: stroke; stroke: #040910; stroke-width: 2.8px; }
+.wg-cap-lbl { fill: #f8fafc; font-size: 8.8px; font-weight: 700; paint-order: stroke; stroke: #040910; stroke-width: 3px; }
+.wg-ruler-lbl { fill: #fef08a; font-size: 9.8px; font-weight: 700; paint-order: stroke; stroke: #040910; stroke-width: 3.4px; }
 
-.wg-map-tools { position: absolute; top: 0.55rem; left: 0.55rem; display: flex; gap: 0.3rem; z-index: 5; }
+.wg-map-tools { position: absolute; top: 0.5rem; left: 0.5rem; right: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.26rem; z-index: 6; pointer-events: none; }
+.wg-map-tools > * { pointer-events: auto; }
+.wg-map-select {
+  background: rgba(9, 18, 29, 0.92); color: #e6f2ff; border: 1px solid #35587c; border-radius: 4px;
+  padding: 0.22rem 0.38rem; font-family: inherit; font-size: 0.65rem; font-weight: 700; max-width: 215px;
+}
+.wg-gis-popover {
+  position: absolute; top: 2.5rem; left: 0.55rem; z-index: 8; width: 238px;
+  background: rgba(8, 16, 26, 0.95); border: 1px solid #3b638c; border-radius: 6px;
+  padding: 0.48rem 0.58rem; display: flex; flex-direction: column; gap: 0.3rem;
+}
+.wg-minimap {
+  position: absolute; bottom: 2.25rem; right: 0.55rem; z-index: 6; cursor: crosshair;
+  border: 1px solid #35587c; border-radius: 5px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
 .wg-chip {
-  background: rgba(11, 20, 32, 0.88); color: #cbe0f5; border: 1px solid #2e4b6b;
-  border-radius: 4px; padding: 0.25rem 0.48rem; font-family: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+  background: rgba(11, 20, 32, 0.9); color: #cbe0f5; border: 1px solid #2e4b6b;
+  border-radius: 4px; padding: 0.22rem 0.44rem; font-family: inherit; font-size: 0.65rem; font-weight: 700; cursor: pointer;
 }
 .wg-chip-on { background: #164875; color: #ffffff; border-color: #4aa3eb; }
 .wg-map-hud {
-  position: absolute; bottom: 0.5rem; left: 0.55rem; right: 0.55rem; display: flex; justify-content: space-between;
-  background: rgba(8, 15, 24, 0.86); border: 1px solid #21364d; border-radius: 4px;
-  padding: 0.26rem 0.55rem; font-size: 0.68rem; color: #b7d0e8; pointer-events: none;
+  position: absolute; bottom: 0.45rem; left: 0.5rem; right: 0.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem;
+  background: rgba(8, 15, 24, 0.88); border: 1px solid #21364d; border-radius: 4px; z-index: 6;
+  padding: 0.24rem 0.52rem; font-size: 0.64rem; color: #b7d0e8; pointer-events: none;
 }
+.wg-hud-left { display: inline-flex; align-items: center; gap: 0.6rem; }
+.wg-scale-wrap { display: inline-flex; align-items: center; gap: 0.32rem; color: #93c5fd; font-weight: 700; }
+.wg-scale-line { display: inline-block; height: 5px; border-left: 2px solid #7dd3fc; border-right: 2px solid #7dd3fc; border-bottom: 2px solid #7dd3fc; }
 
 
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {

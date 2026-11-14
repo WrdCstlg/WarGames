@@ -1,4 +1,5 @@
 import React from "react";
+import type { MapCoalitionContext } from "./mapCatalog.js";
 import { WorldMapViewport } from "./WorldMapViewport.js";
 import {
   roleFaction,
@@ -20,6 +21,7 @@ export interface CommandLaunchAndMapDeckProps {
   readonly cop: CopResponseData | null;
   readonly catalog: CatalogResponseData | null;
   readonly landPolys: readonly LandPoly[];
+  readonly coalition?: MapCoalitionContext;
   readonly plws: PlwsFrameSummary | null;
   readonly busy: boolean;
   readonly unfoldPhase: UnfoldPhase;
@@ -151,6 +153,7 @@ export function CommandLaunchAndMapDeck(p: CommandLaunchAndMapDeckProps): React.
         <WorldMapViewport
           cop={p.cop}
           landPolys={p.landPolys}
+          {...(p.coalition ? { coalition: p.coalition } : {})}
           selectedUnitId={p.selectedUnitId}
           selectedTrackId={p.selectedTrackId}
           weaponRangeKm={wpnRangeKm}

@@ -277,19 +277,40 @@
       "phase": "Phase 12",
       "title": "Coherent Multi-Axis Auto-Plan Solver (/api/v1/coalitions/auto-plan) & T+0 Coalition Deployment",
       "status": "DONE",
-      "commit_sha": "WORKING_TREE"
+      "commit_sha": "77db50e"
     },
     {
       "id": "GW-T19",
       "phase": "Phase 12",
       "title": "Unified Single-Screen Executive Command Center Dashboard, Per-Axis Auto-Select & Live Unfolding",
       "status": "DONE",
-      "commit_sha": "WORKING_TREE"
+      "commit_sha": "77db50e"
     },
     {
       "id": "GW-T20",
       "phase": "Phase 12",
       "title": "Phase 12 Mutation Proof, Full P-9 Gates, Release Desktop/Gateway Rebuild & Clean-Tree Lock",
+      "status": "DONE",
+      "commit_sha": "77db50e"
+    },
+    {
+      "id": "GW-T21",
+      "phase": "Phase 13",
+      "title": "Global Natural Earth 1:110m CC0 Vector Atlas, Live 16-Endpoint Tile Verification & Tauri HTTPS CSP Allowlist",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
+    },
+    {
+      "id": "GW-T22",
+      "phase": "Phase 13",
+      "title": "12-Basemap Multi-Domain Cartography Engine, Stacked Raster Overlays & Wargaming GIS Overlay Pack",
+      "status": "DONE",
+      "commit_sha": "WORKING_TREE"
+    },
+    {
+      "id": "GW-T23",
+      "phase": "Phase 13",
+      "title": "Phase 13 CSP Mutation Proof, Monotonic D-H13 Ratchets, Release Rebuild & Clean-Tree Lock",
       "status": "DONE",
       "commit_sha": "WORKING_TREE"
     }
@@ -307,7 +328,8 @@
     { "phase": "Phase 9", "title": "Global Coalition Wargaming on Cited Open-Source Force Data, D-019 Deterrence Shadow & Academic Replication", "status": "DONE" },
     { "phase": "Phase 10", "title": "Native C4ISR Desktop Shell, Ring 1B Coalition Formations, Dynamic Any-Dyad Theaters & Guided Tier A Builder", "status": "DONE" },
     { "phase": "Phase 11", "title": "Guided 4-Step Wargame Studio, 171 Sovereign States, 16 OSINT Sources & 24 Global Core/Periphery Theaters", "status": "DONE" },
-    { "phase": "Phase 12", "title": "Unified Executive Command Center Dashboard, Live T+0 Unfolding & Coherent Multi-Axis Auto-Select", "status": "DONE" }
+    { "phase": "Phase 12", "title": "Unified Executive Command Center Dashboard, Live T+0 Unfolding & Coherent Multi-Axis Auto-Select", "status": "DONE" },
+    { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" }
   ],
   "personas": [
     {

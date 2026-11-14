@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "decision_ref": "D-011 / D-012 / D-013 / D-014 / D-015..D-031 / D-H13",
+  "decision_ref": "D-011 / D-012 / D-013 / D-014 / D-015..D-032 / D-H13",
   "classes": {
     "Logic": {
       "max_lines": {
@@ -29,7 +29,7 @@
   "nfr_budgets": {
     "ui_initial_js_max_bytes": 250000,
     "ui_total_js_max_bytes": 400000,
-    "workspace_test_pass_floor": 73,
+    "workspace_test_pass_floor": 74,
     "handwritten_unsafe_max": 0,
     "em_dash_max": 0
   }

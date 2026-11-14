@@ -6,8 +6,20 @@ export const sidcDataUri = (sidc: string): string =>
 
 export type { PlwsFrameSummary };
 export type SessionRoleName = "BlueCommand" | "RedCommand" | "WhiteCellAdjudicator" | "GreenNeutral";
-export type MapMode = "SELECT" | "MOVE" | "STRIKE" | "DEPLOY";
-export type BasemapStyle = "DARK" | "OSM" | "VECTOR";
+export type MapMode = "SELECT" | "MOVE" | "STRIKE" | "DEPLOY" | "MEASURE";
+export type BasemapStyle =
+  | "DARK"
+  | "DARK_CLEAN"
+  | "ESRI_SAT"
+  | "EOX_S2"
+  | "OPENTOPO"
+  | "ESRI_TOPO"
+  | "USGS_TOPO"
+  | "ESRI_OCEAN"
+  | "CARTO_VOYAGER"
+  | "CARTO_LIGHT"
+  | "OSM"
+  | "VECTOR";
 
 export const DEFAULT_GATEWAY_URL = "http://127.0.0.1:18088";
 export const SESSION_ROLES: readonly SessionRoleName[] = ["BlueCommand", "RedCommand", "WhiteCellAdjudicator", "GreenNeutral"];
@@ -137,6 +149,7 @@ export interface CatalogResponseData {
 
 export interface LandPoly {
   readonly name: string;
+  readonly iso3?: string;
   readonly theater: string;
   readonly coords: ReadonlyArray<readonly [number, number]>;
 }

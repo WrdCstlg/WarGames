@@ -55,7 +55,16 @@ export function CommandCenterView({ role }: { readonly role: SessionRoleName }):
         />
 
         <CommandLaunchAndMapDeck
-          role={role} cop={c.cop} catalog={c.catalog} landPolys={c.landPolys} plws={c.plws} busy={c.busy}
+          role={role} cop={c.cop} catalog={c.catalog} landPolys={c.landPolys}
+          coalition={{
+            sideA: c.sideA,
+            sideB: c.sideB,
+            neutrals: c.neutrals,
+            capitals: (c.listData?.countries ?? []).map((ct) => ({ iso3: ct.iso3, name: ct.name, lat: ct.capital_lat_deg, lon: ct.capital_lon_deg })),
+            lsgByIso3: c.resolvedPosture?.boulding_lsg_by_iso3 ?? {},
+            isPeriphery: c.resolvedPosture?.posture === "PeripheryExpeditionary",
+          }}
+          plws={c.plws} busy={c.busy}
           unfoldPhase={c.unfoldPhase} horizonTicks={c.horizonTicks} speed={c.speed} aiOpfor={c.aiOpfor}
           basemap={c.basemap} mapMode={c.mapMode} selectedUnitId={c.selUnitId} selectedTrackId={c.selTrkId}
           selectedSku={c.sku} salvoCount={c.salvo} deployTplId={c.deployTpl} auditMsg={c.auditMsg}
