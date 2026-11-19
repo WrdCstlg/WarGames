@@ -102,7 +102,7 @@
         },
         {
           "term": "Nuclear threshold rule",
-          "text": "If a nuclear-backed side's loss share reaches its existential threshold, the run is recorded as a nuclear-shadow standoff. This rule is a modelling assumption of this tool. Change the thresholds through an inject to test how much the result depends on it."
+          "text": "If a nuclear-backed side's loss share reaches its existential threshold, the run is recorded as a nuclear-shadow standoff. This rule is a modeling assumption of this tool, recorded as decision D-019, and has not been checked against any published study. Change the thresholds through an inject to test how much the result depends on it."
         },
         {
           "term": "Sensitivity",
@@ -154,19 +154,19 @@
     },
     {
       "title": "Before you cite the tool's sources",
-      "intro": "The tool and its exported reports name several studies. The identifiers below were checked against the publisher's catalogue pages on 19 November 2026. Some labels used elsewhere in the tool, including the after-action report, do not match what is listed here. Cite from the source itself, never from a label in this tool.",
+      "intro": "The tool and its exported reports name several studies. The identifiers below were checked against the publisher's catalogue pages on 19 November 2026, and the tool's notices, after-action report and data locators were corrected to match. Reports exported before that date may carry the older labels. Whether each study supports the use the tool makes of it was not checked. Cite from the source itself, never from a label in this tool.",
       "items": [
         {
           "term": "RAND RR-3144-A",
-          "text": "Mazarr, Beauchamp-Mustafaga, Heath and Eaton (2021), What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait. Parts of the tool give this number another title and attribute the nuclear threshold rule to it. Treat that rule as an assumption of this tool."
+          "text": "Mazarr, Beauchamp-Mustafaga, Heath and Eaton (2021), What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait. Earlier exports attributed the nuclear threshold rule and its per-country values to this report. They are assumptions of this tool and were not checked against this or any other study. The notices and the data locators now say so, but Data sources still lists each threshold under an open-source id with a confidence label. Read those as placeholders."
         },
         {
           "term": "RAND RR-A2031-1",
-          "text": "Gentile and others (2023), Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications. Parts of the tool show this number under other titles."
+          "text": "Gentile and others (2023), Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications. The tool names it beside the 2021 backcast option."
         },
         {
           "term": "RAND MR-1750-AF",
-          "text": "Bigelow and Davis (2003), Implications for Model Validation of Multiresolution, Multiperspective Modeling (MRMPM) and Exploratory Analysis. Notices in the tool attribute this number to Dewar. Dewar's Assumption-Based Planning (2002, Cambridge University Press) is RAND CB-399."
+          "text": "Bigelow and Davis (2003), Implications for Model Validation of Multiresolution, Multiperspective Modeling (MRMPM) and Exploratory Analysis. Earlier exports attributed this number to Dewar. Dewar's Assumption-Based Planning (2002, Cambridge University Press) is RAND CB-399."
         },
         {
           "term": "RAND MR-638-AF/A/OSD",
@@ -194,7 +194,7 @@
         },
         {
           "term": "RAND MG-888-SRF",
-          "text": "Shlapak, Orletsky, Reid, Tanner and Wilson (2009), A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute. The publisher's page shows no DOI for it."
+          "text": "Shlapak, Orletsky, Reid, Tanner and Wilson (2009), A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute. The publisher's page shows no DOI for it. The weapons catalogue names it beside each weapon's hit probability; that attribution was not checked, and the low and high bounds are fixed offsets chosen by this tool."
         },
         {
           "term": "RAND WR-1179",
@@ -202,7 +202,7 @@
         },
         {
           "term": "Not checked",
-          "text": "Boulding (1962) on the loss-of-strength gradient, Singer, Bremer and Stuckey (1972) on the composite capability index, and the salvo model of Hughes were not checked against their texts. Whether each study supports the use the tool makes of it was also not checked."
+          "text": "Boulding (1962) on the loss-of-strength gradient, Singer, Bremer and Stuckey (1972) on the composite capability index, the salvo model of Hughes, and RAND RR-2341-A, which the country notes name for will to fight, were not checked against their texts. Whether each study supports the use the tool makes of it was also not checked."
         }
       ]
     },

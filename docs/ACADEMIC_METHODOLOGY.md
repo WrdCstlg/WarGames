@@ -1,12 +1,12 @@
 # Polemos Phase 9 -- Open-Source Force Data & Exploratory Wargaming Methodology
 
-**Governance Scope:** `D-015`..`D-025` (`GW-T00`..`GW-T08`) | **Posture:** Academic, Non-Commercial (`D-016`), Exploratory Modeling (`Dewar MR-1750` / `Davis MR-638`), Conventional Playable Forces Only (`D-014` `NoWmdInvariant`).
+**Governance Scope:** `D-015`..`D-025` (`GW-T00`..`GW-T08`) | **Posture:** Academic, Non-Commercial (`D-016`), Exploratory Modeling (`Dewar CB-399` / `Davis MR-638`), Conventional Playable Forces Only (`D-014` `NoWmdInvariant`).
 
 ---
 
 ## 1. Epistemological Stance: Exploratory Modeling, Not Point Prediction
 
-Polemos follows the RAND exploratory analysis tradition established by Paul K. Davis (*Aggregation, Disaggregation, and the 3:1 Rule in Ground Combat*, RAND `MR-638-OSD/A/AF`, 1995) and James A. Dewar (*Assumption-Based Planning* / exploratory modeling under deep uncertainty, RAND `MR-1750`, 2002). Combat outcomes in coalition warfare depend on deeply uncertain operational factors -- sortie generation under suppression, C4ISR resilience, logistics interdiction, alliance cohesion, and political war-termination thresholds -- that no open-source static table can measure without error.
+Polemos follows the RAND exploratory analysis tradition established by Paul K. Davis (*Aggregation, Disaggregation, and the 3:1 Rules in Ground Combat*, RAND `MR-638-AF/A/OSD`, 1995) and James A. Dewar (*Assumption-Based Planning* / exploratory modeling under deep uncertainty, RAND `CB-399`, 2002). Combat outcomes in coalition warfare depend on deeply uncertain operational factors -- sortie generation under suppression, C4ISR resilience, logistics interdiction, alliance cohesion, and political war-termination thresholds -- that no open-source static table can measure without error.
 
 Accordingly, Polemos enforces two non-negotiable methodological guardrails:
 1. **No Unsourced Scalars (`GWS-5`):** Every quantitative national or force parameter enters the simulation as a `SourcedValue` carrying `{ value, low, high, source_id, locator, retrieved_on, confidence, tier }`.
@@ -48,13 +48,13 @@ Different open sources define personnel and expenditure differently (for example
 - **Hamilton Largest-Remainder Integer Conservation (`GW-T02`):** Fractional front commitments (`committed_share` in `[0.0, 1.0]`) across all 16 `AggregateEquipmentClass` categories are partitioned into integer hulls/airframes via Hamilton's largest-remainder method so $\sum_f \text{allocated}_{i,c,f} \le \text{inventory}_{i,c}$ holds strictly with zero fractional hull creation (`P-2` #4).
 - **Boulding WGS-84 Loss-of-Strength Gradient (`Boulding 1962`):** Power projection from each coalition member's capital to the theater centroid $d_{\text{km}}$ (computed via Ring 0 WGS-84 Vincenty inverse geodesy) scales effective sortie/sustainment throughput by:
   $$\mathrm{LSG}(d_{\text{km}}) = \mathrm{clamp}\!\left(e^{-\gamma \cdot (d_{\text{km}} / 1000)},\; 0.12,\; 1.00\right)$$
-- **Conventional Weapons Only (`D-014` & `D-024`):** Ring 1A `NoWmdInvariant` rejects any nuclear, biological, chemical, radiological, or strategic launcher (`ICBM`, `SLBM`, `SSBN`) identifier (`HTTP 422 WMD_PROHIBITED`). Conventionally armed nuclear-powered vessels (`CLS-SSN`, `CLS-CVN`) pass by class code. Air/naval missile salvos resolve via Wayne P. Hughes' salvo equations (RAND `MG-888-SRF` calibration), while ground maneuver attrition integrates 4th-order Runge-Kutta (`RK4`) Lanchester differential equations.
+- **Conventional Weapons Only (`D-014` & `D-024`):** Ring 1A `NoWmdInvariant` rejects any nuclear, biological, chemical, radiological, or strategic launcher (`ICBM`, `SLBM`, `SSBN`) identifier (`HTTP 422 WMD_PROHIBITED`). Conventionally armed nuclear-powered vessels (`CLS-SSN`, `CLS-CVN`) pass by class code. Air/naval missile salvos resolve via Wayne P. Hughes' salvo equations (the calibration is a modelling assumption of Polemos; its attribution to RAND `MG-888-SRF` has not been checked against the source), while ground maneuver attrition integrates 4th-order Runge-Kutta (`RK4`) Lanchester differential equations.
 
 ---
 
 ## 5. Strategic Nuclear Deterrence & Existential-Threat War Termination (`D-019`)
 
-While zero nuclear weapons are playable, ignoring nuclear deterrence in conventional great-power wargames produces historically and theoretically misleading war-termination dynamics. Following Michael J. Mazarr et al. (*Understanding Deterrence*, RAND `RR-3144-A` / deterrence & escalation dynamics, `10.7249/RR3144`), Polemos models **Existential-Threat Non-Capitulation (`D-019`)**:
+While zero nuclear weapons are playable, ignoring nuclear deterrence in conventional great-power wargames produces historically and theoretically misleading war-termination dynamics. As a modelling assumption of Polemos (`D-019`) that has not been checked against any published study, Polemos models **Existential-Threat Non-Capitulation (`D-019`)**:
 
 1. Every `CountryProfile` carries a cited `DeterrencePosture` (`IndependentDeterrent`, `ExtendedUmbrella`, or `ConventionalOnly`) and an editable `existential_threat_threshold: SourcedValue` representing the conventional force/homeland loss fraction at which leadership perceives an existential threat to regime or state survival.
 2. In any campaign or Monte Carlo realization where a nuclear-backed coalition (`IndependentDeterrent`, or `ExtendedUmbrella` when enabled) suffers conventional losses exceeding `existential_threat_threshold`, **that side refuses unconditional conventional capitulation**. Instead of awarding `SideAConventionalAdvantage` or `SideBConventionalAdvantage`, adjudication shifts the outcome regime to **`ExistentialDeterrenceStandoff`** and reports `mean_escalation_shadow_index` and `p90_escalation_shadow_index`.
@@ -64,7 +64,7 @@ While zero nuclear weapons are playable, ignoring nuclear deterrence in conventi
 
 ## 6. Historical Backcasting & Qualitative Lessons (`UC-5`, `RAND RR-A2031-1`)
 
-Following Gian Gentile et al. (*Four Problems on the Way to War* / pre-2022 force assessment lessons, RAND `RR-A2031-1`, `10.7249/RRA2031-1`), Polemos ships both a `2025` current baseline and a `2021` historical backcast snapshot (`as_of_year = 2021`, `is_backcast = true`). Comparing `2021` paper equipment counts against realized post-2022 operational performance teaches students why static bean-counting overstates combat power when `c2_readiness_index`, logistics sustainment, and `will_to_fight_breakpoint` are misestimated.
+Following Gian Gentile et al. (*Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications* / pre-2022 force assessment lessons, RAND `RR-A2031-1`, `10.7249/RRA2031-1`), Polemos ships both a `2025` current baseline and a `2021` historical backcast snapshot (`as_of_year = 2021`, `is_backcast = true`). Comparing `2021` paper equipment counts against realized post-2022 operational performance teaches students why static bean-counting overstates combat power when `c2_readiness_index`, logistics sustainment, and `will_to_fight_breakpoint` are misestimated.
 
 ---
 
@@ -73,12 +73,12 @@ Following Gian Gentile et al. (*Four Problems on the Way to War* / pre-2022 forc
 - Bartels, Elizabeth M. (2020). *Building Better Games for National Security Policy Analysis*. Santa Monica, CA: RAND Corporation, `RGSD-437`, `https://doi.org/10.7249/RGSD437`.
 - Boston, Scott, Michael Johnson, Nathan Beauchamp-Mustafaga, and Yvonne K. Crane (2018). *Assessing the Conventional Force Imbalance in Europe: Implications for Countering Russian Local Superiority*. RAND Corporation, `RR-2402`, `https://doi.org/10.7249/RR2402`.
 - Boulding, Kenneth E. (1962). *Conflict and Defense: A General Theory*. New York: Harper & Brothers.
-- Davis, Paul K. (1995). *Aggregation, Disaggregation, and the 3:1 Rule in Ground Combat*. RAND Corporation, `MR-638-OSD/A/AF`, `https://doi.org/10.7249/MR638`.
-- Dewar, James A. (2002). *Assumption-Based Planning: A Tool for Reducing Avoidable Surprises*. Cambridge / RAND `MR-1750`.
-- Gentile, Gian, et al. (2023). *Analytical Lessons from Pre-Conflict Force Assessments*. RAND Corporation, `RR-A2031-1`, `https://doi.org/10.7249/RRA2031-1`.
+- Davis, Paul K. (1995). *Aggregation, Disaggregation, and the 3:1 Rules in Ground Combat*. RAND Corporation, `MR-638-AF/A/OSD`, `https://doi.org/10.7249/MR638`.
+- Dewar, James A. (2002). *Assumption-Based Planning: A Tool for Reducing Avoidable Surprises*. Cambridge University Press / RAND `CB-399`.
+- Gentile, Gian, et al. (2023). *Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications*. RAND Corporation, `RR-A2031-1`, `https://doi.org/10.7249/RRA2031-1`. Authors: Gentile, Jackson, Mueller, Barnett, Hvizda, Martin, Ochmanek, Reach and Wilson.
 - Lempert, Robert J., Steven W. Popper, and Steven C. Bankes (2003). *Shaping the Next One Hundred Years: New Methods for Quantitative, Long-Term Policy Analysis*. RAND Corporation, `MR-1626-RPC`, `https://doi.org/10.7249/MR1626`.
-- Mazarr, Michael J., et al. (2021). *Deterrence and Escalation Dynamics in Great-Power Conflict*. RAND Corporation, `RR-3144`, `https://doi.org/10.7249/RR3144`.
-- Shlapak, David A., et al. (2009). *A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute*. RAND Corporation, `MG-888-SRF`, `https://doi.org/10.7249/MG888`.
+- Mazarr, Michael J., et al. (2021). *What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait*. RAND Corporation, `RR-3144-A`, `https://doi.org/10.7249/RR3144`. Authors: Mazarr, Beauchamp-Mustafaga, Heath and Eaton.
+- Shlapak, David A., et al. (2009). *A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute*. RAND Corporation, `MG-888-SRF`. Authors: Shlapak, Orletsky, Reid, Tanner and Wilson.
 - Shlapak, David A., and Michael W. Johnson (2016). *Reinforcing Deterrence on NATO's Eastern Flank: Wargaming the Defense of the Baltics*. RAND Corporation, `RR-1253-A`, `https://doi.org/10.7249/RR1253`.
 - Singer, J. David, Stuart Bremer, and John Stuckey (1972). "Capability Distribution, Uncertainty, and Major Power War, 1820-1965." In Bruce Russett (ed.), *Peace, War, and Numbers*, 19-48. Beverly Hills: Sage.
 - Tellis, Ashley J., Janice Bially, Christopher Layne, and Melissa McPherson (2000). *Measuring National Power in the Postindustrial Age*. RAND Corporation, `MR-1110-A`, `https://doi.org/10.7249/MR1110`.
@@ -107,3 +107,23 @@ This section is an erratum. It does not rewrite Sections 1 to 7; it records what
 Related finding for `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md`: `TL-301-OSD` is Linick et al. (2020), *Hedgemony: A Game of Strategic Choices*. The model-game-model paradigm is the subject of `WR-1179`, Davis (2017), *Illustrating a Model-Game-Model Paradigm for Using Human Wargames in Analysis* (`VERIFIED`, same method).
 
 Two further claims came from an automated full-text scan that was not independently confirmed and are therefore `UNVERIFIED`: that `RR-3144-A` contains no "existential threat threshold" non-capitulation rule, and that `MG-888-SRF` contains no Hughes salvo model. Until someone reads those sources, treat the Section 5 threshold rule and the Section 4 salvo calibration as modelling assumptions of Polemos, not as findings of the cited reports. The same labels appear in engine strings (`crates/sim-analytics/src/deterrence_and_rdm.rs:278,294`) and in the exported after-action report; those were left unchanged and are listed for the owner's decision.
+
+---
+
+## 9. Corrections Applied (2026-11-19, `D-039`)
+
+Sections 1 to 7 (and the posture line above Section 1) were corrected in place for the mismatches recorded in Section 8. Section 8 is kept exactly as written, as the record of what the text said before, with one exception to how it should be read: its closing sentence says the engine strings and the after-action report were left unchanged, and that is superseded. They were corrected on the same date (`D-039`), together with the bundled data, `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md` and `docs/ARCHITECTURE.md`. The table below lists the changes to this document only. Boulding (1962), Singer, Bremer and Stuckey (1972), the Hughes salvo model and `RR-2341-A` (named in the bundled country notes) remain unchecked, and no check so far has asked whether any cited work supports the use made of it here.
+
+| Section | Was | Now |
+|---|---|---|
+| Posture line (above Section 1) | `Dewar MR-1750` | `Dewar CB-399` |
+| 1 | Davis (1995): title "3:1 Rule", `MR-638-OSD/A/AF` | Title "3:1 Rules", `MR-638-AF/A/OSD` |
+| 1 | Dewar (2002), *Assumption-Based Planning*: RAND `MR-1750` | RAND `CB-399` |
+| 4 | Hughes salvo equations: "(RAND `MG-888-SRF` calibration)" | The calibration is stated as a modelling assumption of Polemos; its attribution to `MG-888-SRF` has not been checked against the source |
+| 5 | Existential-Threat Non-Capitulation introduced with "Following Michael J. Mazarr et al. (*Understanding Deterrence*, RAND `RR-3144-A` / deterrence & escalation dynamics, `10.7249/RR3144`)" | The rule is stated as a modelling assumption of Polemos (`D-019`) that has not been checked against any published study; no work is cited for it |
+| 6 | Gentile et al., `RR-A2031-1`: title *Four Problems on the Way to War* | Title *Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications* |
+| 7 | Davis (1995): title "3:1 Rule", `MR-638-OSD/A/AF` | Title "3:1 Rules", `MR-638-AF/A/OSD` |
+| 7 | Dewar (2002): "Cambridge / RAND `MR-1750`" | "Cambridge University Press / RAND `CB-399`" |
+| 7 | Gentile et al. (2023), `RR-A2031-1`: title *Analytical Lessons from Pre-Conflict Force Assessments* | Title *Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications*; full author list added: Gentile, Jackson, Mueller, Barnett, Hvizda, Martin, Ochmanek, Reach and Wilson |
+| 7 | Mazarr et al. (2021): title *Deterrence and Escalation Dynamics in Great-Power Conflict*, `RR-3144` | Title *What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait*, `RR-3144-A`; full author list added: Mazarr, Beauchamp-Mustafaga, Heath and Eaton; listed with no claim about what it supports |
+| 7 | Shlapak et al. (2009), `MG-888-SRF`: DOI `10.7249/MG888` | DOI removed (the catalogue page shows none); full author list added: Shlapak, Orletsky, Reid, Tanner and Wilson |

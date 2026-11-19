@@ -78,7 +78,7 @@ pub async fn post_classroom_inject_handler(
         "MUNITIONS_EMBARGO" => (clamp_r(-0.18), "UC-4 Inject: Munitions Embargo"),
         "CYBER_C2_DISRUPTION" => (clamp_r(-0.12), "UC-4 Inject: Cyber C2 Friction"),
         "RESERVE_MOBILIZATION_SURGE" => (clamp_r(0.15), "UC-4 Inject: Reserve Mobilization"),
-        "ALLIANCE_DETERRENCE_SIGNAL" => (0.28, "UC-4 Inject: RAND RR-3144 Deterrence Signal"),
+        "ALLIANCE_DETERRENCE_SIGNAL" => (0.28, "UC-4 Inject: Alliance Deterrence Signal"),
         other => {
             return bad(
                 "UNKNOWN_INJECT_CODE",

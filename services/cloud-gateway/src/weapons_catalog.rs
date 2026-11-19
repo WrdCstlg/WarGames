@@ -80,12 +80,20 @@ fn parse_weapon_row(entry: &ProvenancedCatalogRow) -> ConventionalWeaponDto {
             low: (pk64 - 0.14).max(0.15),
             high: (pk64 + 0.10).min(0.95),
             source_id: "SRC-RAND-MG888".to_string(),
-            locator: format!("{} + RAND MG-888 salvo Pk envelope", entry.source_ref),
+            locator: format!(
+                "{} (weapon reference); Pk from this tool's weapons table",
+                entry.source_ref
+            ),
             retrieved_on: "2026-11-12".to_string(),
             confidence: SourceConfidence::Likely,
             tier: DataSourceTier::Bundled,
             as_of_year: Some(2025),
-            notes: Some("Exploratory open-source salvo single-shot Pk envelope".to_string()),
+            // D-039: the table row carries one reference per weapon and none for its Pk; the source
+            // id above is carried over from Phase 9 and nobody has checked the report for these values.
+            notes: Some(
+                "Exploratory single-shot Pk. The point value comes from this tool's weapons table, which records no source for it. The low and high bounds are fixed offsets from it (0.14 below, 0.10 above, clamped to 0.15 and 0.95). The RAND MG-888-SRF attribution has not been checked against the source."
+                    .to_string(),
+            ),
         },
     }
 }

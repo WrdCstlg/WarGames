@@ -1,4 +1,4 @@
-//! Existential Nuclear Deterrence War-Termination Factor (`D-019` / `RR-3144-A`)
+//! Existential Nuclear Deterrence War-Termination Factor (`D-019`, an assumption of this tool)
 //! and Deterministic `ChaCha8Rng` Uncertainty Sweep (`GW-T04` / `UC-2`).
 
 use crate::rdm_sensitivity::{build_rdm_regret_table, build_tornado_bars};
@@ -141,7 +141,7 @@ pub fn classify_conventional_outcome(
 }
 
 /// Evaluates `(loss_ratio_a, loss_ratio_b, regime, escalation_shadow_index)` for one trial.
-/// Per `D-019` (`Mazarr et al. 2021, 10.7249/RR3144`), a nuclear-backed state whose losses cross
+/// Per `D-019`, an unchecked assumption of this tool, a nuclear-backed state whose losses cross
 /// `existential_threshold` refuses conventional capitulation and enters `ExistentialDeterrenceStandoff`.
 pub fn evaluate_trial_realization(
     a: TrialSideRealization,
@@ -275,7 +275,7 @@ pub fn run_coalition_analytical_sweep(
     let mean_sh = shadows.iter().sum::<f64>() / (shadows.len() as f64);
 
     Ok(CoalitionAnalyticalSweepReport {
-        exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar MR-1750 / Davis MR-638): Outputs show outcome distributions conditional on cited open-source assumptions, never point predictions. Conventional forces only; zero WMD playable.".to_string(),
+        exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar, RAND CB-399; Davis, RAND MR-638-AF/A/OSD): Outputs show outcome distributions conditional on the stated assumptions, some from cited open sources and some this tool's own, never point predictions. Conventional forces only; zero WMD playable.".to_string(),
         run_count: n,
         regime_probabilities: probs,
         conventional_outcome_probabilities: conv_probs,
@@ -291,7 +291,7 @@ pub fn run_coalition_analytical_sweep(
             existential_standoff_probability: standoff_p,
             mean_escalation_shadow_index: mean_sh,
             p90_escalation_shadow_index: quantile_sorted(&shadows, 0.90),
-            deterrence_mechanism_note: "Per D-019 and Mazarr et al. (RAND RR-3144), nuclear-backed states do not accept unconditional conventional capitulation once losses cross their existential threat threshold; conflict shifts into an escalation-shadow standoff.".to_string(),
+            deterrence_mechanism_note: "Model assumption (decision record D-019): a nuclear-backed state is assumed not to accept unconditional conventional capitulation once its losses cross its existential threat threshold; the conflict then shifts into an escalation-shadow standoff. This rule is an assumption of this tool and has not been checked against any published study.".to_string(),
         },
         tornado_bars: build_tornado_bars(side_a, side_b),
         rdm_regret_table: build_rdm_regret_table(side_a, side_b),

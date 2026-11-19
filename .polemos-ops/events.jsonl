@@ -314,3 +314,42 @@
 {"ts":"2026-11-19T20:55:39.400Z","task_id":"UX-T13","cmd":"node tools/check-ratchets.mjs","duration_ms":303,"exit_code":0,"dirty_file_count":62,"head_sha":"e3e4883"}
 {"ts":"2026-11-19T20:55:39.836Z","task_id":"UX-T13","cmd":"node tools/test-staff-brief.mjs","duration_ms":309,"exit_code":0,"dirty_file_count":62,"head_sha":"e3e4883"}
 {"ts":"2026-11-19T20:56:34.878Z","task_id":"UX-T13","cmd":"node tools/check-ratchets.mjs","duration_ms":242,"exit_code":0,"dirty_file_count":33,"head_sha":"3f40f22"}
+{"ts":"2026-11-19T21:42:48.124Z","task_id":"UX-T14","cmd":"cargo test -p sim-analytics --test phase18_citation_integrity","duration_ms":336,"exit_code":101,"dirty_file_count":10,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:42:48.545Z","task_id":"UX-T14","cmd":"cargo test -p data-ingest --test phase18_bundled_citation_integrity","duration_ms":287,"exit_code":101,"dirty_file_count":11,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:42:51.542Z","task_id":"UX-T14","cmd":"cargo test -p cloud-gateway --test phase18_citation_integrity","duration_ms":2882,"exit_code":101,"dirty_file_count":11,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:43:57.495Z","task_id":"UX-T14","cmd":"cargo test -p sim-analytics --test phase18_citation_integrity","duration_ms":5135,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:01.833Z","task_id":"UX-T14","cmd":"cargo test -p data-ingest --test phase18_bundled_citation_integrity","duration_ms":4216,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:12.165Z","task_id":"UX-T14","cmd":"cargo test -p cloud-gateway --test phase18_citation_integrity","duration_ms":10223,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:15.743Z","task_id":"UX-T14","cmd":"pnpm lint:boundaries","duration_ms":3468,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:18.392Z","task_id":"UX-T14","cmd":"pnpm -r typecheck","duration_ms":2537,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:18.823Z","task_id":"UX-T14","cmd":"cargo fmt --all -- --check","duration_ms":323,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:26.782Z","task_id":"UX-T14","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":7849,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:44:27.711Z","task_id":"UX-T14","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":820,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:45:43.187Z","task_id":"UX-T14","cmd":"pnpm -r build","duration_ms":3810,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:45:43.590Z","task_id":"UX-T14","cmd":"node tools/test-roster-reducer.mjs","duration_ms":280,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:45:44.018Z","task_id":"UX-T14","cmd":"node tools/test-staff-brief.mjs","duration_ms":308,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:45:44.277Z","task_id":"UX-T14","cmd":"node tools/check-license-leaks.mjs","duration_ms":131,"exit_code":0,"dirty_file_count":17,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:46:11.792Z","task_id":"UX-T14","cmd":"cargo test --workspace","duration_ms":88638,"exit_code":0,"dirty_file_count":18,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:46:47.841Z","task_id":"UX-T15","cmd":"cargo test -p sim-core --test domain_and_combined_arms","duration_ms":603,"exit_code":0,"dirty_file_count":18,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:46:48.482Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy test_doctrinal_differentiation_and_combined_arms_synergy -- --exact","duration_ms":486,"exit_code":0,"dirty_file_count":18,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:46:48.888Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy","duration_ms":286,"exit_code":0,"dirty_file_count":18,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:47:03.246Z","task_id":"UX-T15","cmd":"cargo test -p cloud-gateway --test phase16_multiscale_doctrine_and_outcomes","duration_ms":14246,"exit_code":0,"dirty_file_count":18,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T21:50:23.591Z","task_id":"UX-T15","cmd":"node tools/check-ratchets.mjs","duration_ms":131,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:15.671Z","task_id":"UX-T14","cmd":"pnpm lint:boundaries","duration_ms":1553,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:18.272Z","task_id":"UX-T14","cmd":"pnpm -r typecheck","duration_ms":2481,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:18.693Z","task_id":"UX-T14","cmd":"cargo fmt --all -- --check","duration_ms":310,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:22.097Z","task_id":"UX-T14","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":3295,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:22.757Z","task_id":"UX-T14","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":549,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:27.752Z","task_id":"UX-T14","cmd":"cargo test -p sim-analytics --test phase18_citation_integrity","duration_ms":4878,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:32.206Z","task_id":"UX-T14","cmd":"cargo test -p data-ingest --test phase18_bundled_citation_integrity","duration_ms":4336,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:13:41.314Z","task_id":"UX-T14","cmd":"cargo test -p cloud-gateway --test phase18_citation_integrity","duration_ms":8997,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:12.651Z","task_id":"UX-T14","cmd":"cargo test --workspace","duration_ms":79463,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:38.478Z","task_id":"UX-T14","cmd":"pnpm -r build","duration_ms":3371,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:38.729Z","task_id":"UX-T14","cmd":"node tools/check-ratchets.mjs","duration_ms":129,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:39.106Z","task_id":"UX-T15","cmd":"node tools/test-roster-reducer.mjs","duration_ms":272,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:39.498Z","task_id":"UX-T15","cmd":"node tools/test-staff-brief.mjs","duration_ms":283,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:39.735Z","task_id":"UX-T15","cmd":"node tools/check-license-leaks.mjs","duration_ms":123,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:40.108Z","task_id":"UX-T15","cmd":"cargo test -p sim-core --test domain_and_combined_arms","duration_ms":272,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:40.494Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy test_doctrinal_differentiation_and_combined_arms_synergy -- --exact","duration_ms":270,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:40.871Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy","duration_ms":265,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-19T22:15:54.910Z","task_id":"UX-T15","cmd":"cargo test -p cloud-gateway --test phase16_multiscale_doctrine_and_outcomes","duration_ms":13934,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}

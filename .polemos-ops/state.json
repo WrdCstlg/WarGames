@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 17: Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition & Reader's Guide (D-036)",
-  "active_task": "UX-T13",
-  "resumption_checkpoint": "UX-T10..UX-T12 (D-036 BC) implemented in packages/ui-client only: commander's summary (BLUF) with print and copy, H+hh:mm clock from sim_elapsed_seconds, live step aligned to the 300 s engine step, run-frequency odds with 95% Wilson ranges, observed per-branch losses and doctrine/phase/FLOT/readiness/munitions from live_outcome, static public/reader-guide.json, plain-language labels, results CSV with run metadata. UX-T13 gates all exit 0 on 2026-11-19 (P-9 1..7, 80 Rust tests, RATCHET PASS, 16 staff-brief checks) and D-037 fixed the dialog focus trap. Committed to local main on the owner's instruction (D-038) as two commits in dependency order: Phase 16 (D-035) first, then Phase 17 (D-036, D-037). Nothing was pushed. Note: Phase 16 was built by another session and has no task or milestone rows here, no progress checkpoint and no validation ledger; none were written on its behalf. Open for the owner: AGENTS.md P-10 and P-12 lines, the D-036 and D-037 design choices (including the 300 s live step), and engine citation strings (OBS-17-4).",
-  "updated_at": "2026-11-19T15:55:00-05:00",
+  "active_phase": "Phase 18: Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints (D-039..D-041)",
+  "active_task": "UX-T15",
+  "resumption_checkpoint": "UX-T10..UX-T12 (D-036 BC) implemented in packages/ui-client only: commander's summary (BLUF) with print and copy, H+hh:mm clock from sim_elapsed_seconds, live step aligned to the 300 s engine step, run-frequency odds with 95% Wilson ranges, observed per-branch losses and doctrine/phase/FLOT/readiness/munitions from live_outcome, static public/reader-guide.json, plain-language labels, results CSV with run metadata. UX-T13 gates all exit 0 on 2026-11-19 (P-9 1..7, 80 Rust tests, RATCHET PASS, 16 staff-brief checks) and D-037 fixed the dialog focus trap. Committed to local main (D-038) as 3f40f22 (Phase 16) and 66ca63a (Phase 17). Phase 18 on 2026-11-19: UX-T14 (D-039 BC) corrected citations in engine notices, the after-action report, inject and weapons labels, bundled data (via the generator) and methodology docs, with 8 new tests shown failing before and passing after; UX-T15 (D-040, D-041) recorded the owner's approval of the D-036 and D-037 choices, synced AGENTS.md (gate 8, tool registry, phase lock protocol) and wrote Phase 16's milestone, task rows GW-T24..GW-T27 and command-bearing checkpoints. Gates: P-9 1..8 exit 0, 88 Rust tests. Every task row from Phase 16 on has a verify array. Open for the owner: OBS-16-* (ten rows; OBS-16-6 touches the sealed order gate, OBS-16-8 touches fog of war), OBS-17-*, OBS-18-* in docs/VALIDATION_LEDGER.md. No git remote is configured; nothing has been pushed.",
+  "updated_at": "2026-11-19T17:15:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -378,32 +378,103 @@
       "commit_sha": "HEAD"
     },
     {
+      "id": "GW-T24",
+      "phase": "Phase 16",
+      "title": "BC 20-Class Capability, Standoff & Target-Domain Eligibility Matrix (D-035 item 1)",
+      "status": "DONE",
+      "commit_sha": "3f40f22",
+      "verify": ["cargo test -p sim-core --test domain_and_combined_arms"],
+      "open_observations": ["OBS-16-9", "OBS-16-10"]
+    },
+    {
+      "id": "GW-T25",
+      "phase": "Phase 16",
+      "title": "BC Combined-Arms & Standoff Enabler Modifiers (D-035 item 2)",
+      "status": "DONE",
+      "commit_sha": "3f40f22",
+      "verify": ["cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy test_doctrinal_differentiation_and_combined_arms_synergy -- --exact"],
+      "open_observations": ["OBS-16-4", "OBS-16-9"]
+    },
+    {
+      "id": "GW-T26",
+      "phase": "Phase 16",
+      "title": "BC ISO-Agnostic Capability-Derived Doctrine Planner & Role Tactics (D-035 item 3)",
+      "status": "DONE",
+      "commit_sha": "3f40f22",
+      "verify": ["cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy"],
+      "open_observations": ["OBS-16-2", "OBS-16-3", "OBS-16-5", "OBS-16-6", "OBS-16-7", "OBS-16-9"]
+    },
+    {
+      "id": "GW-T27",
+      "phase": "Phase 16",
+      "title": "BC Sub-Stepped Multi-Speed Integrator, Coherent Readiness & SL-13 Filtered Live Outcome (D-035 item 4)",
+      "status": "DONE",
+      "commit_sha": "3f40f22",
+      "verify": ["cargo test -p cloud-gateway --test phase16_multiscale_doctrine_and_outcomes"],
+      "open_observations": ["OBS-16-1", "OBS-16-6", "OBS-16-8", "OBS-16-9", "OBS-16-10"]
+    },
+    {
       "id": "UX-T10",
       "phase": "Phase 17",
       "title": "BC Truthful H-Hour Time Base, 300 s Live Step, Platform Counts, Run-Frequency Odds & Observed Branch Losses",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "66ca63a",
+      "verify": ["node tools/test-staff-brief.mjs"]
     },
     {
       "id": "UX-T11",
       "phase": "Phase 17",
       "title": "BC Commander's Summary (BLUF, Print, Copy) & Operational Picture (Doctrine, Phase, FLOT, Readiness, Munitions, Tasks)",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "66ca63a",
+      "verify": ["node tools/test-staff-brief.mjs"]
     },
     {
       "id": "UX-T12",
       "phase": "Phase 17",
       "title": "BC Static Reader's Guide, Plain-Language Labels, Checked Citation List & Research Results CSV",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "66ca63a",
+      "verify": ["node tools/test-staff-brief.mjs"]
     },
     {
       "id": "UX-T13",
       "phase": "Phase 17",
       "title": "P-9 Gates, staffBriefModel Harness with Mutation Proof, Dialog Focus Fix (D-037) & Governance Lock",
       "status": "DONE",
-      "commit_sha": "HEAD"
+      "commit_sha": "66ca63a",
+      "verify": ["node tools/test-staff-brief.mjs", "node tools/check-ratchets.mjs"],
+      "open_observations": ["OBS-17-11"]
+    },
+    {
+      "id": "UX-T14",
+      "phase": "Phase 18",
+      "title": "BC Citation Integrity in Engine Notices, After-Action Report, Inject and Weapons Labels, Bundled Data & Methodology Docs (D-039)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "cargo test -p sim-analytics --test phase18_citation_integrity",
+        "cargo test -p cloud-gateway --test phase18_citation_integrity",
+        "cargo test -p data-ingest --test phase18_bundled_citation_integrity",
+        "node tools/test-staff-brief.mjs"
+      ],
+      "open_observations": ["OBS-18-1", "OBS-18-2", "OBS-18-4", "OBS-18-6", "OBS-18-7", "OBS-18-8"]
+    },
+    {
+      "id": "UX-T15",
+      "phase": "Phase 18",
+      "title": "AGENTS.md Profile Sync (Gate 8, Tool Registry, Phase Lock Protocol), Phase 16 Milestone & Verifiable Checkpoints, Owner Approvals (D-040, D-041)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "git grep -c -e D-041 -- AGENTS.md",
+        "git grep -c -e CP-16-1 -- docs/VALIDATION_LEDGER.md",
+        "git grep -c -e GW-T27 -- .polemos-ops/state.json",
+        "node tools/test-roster-reducer.mjs",
+        "node tools/test-staff-brief.mjs",
+        "node tools/check-license-leaks.mjs"
+      ],
+      "open_observations": ["OBS-18-3", "OBS-18-5"]
     }
   ],
   "milestones": [
@@ -423,7 +494,9 @@
     { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" },
     { "phase": "Phase 14", "title": "Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center", "status": "DONE" },
     { "phase": "Phase 15", "title": "Explicit Conventional Victory Odds, Branch/Country Force Losses & Center-Stage Campaign Results Board", "status": "DONE" },
-    { "phase": "Phase 17", "title": "Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition, Reader's Guide & Plain-Language Command Center", "status": "DONE" }
+    { "phase": "Phase 16", "title": "Capability-Derived Doctrines, 20-Class Target-Domain & Combined-Arms Combat, Sub-Stepped Multi-Speed Live Outcomes", "status": "DONE", "commit_sha": "3f40f22", "ledger": "docs/VALIDATION_LEDGER.md (Phase 16 Checkpoints)", "open_observation_count": 10 },
+    { "phase": "Phase 17", "title": "Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition, Reader's Guide & Plain-Language Command Center", "status": "DONE", "commit_sha": "66ca63a" },
+    { "phase": "Phase 18", "title": "Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints", "status": "DONE", "commit_sha": "HEAD", "ledger": "docs/VALIDATION_LEDGER.md (Phase 18 Summary)", "open_observation_count": 8 }
   ],
   "personas": [
     {
@@ -460,7 +533,7 @@
       "id": "PERSONA-6",
       "name": "Academic Methods and Data-Licensing Reviewer",
       "status": "PASS",
-      "evidence": "check-license-leaks 0 + chk_redistribution_gate + SourcedValue GWS-5 + D-019 RR-3144 deterrence shadow + bit-exact replication (0 Tier L rows) + RAND RR-1253/RR-2402/MG-888 face-validity PASS"
+      "evidence": "check-license-leaks 0 + chk_redistribution_gate + SourcedValue GWS-5 + D-019 deterrence shadow (model assumption) + bit-exact replication (0 Tier L rows) + RAND RR-1253/RR-2402/MG-888 face-validity PASS"
     }
   ]
 }

@@ -396,9 +396,9 @@ function buildCountryProfile(row, year) {
     deterrence_posture: {
       posture: postureKind,
       umbrella_guarantor_iso3: umbrella,
-      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-FAS-DETERRENCE-CTX", `RAND-RR3144-THRESHOLD#${iso3}`, "Likely", "BUNDLED", year),
+      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-FAS-DETERRENCE-CTX", `${THRESHOLD_LOCATOR}${iso3}`, "Likely", "BUNDLED", year),
       doctrine_note: umbrella
-        ? `Extended treaty deterrence guarantee (${umbrella}); conventional defense backed by alliance escalation threshold (RAND RR-3144).`
+        ? `Extended treaty deterrence guarantee (${umbrella}); conventional defense backed by alliance escalation threshold ${THRESHOLD_NOTE}.`
         : "Conventional national defense posture; conflict termination governed by conventional attrition and operational will-to-fight (RAND RR-2341-A).",
       source_id: "SRC-FAS-DETERRENCE-CTX",
       locator: `FAS-ALLIANCE-STATUS#${iso3}`,
@@ -438,6 +438,22 @@ const FLASHPOINT_DYADS_24 = [
 
 function sha256Bytes(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
+}
+
+// D-039: the existential-threshold rule and its per-country values are assumptions of this tool.
+// Profiles carried over from the Phase 11 inputs still attribute them to RAND RR-3144, which was
+// never checked against that report, so every profile is normalised before it is written.
+const THRESHOLD_LOCATOR = "MODEL-ASSUMPTION-D019-THRESHOLD#";
+const THRESHOLD_NOTE = "(model assumption D-019)";
+
+function stripThresholdAttribution(prof) {
+  const posture = prof.deterrence_posture;
+  posture.doctrine_note = posture.doctrine_note
+    .replace("(RAND RR-3144)", THRESHOLD_NOTE)
+    .replace("(Mazarr et al., RAND RR-3144-A; D-019)", THRESHOLD_NOTE);
+  const thr = posture.existential_threat_threshold;
+  thr.locator = thr.locator.replace("RAND-RR3144-THRESHOLD#", THRESHOLD_LOCATOR);
+  return prof;
 }
 
 function main() {
@@ -484,6 +500,7 @@ function main() {
     }
   }
 
+  allCountries.forEach(stripThresholdAttribution);
   allCountries.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
   allInventories.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
 
@@ -502,8 +519,8 @@ function main() {
   const shaU = sha256Bytes(ucdpBuf);
 
   const manifest = {
-    manifest_version: "2.0.0",
-    generated_at: "2026-11-14T02:00:00Z",
+    manifest_version: "2.0.1",
+    generated_at: "2026-11-19T22:00:00Z",
     selection_rule: "TierPrecedenceMostRecent",
     datasets: [
       {
@@ -564,7 +581,7 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Read-only strategic deterrence context per D-019 and RAND RR-3144; zero WMD systems playable.",
+        attribution_notice: "Read-only strategic deterrence context per D-019, a model assumption of this tool; zero WMD systems playable.",
       },
       {
         dataset_id: "SRC-USGOV-CRS-DOD",

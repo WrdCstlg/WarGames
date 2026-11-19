@@ -298,3 +298,40 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 - `AGENTS.md` is unchanged. The proposed `P-10` line for `tools/test-staff-brief.mjs` and the `P-12` line for Phase 17 still need the owner's instruction.
 - The `D-036` and `D-037` design choices, including the `300 s` live step, remain pending owner review. Engine citation strings (`OBS-17-4`) are unchanged.
 - Correction: the previous checkpoint heading (`13:30:00-05:00`) and the `updated_at` value it set in `.polemos-ops/state.json` were estimates. Those files were written at about `10:40 -05:00`.
+
+## Checkpoint: 2026-11-19T17:15:00-05:00 (Phase 16 Capability-Derived Doctrines, Target-Domain & Combined-Arms Combat, Sub-Stepped Live Outcomes -- `D-035`; recorded retroactively under `D-041`)
+
+### 1. What this checkpoint is
+- Phase 16 was built on 2026-11-14 by another session and committed as `3f40f22` on 2026-11-19 (`D-038`). That session wrote `D-035` and four tests, and no checkpoint, ledger or task rows. This entry and the ledger were written by a different session from evidence gathered on 2026-11-19.
+- Task rows `GW-T24`..`GW-T27` (one per `D-035` item) and a `Phase 16` milestone row are in `.polemos-ops/state.json`, each with a `verify` command.
+
+### 2. Checkpoints (`docs/VALIDATION_LEDGER.md`, Phase 16 Checkpoints)
+- `CP-16-1`..`CP-16-4`: the three Phase 16 test targets, which hold four test functions (`CP-16-2` is a filtered run of the `CP-16-3` target), each run alone on 2026-11-19, all `0 failed`, exit `0`. `CP-16-5`: `cargo test --workspace`, `88 passed; 0 failed`.
+- A read-only subagent split `D-035` into 64 checkable claims: 21 tested, 11 partly tested, 32 with no test (`UNVERIFIED` as a count).
+
+### 3. Open items for the owner (`OBS-16-1`..`OBS-16-10`)
+- `OBS-16-6`: a public setter changes a combat-relevant task label without a `ValidatedOrder` (`P-2` priority 3).
+- `OBS-16-8`: a faction cell receives a standoff flag computed from both sides' true loss ratios (`P-2` priority 1, adjacent to `SL-13`).
+- `OBS-16-1`..`OBS-16-5`, `OBS-16-7`: places where the code differs from what `D-035` states (campaign cap 240 not 2,000; artillery band; an 8 km displacement branch; no ISR term on tank vulnerability; a second defending threshold; enemy strength estimate not from tracks).
+- Nothing in the engine was changed. Each fix is a behaviour change that needs the owner's decision and its own tests.
+
+## Checkpoint: 2026-11-19T17:15:00-05:00 (Phase 18 Citation Integrity in Engine Output, After-Action Report & Bundled Data; Profile Sync -- `D-039`, `D-040`, `D-041`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Twelve files backed up before change to `~/.claude/backups/` (stamp `2026-11-19T16-33-07`), each verified equal to its `HEAD` blob, including `AGENTS.md` (`SHA-256: 8972E75A0975BFB08B3E47F12AC0F0F7D8F1747969269723B98C04ACD0914342`), `memory/DECISION_LOG.md` (`SHA-256: E35455E2366BD1407188AECFCAC523F3A77E3F983DA71642982BB5A251F82E94`), this file (`SHA-256: 64D2A9895EFFCEA6C8FCC5BBBF05183FFF8D81AD7A445ABE5D09BCB051578438`) and `data/bundled/countries_tier_b.json` (`SHA-256: 25512443F91D0E453F0E630E4CEA1DC490D65625C62C9B3E41034E7E44B6000A`).
+- `D-039` (citation fix, approved "3. Fix"), `D-040` (owner approval of the `D-036` and `D-037` choices, "2. I approve"), `D-041` (profile sync and Phase 16 checkpoints, "1. Change agents as needed and update the file" and "4. Create milestone and checkpoints verfiable by the agents").
+
+### 2. Phase 18 Deliverables (`UX-T14`..`UX-T15`)
+- **Citations (`UX-T14`, `BC`):** engine notices cite Dewar under `CB-399` and Davis under `MR-638-AF/A/OSD`; the nuclear threshold rule is stated as an assumption of this tool in the notice, the after-action report, the inject label, the architecture diagram and the docs; the weapons catalogue says its hit-probability bounds are the tool's own offsets; 342 threshold locators and 52 doctrine notes in the bundled data, and the manifest notice, drop the `RR-3144` attribution through the generator. No numeric value changed.
+- **Tests first:** 8 new tests in three files failed on `66ca63a` (exit `101`) and pass after the fix.
+- **Profile (`UX-T15`):** `AGENTS.md` gains QA gates 8 and 9, three tool registry lines, Phases 16 to 18 in `P-12` with a pointer to the open observations, the wider task ID ranges and protocol step 4.
+- **How the work was split:** four subagents (a read-only Phase 16 evidence map, a test writer, a docs editor restricted to checked facts, and an independent reviewer given only the staged diff). The recording session was the only writer of engine code, data and records, reproduced the failing run itself, and reviewed each subagent's output before use.
+- **What the independent review changed:** it passed the code and data, and found that the first wording of the engine note asserted a negative nobody had verified, that the reader's guide overstated how the data labels the thresholds, that `AGENTS.md` did not point to the `OBS-16-*` rows, and that these checkpoints carried a future timestamp. All were corrected before the commit and the gates were re-run.
+
+### 3. Gates
+- `P-9` 1 to 9 exit `0` on 2026-11-19, re-run on the final tree after the review: `cargo test --workspace` `88 passed; 0 failed`; `node tools/check-ratchets.mjs` `[RATCHET PASS]`; both gate 8 harnesses pass; `node tools/check-license-leaks.mjs` passes with the new data hash.
+- The instruction-displacement test exits `1` with 4 findings, all outside this repository (`OBS-18-5`).
+
+### 4. Open items for the owner
+- The owner's fifth answer was "5. Commit and push". The commit is this one. The push waits for the pre-flight and the owner's reply to it (`G-SHIP-GATE`): no git remote is configured, so the owner has to name the account, the repository name and confirm it is private.
+- `OBS-18-1` (generator inputs live outside the repository), `OBS-18-2` (assumed values still carry open-source provenance), `OBS-18-3` (test floor not raised: no CI), `OBS-18-4` (citations still unchecked), `OBS-18-6` (snapshot hash changed), `OBS-18-8` (no `.gitattributes`: a fresh Windows checkout can break the data hash checks).

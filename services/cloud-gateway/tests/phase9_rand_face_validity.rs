@@ -4,7 +4,7 @@
 //! RAND Qualitative Face-Validity & `D-019` Deterrence Verification Suite (`GW-T08`):
 //! 1. `RAND RR-1253-A` (Shlapak & Johnson 2016) & `RAND RR-2402` (Boston et al. 2018):
 //!    Unreinforced Baltic forward defense vs NATO heavy armor/air reinforcement directional shift,
-//!    plus `D-019` (`RAND RR-3144`) existential deterrence standoff when nuclear-backed forces face severe loss.
+//!    plus the `D-019` existential deterrence standoff (a model assumption) when nuclear-backed forces face severe loss.
 //! 2. `RAND MG-888-SRF` (Shlapak et al. 2009):
 //!    Taiwan Strait solo defense vs `TWN + USA + JPN` air/maritime coalition directional loss reduction.
 
@@ -130,7 +130,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
     .await
     .expect("execute RR-1253 unreinforced");
 
-    // Case 1B (RR-2402 + D-019 RR-3144): Reinforced NATO heavy armor & 5th-gen air coalition.
+    // Case 1B (RR-2402 + D-019 model assumption): Reinforced NATO heavy armor & 5th-gen air coalition.
     let baltic_reinforced = execute_coalition_campaign(
         &state,
         LaunchCoalitionScenarioReq {
@@ -191,7 +191,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
                 .deterrence_summary
                 .p90_escalation_shadow_index
                 > 0.25,
-        "D-019 / RR-3144 check failed: nuclear-backed adversary under heavy NATO counter-power must register nonzero escalation shadow"
+        "D-019 check failed: nuclear-backed adversary under heavy NATO counter-power must register nonzero escalation shadow"
     );
 
     // Case 2 (MG-888-SRF): Taiwan Strait solo defense vs allied air/maritime/SSN coalition.

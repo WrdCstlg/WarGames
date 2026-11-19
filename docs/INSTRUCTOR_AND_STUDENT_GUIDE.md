@@ -30,9 +30,9 @@ Polemos runs out-of-the-box on **Tier B (`data/bundled/`)** public-domain and `C
 
 ---
 
-## 3. Three-Session Graduate Seminar Syllabus (`RAND TL-301` / `WR-1179` Model-Game-Model Cycle)
+## 3. Three-Session Graduate Seminar Syllabus (`RAND WR-1179` Model-Game-Model Cycle)
 
-Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`TL-301` / `WR-1179`) and Elizabeth Bartels' four policy-game design archetypes (`RAND RGSD-437`), a complete module spans three 90-minute seminar sessions:
+Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`WR-1179`) and Elizabeth Bartels' four policy-game design archetypes (`RAND RGSD-437`), a complete module spans three 90-minute seminar sessions:
 
 ### Session 1 (Pre-Game Modeling): Static Balance Critique & Assumption Surfacing (`UC-1`, `UC-5`)
 - **Archetype:** `SystemExploration`.
@@ -50,7 +50,7 @@ Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`TL-301` / `WR-1179`) 
   - **Observers / Peer Reviewers (`GreenNeutral`):** Read-only analytical access; blocked from mutating campaigns (`HTTP 403`).
 - **Exercise Flow:**
   1. Teams negotiate coalition membership, front commitment shares (`0.05..1.00`), and whether `Extended Nuclear Deterrence Umbrella` (`D-019`) applies.
-  2. Run the baseline campaign (`RUN CAMPAIGN + MC`). Inspect the **`D-019` Strategic Nuclear Deterrence & Existential Non-Capitulation** table: note how pushing a nuclear-backed state past its `existential_threat_threshold` shifts outcomes from conventional victory to `ExistentialDeterrenceStandoff` (`Mazarr et al. RR-3144`).
+  2. Run the baseline campaign (`RUN CAMPAIGN + MC`). Inspect the **`D-019` Strategic Nuclear Deterrence & Existential Non-Capitulation** table: note how pushing a nuclear-backed state past its `existential_threat_threshold` shifts outcomes from conventional victory to `ExistentialDeterrenceStandoff` (a modelling assumption of Polemos, `D-019`, not checked against any published study).
   3. Instructor injects a mid-seminar shock via `RFLEX & REPL` (for example, `SIDE_A_READINESS = 0.80` representing sealift delay, with a mandatory rationale logged to the `AssumptionLedger`), then re-runs the campaign to compare distributions.
   4. Export the seminar After-Action Report (`EXPORT SEMINAR AAR (.MD, UC-4)`).
 
@@ -91,4 +91,4 @@ Sections 1 and 3 above were written for an earlier layout and still use its butt
 | MC sweep CSV | **Results data (CSV)**: one fact per row with run counts and confidence ranges |
 | Classroom injects, Tier A builder, Tier L verifier | **Injects and own data** |
 
-For the Session 3 assignment, note two things the earlier text does not say. The course-of-action comparison ranks three stylised options for Side A only. And the citations in this guide and in `docs/ACADEMIC_METHODOLOGY.md` were checked on 2026-11-19; several do not match their sources (see Section 8 of that document), so cite from the source itself.
+For the Session 3 assignment, note two things the earlier text does not say. The course-of-action comparison ranks three stylised options for Side A only. And the citations in this guide and in `docs/ACADEMIC_METHODOLOGY.md` were checked against the publisher's catalogue on 2026-11-19 and corrected where they did not match (Sections 8 and 9 of that document list what was found and what changed). Whether each study supports the use made of it was not checked, so cite from the source itself.
