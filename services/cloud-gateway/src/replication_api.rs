@@ -2,14 +2,17 @@
 
 use crate::{
     api::ApiSuccessEnvelope,
+    campaign_stepper::{
+        build_both_analytical_sides, execute_campaign_steps, init_coalition_runtime_meta,
+        StepExecutionParams,
+    },
     coalition_engine::validate_coalition_with_snapshot,
     coalition_spawn::spawn_coalition_units,
     coalition_types::{AssumptionLedgerEntry, RflexModifierState, ValidateCoalitionReq},
     security_competition::{
         apply_periphery_expeditionary_posture, resolve_dyad_security_competition_and_posture,
     },
-    wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
-    wargame_types::TheaterRuntimeState,
+    wargame_engine::recompute_sensor_fow_tracks,
     weapons_catalog::register_all_conventional_weapons,
     GatewayAppState, SessionRole, WsSessionQuery,
 };
@@ -179,7 +182,7 @@ async fn post_replicate_run_handler(
         Ok(r) => r,
         Err((code, msg)) => return err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
     };
-    let (force_pkg, _) = apply_periphery_expeditionary_posture(
+    let (force_pkg, side_diags) = apply_periphery_expeditionary_posture(
         resolved_posture.posture,
         &raw_pkg,
         &resolved_posture.members,
@@ -197,17 +200,38 @@ async fn post_replicate_run_handler(
         coalition.neutrals(),
         &lsg_by_iso3,
     );
-    let mut meta = TheaterRuntimeState::from_joint(desc, unit_meta);
+    let (side_a_in, side_b_in) = build_both_analytical_sides(
+        &snap,
+        coalition.sides(),
+        force_pkg.allocations(),
+        &lsg_by_iso3,
+        &pkg.rflex_modifiers,
+        pkg.enable_extended_umbrella,
+        &side_diags,
+    );
+    let mut meta = init_coalition_runtime_meta(
+        &world,
+        desc,
+        unit_meta,
+        resolved_posture.posture,
+        &side_a_in,
+        &side_b_in,
+    );
     let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
-    let ticks = pkg.campaign_ticks.min(60);
-    for _ in 0..ticks {
-        for fac in [1u16, 2u16] {
-            enqueue_ai_opponent_orders(&mut world, &mut meta, &tracks, fac);
-        }
-        world.step_tick_with_dt(30.0);
-        let drained = world.drain_engagement_telemetry();
-        record_engagements(&world, &mut meta, drained);
-        tracks = recompute_sensor_fow_tracks(&world, &meta);
+    let ticks = pkg.campaign_ticks.min(2_000);
+    if ticks > 0 {
+        execute_campaign_steps(
+            &mut world,
+            &mut tracks,
+            &mut meta,
+            &StepExecutionParams {
+                dt_s: 300.0,
+                steps: u32::from(ticks),
+                ai_opponent: true,
+                auto_adaptive: false,
+                ai_factions: vec![1, 2],
+            },
+        );
     }
     let reproduced = hex32(&world.compute_state_sha256());
     ok_json(

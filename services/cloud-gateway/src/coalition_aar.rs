@@ -42,6 +42,7 @@ pub struct SideAnalyticalBuildCtx<'a> {
     pub lsg_by_iso3: &'a BTreeMap<String, f64>,
     pub rflex: &'a RflexModifierState,
     pub enable_extended_umbrella: bool,
+    pub opposing_members: &'a [String],
 }
 
 pub fn build_side_analytical_inputs(
@@ -51,10 +52,7 @@ pub fn build_side_analytical_inputs(
     breakpoint_mult: f64,
     homeland_deterrence_active: bool,
 ) -> SideAnalyticalInputs {
-    let snap = ctx.snap;
-    let allocs = ctx.allocs;
-    let lsg_by_iso3 = ctx.lsg_by_iso3;
-    let rflex = ctx.rflex;
+    let (snap, allocs, lsg_by_iso3, rflex) = (ctx.snap, ctx.allocs, ctx.lsg_by_iso3, ctx.rflex);
     let enable_extended_umbrella = ctx.enable_extended_umbrella;
     let mut p_low = 0.0_f64;
     let mut p_mode = 0.0_f64;
@@ -136,13 +134,20 @@ pub fn build_side_analytical_inputs(
                     }
                 }
                 DeterrencePostureKind::ExtendedUmbrella => {
-                    if posture == DeterrencePostureKind::ConventionalOnly {
-                        posture = DeterrencePostureKind::ExtendedUmbrella;
-                    }
-                    if enable_extended_umbrella {
-                        let t = &dp.existential_threat_threshold;
-                        if best_thr.is_none_or(|b| t.value < b.1) {
-                            best_thr = Some((t.low, t.value, t.high));
+                    let opp_guarantor = dp.umbrella_guarantor_iso3.as_deref().is_some_and(|g| {
+                        ctx.opposing_members
+                            .iter()
+                            .any(|m| m.eq_ignore_ascii_case(g))
+                    });
+                    if !opp_guarantor {
+                        if posture == DeterrencePostureKind::ConventionalOnly {
+                            posture = DeterrencePostureKind::ExtendedUmbrella;
+                        }
+                        if enable_extended_umbrella {
+                            let t = &dp.existential_threat_threshold;
+                            if best_thr.is_none_or(|b| t.value < b.1) {
+                                best_thr = Some((t.low, t.value, t.high));
+                            }
                         }
                     }
                 }
@@ -165,39 +170,24 @@ pub fn build_side_analytical_inputs(
         best_thr.unwrap_or((0.35, 0.45, 0.55))
     };
     let bm = breakpoint_mult.clamp(0.40, 1.25);
+    let tri = |low, mode, high| TriBand { low, mode, high };
 
     SideAnalyticalInputs {
         side_id: side.side_id.clone(),
-        committed_combat_power: TriBand {
-            low: p_low,
-            mode: p_mode,
-            high: p_high,
-        },
-        readiness: TriBand {
-            low: r_lo,
-            mode: r_md,
-            high: r_hi,
-        },
-        salvo_pk: TriBand {
-            low: 0.56,
-            mode: 0.70,
-            high: 0.82,
-        },
-        interoperability: TriBand {
-            low: side.interoperability_factor.low,
-            mode: side.interoperability_factor.value,
-            high: side.interoperability_factor.high,
-        },
-        will_to_fight_breakpoint: TriBand {
-            low: (side.will_to_fight_breakpoint.low * bm).clamp(0.08, 0.95),
-            mode: (side.will_to_fight_breakpoint.value * bm).clamp(0.08, 0.95),
-            high: (side.will_to_fight_breakpoint.high * bm).clamp(0.08, 0.95),
-        },
-        existential_threat_threshold: TriBand {
-            low: ex_lo,
-            mode: ex_md,
-            high: ex_hi,
-        },
+        committed_combat_power: tri(p_low, p_mode, p_high),
+        readiness: tri(r_lo, r_md, r_hi),
+        salvo_pk: tri(0.56, 0.70, 0.82),
+        interoperability: tri(
+            side.interoperability_factor.low,
+            side.interoperability_factor.value,
+            side.interoperability_factor.high,
+        ),
+        will_to_fight_breakpoint: tri(
+            (side.will_to_fight_breakpoint.low * bm).clamp(0.08, 0.95),
+            (side.will_to_fight_breakpoint.value * bm).clamp(0.08, 0.95),
+            (side.will_to_fight_breakpoint.high * bm).clamp(0.08, 0.95),
+        ),
+        existential_threat_threshold: tri(ex_lo, ex_md, ex_hi),
         deterrence_posture: posture,
         enable_extended_umbrella,
     }

@@ -1,9 +1,11 @@
 //! Ring 3 Deterministic Multi-Country Coalition Campaign & RFLEX Engine (`GW-T05b`).
 
 use crate::{
-    coalition_aar::{
-        build_coalition_aar_markdown, build_side_analytical_inputs, SideAnalyticalBuildCtx,
+    campaign_stepper::{
+        build_both_analytical_sides, execute_campaign_steps, init_coalition_runtime_meta,
+        StepExecutionParams,
     },
+    coalition_aar::build_coalition_aar_markdown,
     coalition_spawn::spawn_coalition_units,
     coalition_types::{
         AssumptionLedgerEntry, CoalitionRunRecord, LaunchCoalitionScenarioReq,
@@ -12,8 +14,7 @@ use crate::{
     security_competition::{
         apply_periphery_expeditionary_posture, resolve_dyad_security_competition_and_posture,
     },
-    wargame_engine::{enqueue_ai_opponent_orders, recompute_sensor_fow_tracks, record_engagements},
-    wargame_types::TheaterRuntimeState,
+    wargame_engine::recompute_sensor_fow_tracks,
     weapons_catalog::register_all_conventional_weapons,
     GatewayAppState,
 };
@@ -123,42 +124,43 @@ pub async fn execute_coalition_campaign(
     let unit_meta =
         spawn_coalition_units(&mut world, &desc, &pkg, coalition.neutrals(), &lsg_by_iso3);
     let active_theater_id = desc.id.clone();
-    let mut meta = TheaterRuntimeState::from_joint(desc, unit_meta);
-    let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
-    let ticks = req.campaign_ticks.unwrap_or(8).min(60);
-    for _ in 0..ticks {
-        for fac in [1u16, 2u16] {
-            enqueue_ai_opponent_orders(&mut world, &mut meta, &tracks, fac);
-        }
-        world.step_tick_with_dt(30.0);
-        let drained = world.drain_engagement_telemetry();
-        record_engagements(&world, &mut meta, drained);
-        tracks = recompute_sensor_fow_tracks(&world, &meta);
-    }
-    let final_sha = hex32(&world.compute_state_sha256());
 
     let umbrella = req.enable_extended_umbrella.unwrap_or(true);
-    let actx = SideAnalyticalBuildCtx {
-        snap: &snap,
-        allocs: pkg.allocations(),
-        lsg_by_iso3: &lsg_by_iso3,
-        rflex: &rflex_snapshot,
-        enable_extended_umbrella: umbrella,
-    };
-    let side_a_in = build_side_analytical_inputs(
-        &coalition.sides()[0],
-        true,
-        &actx,
-        side_diags[0].breakpoint_multiplier,
-        side_diags[0].homeland_deterrence_active,
+    let (side_a_in, side_b_in) = build_both_analytical_sides(
+        &snap,
+        coalition.sides(),
+        pkg.allocations(),
+        &lsg_by_iso3,
+        &rflex_snapshot,
+        umbrella,
+        &side_diags,
     );
-    let side_b_in = build_side_analytical_inputs(
-        &coalition.sides()[1],
-        false,
-        &actx,
-        side_diags[1].breakpoint_multiplier,
-        side_diags[1].homeland_deterrence_active,
+
+    let mut meta = init_coalition_runtime_meta(
+        &world,
+        desc,
+        unit_meta,
+        resolved_posture.posture,
+        &side_a_in,
+        &side_b_in,
     );
+    let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
+    let ticks = req.campaign_ticks.unwrap_or(8).min(2_000);
+    if ticks > 0 {
+        execute_campaign_steps(
+            &mut world,
+            &mut tracks,
+            &mut meta,
+            &StepExecutionParams {
+                dt_s: 300.0,
+                steps: u32::from(ticks),
+                ai_opponent: true,
+                auto_adaptive: false,
+                ai_factions: vec![1, 2],
+            },
+        );
+    }
+    let final_sha = hex32(&world.compute_state_sha256());
     let mc_runs = req.mc_runs.unwrap_or(120).clamp(16, 1_000);
     let sweep = run_coalition_analytical_sweep(&side_a_in, &side_b_in, req.master_seed, mc_runs)
         .map_err(|e| cerr("SWEEP_ERROR", e.to_string()))?;

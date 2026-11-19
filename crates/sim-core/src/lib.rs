@@ -3,33 +3,47 @@
 
 //! Ring 1B Deterministic ECS Core (`sim-core`): private ECS state mutated solely via Ring 1A tokens.
 
+pub mod class_capabilities;
 pub mod coalition_formations;
 pub mod combat;
+pub mod combined_arms;
+pub mod domain_eligibility;
 pub mod kinematics;
+pub mod multiscale_step;
+mod salvo_adjudicator;
 pub mod scale;
 
+pub use class_capabilities::{
+    capability_profile, ClassCapabilityProfile, TargetEngagementBand, MASK_AIR_HIGH, MASK_AIR_LOW,
+    MASK_ALL_BANDS, MASK_GROUND, MASK_SUBSURFACE, MASK_SURFACE_MARITIME,
+};
 pub use coalition_formations::{
     instantiate_validated_force_package, sample_sourced_value_chacha8, SpawnedFormationDoctrine,
     SUBSYSTEM_COALITION_UNCERTAINTY,
 };
-
 pub use combat::{
     lanchester_square_invariant, resolve_tactical_salvo, solve_lanchester_rk4,
     LanchesterEngagementInput, LanchesterEngagementResult, LanchesterLaw, SalvoEngagementContext,
     SalvoResolutionOutcome, SalvoWeaponProfile,
 };
+pub use domain_eligibility::{
+    clamp_maritime_coord_to_sea, infer_unit_band, is_continental_landmass_interior,
+    is_engagement_domain_eligible, weapon_sku_domain_mask,
+};
 pub use kinematics::{
     advance_geodesic_waypoints, KinematicsStepOutcome, KinematicsStepParams, SimulationScaleTier,
 };
+pub use multiscale_step::{compute_safe_substeps, recommend_adaptive_dt_s, SubstepC2Batch};
 pub use scale::{disaggregate_positions_around_centroid, hull_weighted_wgs84_centroid};
+pub use sim_geodesy::{
+    normalize_azimuth_deg, EcefVec3, GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver,
+};
 
 use indexmap::IndexMap;
-use polemos_schemas::CbmlOrderPayload;
+use polemos_schemas::{AggregateEquipmentClass, CbmlOrderPayload};
 use rand_chacha::ChaCha8Rng;
 use rand_core::{RngCore, SeedableRng};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
-use sim_geodesy::{EcefVec3, GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver};
 use sim_invariants::{
     ConservationGate, ConservedMassSnapshot, MorsConservationVerifier, ValidatedDisaggregation,
     ValidatedOrder, ValidatedReaggregation,
@@ -38,12 +52,12 @@ use std::collections::VecDeque;
 use thiserror::Error;
 
 #[inline]
-fn canonical_f64_bits(val: f64) -> [u8; 8] {
+pub(crate) fn canonical_f64_bits(val: f64) -> [u8; 8] {
     (val + 0.0).to_bits().to_le_bytes()
 }
 
 #[inline]
-fn canonical_f32_bits(val: f32) -> [u8; 4] {
+pub(crate) fn canonical_f32_bits(val: f32) -> [u8; 4] {
     (val + 0.0).to_bits().to_le_bytes()
 }
 
@@ -93,23 +107,29 @@ impl DeterministicRngHierarchy {
 /// External crates cannot mutate fields directly; all mutations require a `sim-invariants` capability token.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UnitEcsComponent {
-    entity_id: u64,
-    faction_id: u16,
-    sidc_2525e: String,
-    scale_tier: SimulationScaleTier,
-    position: Wgs84Coord,
-    velocity_ecef: EcefVec3,
-    readiness_pct: f32,
-    cohesion_pct: f32,
-    suppression_pct: f32,
-    fuel_kg_exact: f64,
-    hull_count: u32,
-    munition_rounds: u32,
-    ordered_speed_mps: f32,
-    fuel_burn_kg_per_km_per_hull: f32,
-    parent_formation_id: u64,
-    is_disaggregated_container: bool,
-    waypoints: VecDeque<Wgs84Coord>,
+    pub(crate) entity_id: u64,
+    pub(crate) faction_id: u16,
+    pub(crate) sidc_2525e: String,
+    pub(crate) scale_tier: SimulationScaleTier,
+    pub(crate) position: Wgs84Coord,
+    pub(crate) velocity_ecef: EcefVec3,
+    pub(crate) readiness_pct: f32,
+    pub(crate) cohesion_pct: f32,
+    pub(crate) suppression_pct: f32,
+    pub(crate) fuel_kg_exact: f64,
+    pub(crate) hull_count: u32,
+    pub(crate) munition_rounds: u32,
+    pub(crate) ordered_speed_mps: f32,
+    pub(crate) fuel_burn_kg_per_km_per_hull: f32,
+    pub(crate) parent_formation_id: u64,
+    pub(crate) is_disaggregated_container: bool,
+    pub(crate) waypoints: VecDeque<Wgs84Coord>,
+    pub(crate) equipment_class: Option<AggregateEquipmentClass>,
+    pub(crate) initial_hulls: u32,
+    pub(crate) initial_munitions: u32,
+    pub(crate) baseline_readiness_pct: f32,
+    pub(crate) weapon_cooldown_remaining_s: f32,
+    pub(crate) tactical_task: String,
 }
 
 /// Initialization parameters used to register a `UnitEcsComponent` without exposing internal mutable fields.
@@ -146,6 +166,12 @@ impl UnitEcsComponent {
             parent_formation_id: 0,
             is_disaggregated_container: false,
             waypoints: VecDeque::new(),
+            equipment_class: None,
+            initial_hulls: spec.hull_count,
+            initial_munitions: spec.munition_rounds,
+            baseline_readiness_pct: spec.readiness_pct.clamp(0.10, 0.99),
+            weapon_cooldown_remaining_s: 0.0,
+            tactical_task: "READY".to_string(),
         }
     }
 
@@ -158,6 +184,18 @@ impl UnitEcsComponent {
     /// Configures platform fuel burn rate (`kg` per `km` per hull) prior to registration.
     pub fn with_fuel_burn_rate(mut self, kg_per_km_per_hull: f32) -> Self {
         self.fuel_burn_kg_per_km_per_hull = kg_per_km_per_hull.max(0.0);
+        self
+    }
+
+    /// Attaches a canonical `D-027` 20-class capability identity prior to registration.
+    pub fn with_equipment_class(mut self, eq: AggregateEquipmentClass) -> Self {
+        self.equipment_class = Some(eq);
+        self
+    }
+
+    /// Sets the initial tactical task/posture tag prior to registration.
+    pub fn with_tactical_task(mut self, task: impl Into<String>) -> Self {
+        self.tactical_task = task.into();
         self
     }
 
@@ -233,6 +271,26 @@ impl UnitEcsComponent {
         self.waypoints.len()
     }
 
+    pub fn equipment_class(&self) -> Option<AggregateEquipmentClass> {
+        self.equipment_class
+    }
+
+    pub fn initial_hulls(&self) -> u32 {
+        self.initial_hulls
+    }
+
+    pub fn initial_munitions(&self) -> u32 {
+        self.initial_munitions
+    }
+
+    pub fn weapon_cooldown_remaining_s(&self) -> f32 {
+        self.weapon_cooldown_remaining_s
+    }
+
+    pub fn tactical_task(&self) -> &str {
+        &self.tactical_task
+    }
+
     /// Returns active MORS conserved combat mass (`0` when disaggregated into active child sub-elements).
     pub fn conserved_mass_snapshot(&self) -> ConservedMassSnapshot {
         if self.is_disaggregated_container {
@@ -280,6 +338,14 @@ pub enum SimCoreError {
     InvalidReaggregationState(u64),
     #[error("force-on-force engagement requires opposing factions ({blue_id} vs {red_id})")]
     SameFactionEngagement { blue_id: u64, red_id: u64 },
+    #[error("shooter {shooter_id} cannot engage target {target_id} across domains with munition {munition_sku}")]
+    IneligibleTargetDomain {
+        shooter_id: u64,
+        target_id: u64,
+        munition_sku: String,
+    },
+    #[error("unit {entity_id} weapon magazine/sortie cycle is reloading")]
+    WeaponOnCooldown { entity_id: u64 },
     #[error("geodesic computation failed: {0}")]
     GeodesyFailure(String),
     #[error("persistence port failure: {0}")]
@@ -287,29 +353,30 @@ pub enum SimCoreError {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct PendingSalvoEvent {
-    shooter_entity_id: u64,
-    shooter_faction_id: u16,
-    target_entity_id: u64,
-    munition_sku_id: String,
-    salvo_count: u32,
-    max_range_m: f64,
+pub(crate) struct PendingSalvoEvent {
+    pub(crate) shooter_entity_id: u64,
+    pub(crate) shooter_faction_id: u16,
+    pub(crate) target_entity_id: u64,
+    pub(crate) munition_sku_id: String,
+    pub(crate) salvo_count: u32,
+    pub(crate) max_range_m: f64,
 }
 
 /// Deterministic ECS world state backed by `IndexMap` to guarantee canonical iteration order.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeterministicWorldEcs {
-    run_id: String,
-    tick_index: u64,
-    rng_hierarchy: DeterministicRngHierarchy,
-    units: IndexMap<u64, UnitEcsComponent>,
-    weapon_profiles: IndexMap<String, SalvoWeaponProfile>,
-    pending_salvos: Vec<PendingSalvoEvent>,
-    telemetry_buffer: Vec<EngagementTelemetryRecord>,
+    pub(crate) run_id: String,
+    pub(crate) tick_index: u64,
+    pub(crate) sim_elapsed_seconds: f64,
+    pub(crate) rng_hierarchy: DeterministicRngHierarchy,
+    pub(crate) units: IndexMap<u64, UnitEcsComponent>,
+    pub(crate) weapon_profiles: IndexMap<String, SalvoWeaponProfile>,
+    pub(crate) pending_salvos: Vec<PendingSalvoEvent>,
+    pub(crate) telemetry_buffer: Vec<EngagementTelemetryRecord>,
     applied_order_ids: Vec<String>,
-    total_hulls_destroyed: u32,
+    pub(crate) total_hulls_destroyed: u32,
     total_munitions_expended: u64,
-    total_fuel_burned_kg: f64,
+    pub(crate) total_fuel_burned_kg: f64,
     total_fuel_resupplied_kg: f64,
 }
 
@@ -318,6 +385,7 @@ impl DeterministicWorldEcs {
         Self {
             run_id: run_id.into(),
             tick_index: 0,
+            sim_elapsed_seconds: 0.0,
             rng_hierarchy: DeterministicRngHierarchy::new(master_seed),
             units: IndexMap::new(),
             weapon_profiles: IndexMap::new(),
@@ -337,6 +405,20 @@ impl DeterministicWorldEcs {
 
     pub fn tick_index(&self) -> u64 {
         self.tick_index
+    }
+
+    pub fn sim_elapsed_seconds(&self) -> f64 {
+        self.sim_elapsed_seconds
+    }
+
+    pub fn recommend_adaptive_dt_s(&self) -> f64 {
+        recommend_adaptive_dt_s(&self.units, !self.pending_salvos.is_empty())
+    }
+
+    pub fn set_unit_tactical_task(&mut self, entity_id: u64, task: impl Into<String>) {
+        if let Some(u) = self.units.get_mut(&entity_id) {
+            u.tactical_task = task.into();
+        }
     }
 
     pub fn rng_hierarchy(&self) -> &DeterministicRngHierarchy {
@@ -426,14 +508,46 @@ impl DeterministicWorldEcs {
                 return Err(SimCoreError::InactiveDisaggregatedContainer(target_id));
             }
             match &env.payload {
-                CbmlOrderPayload::EngageOrder { salvo_count, .. }
-                | CbmlOrderPayload::StrikePackageOrder { salvo_count, .. } => {
+                CbmlOrderPayload::EngageOrder {
+                    target_track_or_node_id,
+                    munition_sku_id,
+                    salvo_count,
+                    ..
+                }
+                | CbmlOrderPayload::StrikePackageOrder {
+                    target_track_or_node_id,
+                    munition_sku_id,
+                    salvo_count,
+                    ..
+                } => {
                     if unit.munition_rounds < *salvo_count {
                         return Err(SimCoreError::InsufficientMunitions {
                             entity_id: target_id,
                             requested: *salvo_count,
                             available: unit.munition_rounds,
                         });
+                    }
+                    if unit.equipment_class.is_some() && unit.weapon_cooldown_remaining_s > 0.5 {
+                        return Err(SimCoreError::WeaponOnCooldown {
+                            entity_id: target_id,
+                        });
+                    }
+                    if let Some(tg) = self.units.get(target_track_or_node_id) {
+                        if !is_engagement_domain_eligible(
+                            unit.equipment_class,
+                            &unit.sidc_2525e,
+                            unit.position.alt_m,
+                            tg.equipment_class,
+                            &tg.sidc_2525e,
+                            tg.position.alt_m,
+                            munition_sku_id,
+                        ) {
+                            return Err(SimCoreError::IneligibleTargetDomain {
+                                shooter_id: target_id,
+                                target_id: *target_track_or_node_id,
+                                munition_sku: munition_sku_id.clone(),
+                            });
+                        }
                     }
                 }
                 CbmlOrderPayload::ScaleTransitionOrder {
@@ -488,6 +602,9 @@ impl DeterministicWorldEcs {
                     max_range_m,
                 } => {
                     unit.munition_rounds -= *salvo_count;
+                    if let Some(eq) = unit.equipment_class {
+                        unit.weapon_cooldown_remaining_s = capability_profile(eq).reload_cooldown_s;
+                    }
                     self.total_munitions_expended = self
                         .total_munitions_expended
                         .saturating_add(u64::from(*salvo_count));
@@ -509,6 +626,9 @@ impl DeterministicWorldEcs {
                     ..
                 } => {
                     unit.munition_rounds -= *salvo_count;
+                    if let Some(eq) = unit.equipment_class {
+                        unit.weapon_cooldown_remaining_s = capability_profile(eq).reload_cooldown_s;
+                    }
                     self.total_munitions_expended = self
                         .total_munitions_expended
                         .saturating_add(u64::from(*salvo_count));
@@ -570,6 +690,8 @@ impl DeterministicWorldEcs {
             cohesion_pct,
             suppression_pct,
             burn_rate,
+            eq_class,
+            base_readiness,
             live_parent_snap,
             already_container,
         ) = {
@@ -586,6 +708,8 @@ impl DeterministicWorldEcs {
                 parent.cohesion_pct,
                 parent.suppression_pct,
                 parent.fuel_burn_kg_per_km_per_hull,
+                parent.equipment_class,
+                parent.baseline_readiness_pct,
                 parent.conserved_mass_snapshot(),
                 parent.is_disaggregated_container,
             )
@@ -653,6 +777,7 @@ impl DeterministicWorldEcs {
             .zip(sub_snapshots.iter())
             .zip(child_positions)
         {
+            let child_mun = u32::try_from(snap.total_munition_rounds).unwrap_or(u32::MAX);
             let child = UnitEcsComponent {
                 entity_id: cid,
                 faction_id,
@@ -665,12 +790,18 @@ impl DeterministicWorldEcs {
                 suppression_pct,
                 fuel_kg_exact: snap.total_fuel_kg,
                 hull_count: snap.hull_count,
-                munition_rounds: u32::try_from(snap.total_munition_rounds).unwrap_or(u32::MAX),
+                munition_rounds: child_mun,
                 ordered_speed_mps: 0.0,
                 fuel_burn_kg_per_km_per_hull: burn_rate,
                 parent_formation_id: parent_id,
                 is_disaggregated_container: false,
                 waypoints: VecDeque::new(),
+                equipment_class: eq_class,
+                initial_hulls: snap.hull_count,
+                initial_munitions: child_mun,
+                baseline_readiness_pct: base_readiness,
+                weapon_cooldown_remaining_s: 0.0,
+                tactical_task: "READY".to_string(),
             };
             self.units.insert(cid, child);
         }
@@ -900,170 +1031,23 @@ impl DeterministicWorldEcs {
         self.step_tick_with_dt(1.0)
     }
 
-    /// Advances the simulation clock by `dt_seconds`, integrating WGS-84 waypoint kinematics, fuel burn,
-    /// and queued Hughes tactical salvos in canonical `IndexMap` / FIFO order.
+    /// Advances the simulation clock by `dt_seconds`, integrating envelope-safe geodesic sub-steps,
+    /// fuel burn, and domain-eligible Hughes tactical salvos in canonical `IndexMap` / FIFO order.
     pub fn step_tick_with_dt(&mut self, dt_seconds: f64) -> [u8; 32] {
-        self.tick_index = self.tick_index.saturating_add(1);
-        let safe_dt = if dt_seconds.is_finite() && dt_seconds > 0.0 {
-            dt_seconds
-        } else {
-            1.0
-        };
-        let solver = Wgs84GeodesicSolver;
+        multiscale_step::execute_world_step_with_hook(self, dt_seconds, |_, _, _| Vec::new())
+    }
 
-        // 1. Geodesic waypoint kinematics + fuel burn integration across active units.
-        for unit in self.units.values_mut() {
-            if unit.is_disaggregated_container {
-                continue;
-            }
-
-            let step = advance_geodesic_waypoints(
-                &solver,
-                KinematicsStepParams {
-                    current_pos: unit.position,
-                    ordered_speed_mps: unit.ordered_speed_mps,
-                    dt_seconds: safe_dt,
-                    hull_count: unit.hull_count,
-                    available_fuel_kg: unit.fuel_kg(),
-                    fuel_burn_kg_per_km_per_hull: unit.fuel_burn_kg_per_km_per_hull,
-                },
-                &mut unit.waypoints,
-            );
-
-            unit.position = step.new_position;
-            unit.velocity_ecef = step.velocity_ecef;
-            let burned_kg = f64::from(step.fuel_burned_kg).min(unit.fuel_kg_exact);
-            unit.fuel_kg_exact -= burned_kg;
-            self.total_fuel_burned_kg += burned_kg;
-
-            let recovery = (0.02 * (safe_dt as f32)).clamp(0.0, 1.0);
-            unit.suppression_pct = (unit.suppression_pct - recovery).clamp(0.0, 1.0);
-        }
-
-        // 2. Deterministic Hughes salvo adjudication for queued fire missions.
-        let queued = std::mem::take(&mut self.pending_salvos);
-        for salvo in queued {
-            let Some((shooter_pos, shooter_readiness, shooter_container)) = self
-                .units
-                .get(&salvo.shooter_entity_id)
-                .map(|u| (u.position, u.readiness_pct, u.is_disaggregated_container))
-            else {
-                continue;
-            };
-            let Some((
-                target_faction,
-                target_pos,
-                target_hulls,
-                target_suppression,
-                target_container,
-            )) = self.units.get(&salvo.target_entity_id).map(|u| {
-                (
-                    u.faction_id,
-                    u.position,
-                    u.hull_count,
-                    u.suppression_pct,
-                    u.is_disaggregated_container,
-                )
-            })
-            else {
-                continue;
-            };
-
-            if shooter_container || target_container || salvo.shooter_faction_id == target_faction {
-                continue;
-            }
-
-            let mut weapon = self
-                .weapon_profiles
-                .get(&salvo.munition_sku_id)
-                .cloned()
-                .unwrap_or_else(|| SalvoWeaponProfile {
-                    munition_sku_id: salvo.munition_sku_id.clone(),
-                    max_range_m: salvo.max_range_m,
-                    ..SalvoWeaponProfile::default()
-                });
-            weapon.max_range_m = weapon.max_range_m.min(salvo.max_range_m);
-
-            let mut rng = self.rng_hierarchy.stream_for(
-                self.tick_index,
-                SubsystemRngTag::SalvoAdjudication as u32,
-                salvo.shooter_entity_id,
-            );
-            let outcome = resolve_tactical_salvo(
-                &solver,
-                &mut rng,
-                SalvoEngagementContext {
-                    shooter_pos,
-                    shooter_readiness_pct: shooter_readiness,
-                    target_pos,
-                    target_hulls,
-                    target_suppression_pct: target_suppression,
-                    salvo_fired: salvo.salvo_count,
-                },
-                &weapon,
-            );
-
-            let kills = outcome.kills_inflicted.min(target_hulls);
-            if let Some(target_mut) = self.units.get_mut(&salvo.target_entity_id) {
-                target_mut.hull_count -= kills;
-                target_mut.suppression_pct =
-                    (target_mut.suppression_pct + outcome.suppression_delta).clamp(0.0, 1.0);
-                if target_hulls > 0 && kills > 0 {
-                    let loss_ratio = (kills as f32) / (target_hulls as f32);
-                    target_mut.cohesion_pct =
-                        (target_mut.cohesion_pct * (1.0 - 0.5 * loss_ratio)).clamp(0.05, 1.0);
-                }
-            }
-            self.total_hulls_destroyed = self.total_hulls_destroyed.saturating_add(kills);
-
-            self.telemetry_buffer.push(EngagementTelemetryRecord {
-                run_id: self.run_id.clone(),
-                tick_index: self.tick_index,
-                shooter_entity_id: salvo.shooter_entity_id,
-                target_entity_id: salvo.target_entity_id,
-                munition_sku_id: salvo.munition_sku_id,
-                geodesic_range_m: outcome.geodesic_range_m,
-                hit_probability: outcome.effective_hit_probability,
-                kills_inflicted: kills,
-            });
-        }
-
-        self.compute_state_sha256()
+    /// Advances the simulation clock by `dt_seconds` while invoking `c2_hook` at tactical sub-step boundaries.
+    pub fn step_tick_with_substep_hook<F>(&mut self, dt_seconds: f64, c2_hook: F) -> [u8; 32]
+    where
+        F: FnMut(&DeterministicWorldEcs, usize, f64) -> Vec<SubstepC2Batch>,
+    {
+        multiscale_step::execute_world_step_with_hook(self, dt_seconds, c2_hook)
     }
 
     /// Computes a canonical SHA-256 digest over the ordered `IndexMap` unit table and tick index.
     pub fn compute_state_sha256(&self) -> [u8; 32] {
-        let mut hasher = Sha256::new();
-        hasher.update(self.run_id.as_bytes());
-        hasher.update(self.tick_index.to_le_bytes());
-        for (entity_id, unit) in &self.units {
-            let tier_byte: u8 = match unit.scale_tier {
-                SimulationScaleTier::Tactical => 0,
-                SimulationScaleTier::Operational => 1,
-                SimulationScaleTier::Strategic => 2,
-            };
-            hasher.update(entity_id.to_le_bytes());
-            hasher.update(unit.faction_id.to_le_bytes());
-            hasher.update(unit.sidc_2525e.as_bytes());
-            hasher.update([tier_byte, u8::from(unit.is_disaggregated_container)]);
-            hasher.update(unit.parent_formation_id.to_le_bytes());
-            hasher.update(canonical_f64_bits(unit.position.lat_deg));
-            hasher.update(canonical_f64_bits(unit.position.lon_deg));
-            hasher.update(canonical_f64_bits(unit.position.alt_m));
-            hasher.update(canonical_f64_bits(unit.velocity_ecef.x_m));
-            hasher.update(canonical_f64_bits(unit.velocity_ecef.y_m));
-            hasher.update(canonical_f64_bits(unit.velocity_ecef.z_m));
-            hasher.update(canonical_f32_bits(unit.readiness_pct));
-            hasher.update(canonical_f32_bits(unit.cohesion_pct));
-            hasher.update(canonical_f32_bits(unit.suppression_pct));
-            hasher.update(canonical_f64_bits(unit.fuel_kg_exact));
-            hasher.update(unit.hull_count.to_le_bytes());
-            hasher.update(unit.munition_rounds.to_le_bytes());
-        }
-        let digest = hasher.finalize();
-        let mut out = [0u8; 32];
-        out.copy_from_slice(&digest);
-        out
+        salvo_adjudicator::compute_world_sha256(self)
     }
 }
 

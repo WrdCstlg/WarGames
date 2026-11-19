@@ -21,6 +21,7 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 pub mod api;
+pub mod campaign_stepper;
 pub mod catalog_provenance_data;
 pub mod coalition_aar;
 pub mod coalition_api;
@@ -29,8 +30,10 @@ pub mod coalition_spawn;
 pub mod coalition_types;
 pub mod config;
 pub mod cors;
+pub mod doctrine_bridge;
 pub mod dyad_theater_gen;
 pub mod global_theaters_data;
+pub mod live_outcome;
 pub mod replication_api;
 pub mod security_competition;
 pub mod theater_catalog;
@@ -60,7 +63,6 @@ pub enum SessionRole {
 }
 
 impl SessionRole {
-    /// Returns the numeric faction ID associated with this command role (0 for White Cell).
     pub const fn viewer_faction_id(self) -> u16 {
         match self {
             Self::BlueCommand => 1,
@@ -75,7 +77,6 @@ impl SessionRole {
     }
 }
 
-/// Sensor-derived contact track eligible for transmission to an observing faction.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PerceptualTrackInput {
     pub track_id: u64,
@@ -91,9 +92,7 @@ pub struct PerceptualTrackInput {
     pub sensor_modality_mask: u32,
 }
 
-/// Serializes a `WorldStateFrame` FlatBuffers binary payload gated by `SessionRole`.
-/// Whenever `role != SessionRole::WhiteCellAdjudicator`, `filter_mode` is forced to
-/// `FactionSensorFiltered` and `truth_entities` is completely omitted at serialization time.
+/// Serializes a `WorldStateFrame` FlatBuffers binary payload gated by `SessionRole` (`SL-13`).
 pub fn serialize_world_state_frame_for_role(
     world: &DeterministicWorldEcs,
     tracks: &[PerceptualTrackInput],

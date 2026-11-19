@@ -46,20 +46,30 @@ pub struct TheaterRuntimeState {
     pub unit_meta: IndexMap<u64, UnitDoctrineMeta>,
     pub bda_log: VecDeque<BdaEventDto>,
     pub recent_salvos: VecDeque<SalvoVectorDto>,
+    pub posture: polemos_schemas::TheaterEngagementPosture,
+    pub side_a_is_defending: bool,
+    pub side_b_is_defending: bool,
+    pub side_a_nuclear_backed: bool,
+    pub side_b_nuclear_backed: bool,
+    pub side_a_existential_threshold: f64,
+    pub side_b_existential_threshold: f64,
+    pub side_a_breakpoint: f64,
+    pub side_b_breakpoint: f64,
+    pub initial_dist_to_obj_km_a: Option<f64>,
+    pub initial_dist_to_obj_km_b: Option<f64>,
+    pub side_a_doctrine: String,
+    pub side_b_doctrine: String,
+    pub side_a_phase: String,
+    pub side_b_phase: String,
+    pub last_step_dt_s: f64,
 }
 
 impl Default for TheaterRuntimeState {
     fn default() -> Self {
         let (descriptor, unit_meta) = build_legacy_seed_meta();
-        Self {
-            descriptor,
-            dynamic_sensors_enabled: false,
-            next_dynamic_id: 5000,
-            ai_seq: 1,
-            unit_meta,
-            bda_log: VecDeque::new(),
-            recent_salvos: VecDeque::new(),
-        }
+        let mut s = Self::from_joint(descriptor, unit_meta);
+        s.dynamic_sensors_enabled = false;
+        s
     }
 }
 
@@ -76,6 +86,22 @@ impl TheaterRuntimeState {
             unit_meta,
             bda_log: VecDeque::new(),
             recent_salvos: VecDeque::new(),
+            posture: polemos_schemas::TheaterEngagementPosture::CoreSecurityCompetition,
+            side_a_is_defending: false,
+            side_b_is_defending: false,
+            side_a_nuclear_backed: false,
+            side_b_nuclear_backed: false,
+            side_a_existential_threshold: 0.45,
+            side_b_existential_threshold: 0.45,
+            side_a_breakpoint: 0.38,
+            side_b_breakpoint: 0.38,
+            initial_dist_to_obj_km_a: None,
+            initial_dist_to_obj_km_b: None,
+            side_a_doctrine: "JointMultiDomainShaping".to_string(),
+            side_b_doctrine: "JointMultiDomainShaping".to_string(),
+            side_a_phase: "IsrAndSeadShaping".to_string(),
+            side_b_phase: "IsrAndSeadShaping".to_string(),
+            last_step_dt_s: 30.0,
         }
     }
 }
@@ -114,6 +140,12 @@ pub struct CopUnitDto {
     pub primary_sku: String,
     pub secondary_sku: String,
     pub pending_waypoints: usize,
+    #[serde(default)]
+    pub tactical_task: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipment_class: Option<String>,
+    #[serde(default)]
+    pub cooldown_remaining_s: f32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -145,6 +177,12 @@ pub struct CopResponseData {
     pub recent_salvos: Vec<SalvoVectorDto>,
     pub own_losses: u32,
     pub confirmed_enemy_kills: u32,
+    #[serde(default)]
+    pub sim_elapsed_seconds: f64,
+    #[serde(default)]
+    pub last_step_dt_s: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub live_outcome: Option<crate::live_outcome::LiveOutcomeSummaryDto>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -157,14 +195,16 @@ pub struct StepSimReq {
     #[serde(default = "default_dt")]
     pub dt_s: f64,
     #[serde(default = "default_steps")]
-    pub steps: u8,
+    pub steps: u32,
     #[serde(default)]
     pub ai_opponent: bool,
+    #[serde(default)]
+    pub auto_adaptive: bool,
 }
 fn default_dt() -> f64 {
     30.0
 }
-fn default_steps() -> u8 {
+fn default_steps() -> u32 {
     1
 }
 
@@ -190,7 +230,7 @@ pub fn map_unit_dto(u: &sim_core::UnitEcsComponent, meta: &TheaterRuntimeState) 
         lon_deg: u.position().lon_deg,
         alt_m: u.position().alt_m,
         hull_count: u.hull_count(),
-        initial_hulls: m.map_or(u.hull_count(), |x| x.initial_hulls),
+        initial_hulls: m.map_or(u.initial_hulls(), |x| x.initial_hulls),
         munition_rounds: u.munition_rounds(),
         fuel_kg: u.fuel_kg(),
         readiness_pct: u.readiness_pct(),
@@ -200,5 +240,8 @@ pub fn map_unit_dto(u: &sim_core::UnitEcsComponent, meta: &TheaterRuntimeState) 
         primary_sku: m.map_or_else(def_sku, |x| x.primary_sku.clone()),
         secondary_sku: m.map_or_else(def_sku, |x| x.secondary_sku.clone()),
         pending_waypoints: u.pending_waypoint_count(),
+        tactical_task: u.tactical_task().to_string(),
+        equipment_class: u.equipment_class().map(|c| c.class_code().to_string()),
+        cooldown_remaining_s: u.weapon_cooldown_remaining_s(),
     }
 }

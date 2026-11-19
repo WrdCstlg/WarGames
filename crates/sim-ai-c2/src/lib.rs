@@ -5,9 +5,21 @@
 //! Isolates HTN planners and local/cloud LLM agents behind `cbml_order.schema.json` and
 //! `sim_invariants::OrderValidator` so AI agents can never mutate `sim-core` state directly.
 
+pub mod doctrine;
 pub mod planner;
+pub mod role_tactics;
+mod role_tactics_maritime;
+mod role_tactics_surface;
+pub mod tactical_helpers;
 
+pub use doctrine::{
+    classify_operational_doctrine, compute_formation_power_index, CampaignPhaseKind,
+    ObservedEnemyContact, OperationalDoctrineContext, OperationalDoctrineKind,
+    OwnFormationSnapshot,
+};
 pub use planner::{DoctrineDirective, HtnDoctrinePlanner, HtnTask};
+pub use role_tactics::plan_doctrinal_faction_actions;
+pub use tactical_helpers::PlannedUnitAction;
 
 use polemos_schemas::CBML_ORDER_SCHEMA_JSON;
 use serde::{Deserialize, Serialize};

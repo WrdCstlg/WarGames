@@ -1,0 +1,188 @@
+//! Sub-Stepped Hughes Salvo Adjudicator with Domain & Combined-Arms Modifiers (`D-035`).
+
+use crate::{
+    canonical_f32_bits, canonical_f64_bits, class_capabilities::capability_profile,
+    combined_arms::evaluate_combined_arms_salvo_modifiers,
+    domain_eligibility::is_engagement_domain_eligible, resolve_tactical_salvo,
+    DeterministicWorldEcs, EngagementTelemetryRecord, PendingSalvoEvent, SalvoEngagementContext,
+    SalvoWeaponProfile, SimulationScaleTier, SubsystemRngTag,
+};
+use sha2::{Digest, Sha256};
+use sim_geodesy::{GeodesicSolver, Wgs84GeodesicSolver};
+
+pub(crate) fn adjudicate_substep_salvos(
+    world: &mut DeterministicWorldEcs,
+    solver: &Wgs84GeodesicSolver,
+    sub_idx: usize,
+    total_substeps: usize,
+) {
+    let queued = std::mem::take(&mut world.pending_salvos);
+    let mut deferred: Vec<PendingSalvoEvent> = Vec::new();
+
+    for salvo in queued {
+        let Some((sh_pos, sh_rd, sh_cont, sh_eq, sh_sidc)) =
+            world.units.get(&salvo.shooter_entity_id).map(|u| {
+                (
+                    u.position,
+                    u.readiness_pct,
+                    u.is_disaggregated_container,
+                    u.equipment_class,
+                    u.sidc_2525e.clone(),
+                )
+            })
+        else {
+            continue;
+        };
+        let Some((tg_fac, tg_pos, tg_hulls, tg_sup, tg_cont, tg_eq, tg_sidc)) =
+            world.units.get(&salvo.target_entity_id).map(|u| {
+                (
+                    u.faction_id,
+                    u.position,
+                    u.hull_count,
+                    u.suppression_pct,
+                    u.is_disaggregated_container,
+                    u.equipment_class,
+                    u.sidc_2525e.clone(),
+                )
+            })
+        else {
+            continue;
+        };
+        if sh_cont || tg_cont || salvo.shooter_faction_id == tg_fac {
+            continue;
+        }
+        if !is_engagement_domain_eligible(
+            sh_eq,
+            &sh_sidc,
+            sh_pos.alt_m,
+            tg_eq,
+            &tg_sidc,
+            tg_pos.alt_m,
+            &salvo.munition_sku_id,
+        ) {
+            continue;
+        }
+
+        let base_wpn = world
+            .weapon_profiles
+            .get(&salvo.munition_sku_id)
+            .cloned()
+            .unwrap_or_else(|| SalvoWeaponProfile {
+                munition_sku_id: salvo.munition_sku_id.clone(),
+                max_range_m: salvo.max_range_m,
+                ..SalvoWeaponProfile::default()
+            });
+        let mut weapon = evaluate_combined_arms_salvo_modifiers(
+            &world.units,
+            salvo.shooter_entity_id,
+            salvo.target_entity_id,
+            &base_wpn,
+        );
+        if salvo.max_range_m < base_wpn.max_range_m {
+            weapon.max_range_m = weapon.max_range_m.min(salvo.max_range_m);
+        }
+
+        let dist_m = solver.inverse_geodesic_distance_m(sh_pos, tg_pos);
+        let min_r = sh_eq
+            .map(|c| capability_profile(c).min_range_m)
+            .unwrap_or(0.0);
+        if dist_m < min_r {
+            continue;
+        }
+        if dist_m > weapon.max_range_m && sub_idx + 1 < total_substeps {
+            deferred.push(salvo);
+            continue;
+        }
+
+        let rng_tick = if sub_idx == 0 {
+            world.tick_index
+        } else {
+            world
+                .tick_index
+                .wrapping_mul(1_000)
+                .wrapping_add(sub_idx as u64)
+        };
+        let mut rng = world.rng_hierarchy.stream_for(
+            rng_tick,
+            SubsystemRngTag::SalvoAdjudication as u32,
+            salvo.shooter_entity_id,
+        );
+        let outcome = resolve_tactical_salvo(
+            solver,
+            &mut rng,
+            SalvoEngagementContext {
+                shooter_pos: sh_pos,
+                shooter_readiness_pct: sh_rd,
+                target_pos: tg_pos,
+                target_hulls: tg_hulls,
+                target_suppression_pct: tg_sup,
+                salvo_fired: salvo.salvo_count,
+            },
+            &weapon,
+        );
+        let kills = outcome.kills_inflicted.min(tg_hulls);
+        if let Some(target_mut) = world.units.get_mut(&salvo.target_entity_id) {
+            target_mut.hull_count -= kills;
+            target_mut.suppression_pct =
+                (target_mut.suppression_pct + outcome.suppression_delta).clamp(0.0, 1.0);
+            if tg_hulls > 0 && kills > 0 {
+                let loss_ratio = (kills as f32) / (tg_hulls as f32);
+                target_mut.cohesion_pct =
+                    (target_mut.cohesion_pct * (1.0 - 0.5 * loss_ratio)).clamp(0.05, 1.0);
+            }
+        }
+        world.total_hulls_destroyed = world.total_hulls_destroyed.saturating_add(kills);
+        world.telemetry_buffer.push(EngagementTelemetryRecord {
+            run_id: world.run_id.clone(),
+            tick_index: world.tick_index,
+            shooter_entity_id: salvo.shooter_entity_id,
+            target_entity_id: salvo.target_entity_id,
+            munition_sku_id: salvo.munition_sku_id,
+            geodesic_range_m: outcome.geodesic_range_m,
+            hit_probability: outcome.effective_hit_probability,
+            kills_inflicted: kills,
+        });
+    }
+    world.pending_salvos = deferred;
+}
+
+pub(crate) fn compute_world_sha256(world: &DeterministicWorldEcs) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(world.run_id.as_bytes());
+    hasher.update(world.tick_index.to_le_bytes());
+    if world.tick_index > 0 {
+        hasher.update(canonical_f64_bits(world.sim_elapsed_seconds));
+    }
+    for (entity_id, unit) in &world.units {
+        let tier_byte: u8 = match unit.scale_tier {
+            SimulationScaleTier::Tactical => 0,
+            SimulationScaleTier::Operational => 1,
+            SimulationScaleTier::Strategic => 2,
+        };
+        hasher.update(entity_id.to_le_bytes());
+        hasher.update(unit.faction_id.to_le_bytes());
+        hasher.update(unit.sidc_2525e.as_bytes());
+        hasher.update([tier_byte, u8::from(unit.is_disaggregated_container)]);
+        hasher.update(unit.parent_formation_id.to_le_bytes());
+        hasher.update(canonical_f64_bits(unit.position.lat_deg));
+        hasher.update(canonical_f64_bits(unit.position.lon_deg));
+        hasher.update(canonical_f64_bits(unit.position.alt_m));
+        hasher.update(canonical_f64_bits(unit.velocity_ecef.x_m));
+        hasher.update(canonical_f64_bits(unit.velocity_ecef.y_m));
+        hasher.update(canonical_f64_bits(unit.velocity_ecef.z_m));
+        hasher.update(canonical_f32_bits(unit.readiness_pct));
+        hasher.update(canonical_f32_bits(unit.cohesion_pct));
+        hasher.update(canonical_f32_bits(unit.suppression_pct));
+        hasher.update(canonical_f64_bits(unit.fuel_kg_exact));
+        hasher.update(unit.hull_count.to_le_bytes());
+        hasher.update(unit.munition_rounds.to_le_bytes());
+        if world.tick_index > 0 {
+            hasher.update(canonical_f32_bits(unit.weapon_cooldown_remaining_s));
+            hasher.update(unit.tactical_task.as_bytes());
+        }
+    }
+    let digest = hasher.finalize();
+    let mut out = [0u8; 32];
+    out.copy_from_slice(&digest);
+    out
+}

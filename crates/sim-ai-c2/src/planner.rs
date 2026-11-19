@@ -275,4 +275,25 @@ impl HtnDoctrinePlanner {
         }
         Ok(validated)
     }
+
+    /// Synthesizes a complete doctrinal C2 turn of `ValidatedOrder` actions for one faction (`D-035`).
+    pub fn plan_faction_turn(
+        &self,
+        own_units: &[crate::OwnFormationSnapshot],
+        enemy_contacts: &[crate::ObservedEnemyContact],
+        ctx: &crate::OperationalDoctrineContext,
+        issued_tick: u64,
+    ) -> (
+        crate::OperationalDoctrineKind,
+        crate::CampaignPhaseKind,
+        Vec<crate::PlannedUnitAction>,
+    ) {
+        crate::role_tactics::plan_doctrinal_faction_actions(
+            self,
+            own_units,
+            enemy_contacts,
+            ctx,
+            issued_tick,
+        )
+    }
 }

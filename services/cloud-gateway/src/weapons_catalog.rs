@@ -131,6 +131,14 @@ pub fn register_all_conventional_weapons(world: &mut DeterministicWorldEcs) {
             suppression_per_leaker: spec.suppression_per_leaker,
         });
     }
+    world.register_weapon_profile(SalvoWeaponProfile {
+        munition_sku_id: "SKU-FGM148-JAVELIN".to_string(),
+        max_range_m: 4_750.0,
+        base_pk: 0.78,
+        defender_intercept_pk: 0.14,
+        defender_intercepts_per_hull: 1,
+        suppression_per_leaker: 0.08,
+    });
 }
 
 /// Returns pre-validated Air Force, Navy, Submarine, Infantry, Armor, Artillery, and SAM reserves.

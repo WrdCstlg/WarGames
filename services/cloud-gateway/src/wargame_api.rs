@@ -3,11 +3,10 @@
 
 use crate::{
     api::ApiSuccessEnvelope,
+    campaign_stepper::{ensure_initial_flot_recorded, execute_campaign_steps, StepExecutionParams},
+    live_outcome::compute_live_outcome_summary,
     theater_catalog::{build_joint_theater, list_global_theaters, list_theaters},
-    wargame_engine::{
-        deploy_reserve_unit, enqueue_ai_opponent_orders, recompute_sensor_fow_tracks,
-        record_engagements,
-    },
+    wargame_engine::{deploy_reserve_unit, recompute_sensor_fow_tracks},
     wargame_types::{
         map_unit_dto, BdaEventDto, CatalogResponseData, CopResponseData, CopTrackDto, CopUnitDto,
         DeployReserveReq, SalvoVectorDto, ScenarioSwitchReq, StepSimReq, TheaterRuntimeState,
@@ -137,6 +136,8 @@ async fn get_cop_handler(
         .map(|e| e.kills)
         .sum();
 
+    let live_outcome = Some(compute_live_outcome_summary(&world, &meta, role));
+
     Json(ApiSuccessEnvelope {
         status: "ok".to_string(),
         code: "COP_READY".to_string(),
@@ -154,6 +155,9 @@ async fn get_cop_handler(
             recent_salvos,
             own_losses,
             confirmed_enemy_kills,
+            sim_elapsed_seconds: world.sim_elapsed_seconds(),
+            last_step_dt_s: meta.last_step_dt_s,
+            live_outcome,
         },
     })
     .into_response()
@@ -174,7 +178,8 @@ async fn post_scenario_handler(
             "Unknown theater_id",
         );
     };
-    let new_meta = TheaterRuntimeState::from_joint(desc, unit_meta);
+    let mut new_meta = TheaterRuntimeState::from_joint(desc, unit_meta);
+    ensure_initial_flot_recorded(&new_world, &mut new_meta);
     let new_tracks = recompute_sensor_fow_tracks(&new_world, &new_meta);
     let sha = hex_sha(&new_world.compute_state_sha256());
     *state.world.write().await = new_world;
@@ -196,42 +201,42 @@ async fn post_step_handler(
         Ok(r) => r,
         Err((st, cd)) => return err_resp(st, cd, cd),
     };
-    let steps = req.steps.clamp(1, 5);
-    let dt = if req.dt_s.is_finite() {
-        req.dt_s.clamp(1.0, 120.0)
+    let ai_factions: Vec<u16> = if !req.ai_opponent {
+        Vec::new()
+    } else if role.is_white_cell() {
+        vec![1, 2]
+    } else if role == SessionRole::BlueCommand {
+        vec![2]
     } else {
-        30.0
+        vec![1]
     };
     let mut world = state.world.write().await;
     let mut tracks = state.tracks.write().await;
     let mut meta = state.meta.write().await;
-    let mut total_eng = 0usize;
-
-    for _ in 0..steps {
-        if req.ai_opponent {
-            let facs: &[u16] = if role.is_white_cell() {
-                &[1, 2]
-            } else if role == SessionRole::BlueCommand {
-                &[2]
-            } else {
-                &[1]
-            };
-            for &f in facs {
-                enqueue_ai_opponent_orders(&mut world, &mut meta, &tracks, f);
-            }
-        }
-        world.step_tick_with_dt(dt);
-        let drained = world.drain_engagement_telemetry();
-        total_eng += drained.len();
-        record_engagements(&world, &mut meta, drained);
-        if meta.dynamic_sensors_enabled {
-            *tracks = recompute_sensor_fow_tracks(&world, &meta);
-        }
-    }
+    let outcome = execute_campaign_steps(
+        &mut world,
+        &mut tracks,
+        &mut meta,
+        &StepExecutionParams {
+            dt_s: req.dt_s,
+            steps: req.steps,
+            ai_opponent: req.ai_opponent,
+            auto_adaptive: req.auto_adaptive,
+            ai_factions,
+        },
+    );
+    let live_outcome = compute_live_outcome_summary(&world, &meta, role);
     let sha = hex_sha(&world.compute_state_sha256());
     Json(serde_json::json!({
         "status": "ok", "code": "SIM_STEPPED",
-        "data": { "tick_index": world.tick_index(), "state_sha256_hex": sha, "engagements_recorded": total_eng }
+        "data": {
+            "tick_index": world.tick_index(),
+            "state_sha256_hex": sha,
+            "engagements_recorded": outcome.engagements_recorded,
+            "effective_dt_s": outcome.effective_dt_s,
+            "sim_elapsed_seconds": world.sim_elapsed_seconds(),
+            "live_outcome": live_outcome
+        }
     }))
     .into_response()
 }

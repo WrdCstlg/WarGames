@@ -7,26 +7,44 @@ use crate::{
     weapons_catalog::reserve_unit_templates,
     PerceptualTrackInput,
 };
-use polemos_schemas::CbmlGeoCoord;
+use polemos_schemas::AggregateEquipmentClass;
 use rand_core::RngCore;
-use sim_ai_c2::planner::{DoctrineDirective, DoctrineOrderContext, HtnDoctrinePlanner};
 use sim_core::{
     DeterministicWorldEcs, EngagementTelemetryRecord, SimulationScaleTier, UnitEcsComponent,
     UnitInitSpec,
 };
 use sim_geodesy::{GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver};
 
-/// Recomputes noisy sensor-derived `PerceptualTrackInput` contacts across factions using WGS-84
-/// Vincenty inverse range and `ChaCha8Rng` CEP perturbation so raw enemy `f64` coordinates never leak (`SL-13`).
+/// Recomputes noisy sensor-derived `PerceptualTrackInput` contacts across factions (`sub_idx == 0`).
 pub fn recompute_sensor_fow_tracks(
     world: &DeterministicWorldEcs,
     meta: &TheaterRuntimeState,
+) -> Vec<PerceptualTrackInput> {
+    recompute_sensor_fow_tracks_at_substep(world, meta, 0)
+}
+
+/// Sub-step-aware `SL-13` sensor FoW evaluator incorporating `AEW-ISR` sensor-network extension.
+pub fn recompute_sensor_fow_tracks_at_substep(
+    world: &DeterministicWorldEcs,
+    meta: &TheaterRuntimeState,
+    sub_idx: u64,
 ) -> Vec<PerceptualTrackInput> {
     let solver = Wgs84GeodesicSolver;
     let mut out = Vec::new();
     let tick = world.tick_index();
 
     for viewer_fac in [1u16, 2u16, 3u16] {
+        let aew_positions: Vec<Wgs84Coord> = world
+            .iter_units()
+            .filter(|(_, u)| {
+                !u.is_disaggregated_container()
+                    && u.hull_count() > 0
+                    && u.faction_id() == viewer_fac
+                    && u.equipment_class() == Some(AggregateEquipmentClass::AewAndIsrAircraft)
+            })
+            .map(|(_, u)| u.position())
+            .collect();
+
         for (&tgt_id, tgt) in world.iter_units() {
             if tgt.is_disaggregated_container()
                 || tgt.hull_count() == 0
@@ -35,10 +53,11 @@ pub fn recompute_sensor_fow_tracks(
             {
                 continue;
             }
-            let is_sub = meta
-                .unit_meta
-                .get(&tgt_id)
-                .is_some_and(|m| m.branch == "Subsurface");
+            let is_sub = tgt.position().alt_m < -5.0
+                || meta
+                    .unit_meta
+                    .get(&tgt_id)
+                    .is_some_and(|m| m.branch == "Subsurface");
             let mut best_ratio: Option<(f64, u32)> = None;
 
             for (&obs_id, obs) in world.iter_units() {
@@ -49,7 +68,13 @@ pub fn recompute_sensor_fow_tracks(
                     continue;
                 }
                 let om = meta.unit_meta.get(&obs_id);
-                let base_km = om.map_or(45.0, |m| m.sensor_range_km);
+                let mut base_km = om.map_or(45.0, |m| m.sensor_range_km);
+                if aew_positions
+                    .iter()
+                    .any(|&ap| solver.inverse_geodesic_distance_m(ap, obs.position()) <= 420_000.0)
+                {
+                    base_km *= 1.30;
+                }
                 let asw = om.is_some_and(|m| {
                     m.branch == "Navy" || m.branch == "Subsurface" || m.callsign.contains("MPA")
                 });
@@ -77,7 +102,7 @@ pub fn recompute_sensor_fow_tracks(
 
             if let Some((ratio, modality_mask)) = best_ratio {
                 let cep_m = (180.0 + ratio * 720.0 + if is_sub { 450.0 } else { 0.0 }) as f32;
-                let seed_key = tgt_id ^ (u64::from(viewer_fac) << 32);
+                let seed_key = tgt_id ^ (u64::from(viewer_fac) << 32) ^ (sub_idx << 48);
                 let mut rng = world.rng_hierarchy().stream_for(tick, 2, seed_key);
                 let az_deg = f64::from(rng.next_u32() % 3600) * 0.1;
                 let offset_m = f64::from(cep_m) * 0.62 + 145.0;
@@ -160,89 +185,31 @@ pub fn record_engagements(
     }
 }
 
-/// Runs up to 2 conventional AI tactical directives (`HtnDoctrinePlanner` -> `ValidatedOrder`) for `ai_faction`.
+/// Synthesizes and applies capability-derived `HtnDoctrinePlanner` `ValidatedOrder` batches for `ai_faction`.
 pub fn enqueue_ai_opponent_orders(
     world: &mut DeterministicWorldEcs,
     meta: &mut TheaterRuntimeState,
     tracks: &[PerceptualTrackInput],
     ai_faction: u16,
 ) {
-    let solver = Wgs84GeodesicSolver;
-    let planner = HtnDoctrinePlanner::new();
-    let contacts: Vec<&PerceptualTrackInput> = tracks
-        .iter()
-        .filter(|t| t.observer_faction_id == ai_faction)
-        .collect();
-    if contacts.is_empty() {
-        return;
+    let (doc, phase, batches) = crate::campaign_stepper::plan_single_faction_c2(
+        world,
+        meta,
+        tracks,
+        ai_faction,
+        world.tick_index(),
+    );
+    if ai_faction == 1 {
+        meta.side_a_doctrine = doc;
+        meta.side_a_phase = phase;
+    } else if ai_faction == 2 {
+        meta.side_b_doctrine = doc;
+        meta.side_b_phase = phase;
     }
-    let actor_ids: Vec<u64> = world
-        .iter_units()
-        .filter(|(_, u)| {
-            !u.is_disaggregated_container() && u.faction_id() == ai_faction && u.hull_count() > 0
-        })
-        .map(|(&id, _)| id)
-        .collect();
-
-    let mut issued = 0usize;
-    for uid in actor_ids {
-        if issued >= 2 {
-            break;
-        }
-        let Some(u) = world.get_unit(uid) else {
-            continue;
-        };
-        let Some(um) = meta.unit_meta.get(&uid).cloned() else {
-            continue;
-        };
-        if um.branch == "Logistics" || um.branch == "Neutral" {
-            continue;
-        }
-        let idx = usize::try_from(world.tick_index() + uid).unwrap_or(0) % contacts.len();
-        let tgt = contacts[idx];
-        let dist_m = solver.inverse_geodesic_distance_m(u.position(), tgt.estimated_pos);
-        let wpn_range_m = match um.primary_sku.as_str() {
-            s if s.contains("120MM") => 18_000.0,
-            s if s.contains("MK48") => 55_000.0,
-            s if s.contains("M31") => 92_000.0,
-            _ => 210_000.0,
-        };
-
-        let directive = if u.munition_rounds() >= 4 && dist_m <= wpn_range_m {
-            DoctrineDirective::FiresSalvo {
-                target_track_or_node_id: tgt.track_id,
-                munition_sku_id: um.primary_sku.clone(),
-                salvo_count: u.munition_rounds().min(6),
-                max_range_m: wpn_range_m as f32,
-            }
-        } else if u.pending_waypoint_count() == 0 {
-            let p = u.position();
-            DoctrineDirective::Maneuver {
-                waypoints: vec![CbmlGeoCoord {
-                    lat_deg: p.lat_deg + (tgt.estimated_pos.lat_deg - p.lat_deg) * 0.45,
-                    lon_deg: p.lon_deg + (tgt.estimated_pos.lon_deg - p.lon_deg) * 0.45,
-                    alt_m: p.alt_m,
-                }],
-                speed_limit_mps: um.max_speed_mps,
-                domain: um.domain.clone(),
-            }
-        } else {
-            continue;
-        };
-
-        let ctx = DoctrineOrderContext {
-            order_id: format!("AI-{ai_faction}-{}", meta.ai_seq),
-            issuer_id: format!("AI-CMD-{ai_faction}"),
-            faction_id: ai_faction,
-            target_unit_ids: vec![uid],
-            issued_tick: world.tick_index(),
-            c2_channel: "Satcom".to_string(),
-        };
-        meta.ai_seq = meta.ai_seq.saturating_add(1);
-        if let Ok(validated) = planner.plan_directive(&ctx, &directive) {
-            if world.apply_validated_order(&validated).is_ok() {
-                issued += 1;
-            }
+    for b in batches {
+        world.set_unit_tactical_task(b.entity_id, b.tactical_task);
+        for vo in &b.orders {
+            let _ = world.apply_validated_order(vo);
         }
     }
 }

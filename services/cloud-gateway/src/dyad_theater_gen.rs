@@ -107,7 +107,7 @@ pub fn generate_dyad_theater_from_snapshot(
     let mid = solver
         .direct_geodesic_point(cap_a, az_ab, half_m)
         .map_err(|e| ("GEODESY_ERR".to_string(), e.to_string()))?;
-    let stage_off_m = (dist_m * 0.28).clamp(40_000.0, 360_000.0);
+    let stage_off_m = (dist_m * 0.14).clamp(32_000.0, 115_000.0);
     let d_a = (half_m - stage_off_m).max(10_000.0);
     let d_b = (half_m + stage_off_m).min(dist_m.max(30_000.0));
 
