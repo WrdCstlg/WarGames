@@ -3,7 +3,9 @@ import type { ServiceBranchKindName, SessionPurposeKindName } from "@polemos/sch
 import { SESSION_PURPOSES, type CountryDetailRespDto } from "./coalitionApi.js";
 import type { BranchAutoLocks } from "./CommandSetupRail.js";
 import { DOCTRINE_PRESETS, SERVICE_BRANCH_CATALOG, type DoctrinePreset } from "./forceBranchCatalog.js";
+import { fmtHPlus } from "./staffBriefModel.js";
 import type { ForceShareMap } from "./StepForcesPanel.js";
+import { STEP_SECONDS } from "./wargameClient.js";
 
 export interface CommandBranchesAndParamsProps {
   readonly sideA: readonly string[];
@@ -35,6 +37,7 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
   const [forcesOpen, setForcesOpen] = useState(false);
   const [paramsOpen, setParamsOpen] = useState(false);
   const allBranchesAuto = Object.values(p.autoBranches).every(Boolean);
+  const windowEnd = fmtHPlus(p.horizonTicks * STEP_SECONDS);
 
   const branchStats = (bId: ServiceBranchKindName) => {
     const b = SERVICE_BRANCH_CATALOG.find((x) => x.id === bId)!;
@@ -92,7 +95,7 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
                 <option value="">Apply force doctrine preset...</option>
                 {DOCTRINE_PRESETS.map((dp) => <option key={dp.id} value={dp.id}>{dp.label}</option>)}
               </select>
-              <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenForcesModal}>20-class matrix...</button>
+              <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenForcesModal}>All 20 equipment classes...</button>
             </div>
             {SERVICE_BRANCH_CATALOG.map((b) => {
               const st = branchStats(b.id);
@@ -101,11 +104,11 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
                   <strong>{b.shortTitle}</strong>
                   <div className="wg-two-col">
                     <label className="wg-lbl">
-                      <span style={{ color: "#7dd3fc" }}>Side A: {Math.round(st.avgA * 100)}% ({st.uA.toLocaleString()})</span>
+                      <span className="wg-a">Side A: {Math.round(st.avgA * 100)}% of ready force ({st.uA.toLocaleString()} platforms)</span>
                       <input aria-label={`Side A ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgA} onChange={(e) => p.onSetBranchShare("A", b.id, Number(e.target.value))} />
                     </label>
                     <label className="wg-lbl">
-                      <span style={{ color: "#fca5a5" }}>Side B: {Math.round(st.avgB * 100)}% ({st.uB.toLocaleString()})</span>
+                      <span className="wg-b">Side B: {Math.round(st.avgB * 100)}% of ready force ({st.uB.toLocaleString()} platforms)</span>
                       <input aria-label={`Side B ${b.shortTitle} Share`} type="range" min={0} max={1} step={0.05} value={st.avgB} onChange={(e) => p.onSetBranchShare("B", b.id, Number(e.target.value))} />
                     </label>
                   </div>
@@ -129,39 +132,39 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
           </div>
         </div>
         <div className="wg-muted">
-          {p.horizonTicks} ticks, {p.mcRuns} Monte Carlo trials, seed <code className="wg-mono">{p.masterSeed}</code>{p.extendedUmbrella ? ", nuclear umbrella on" : ""}
+          Engagement window to {windowEnd}, {p.mcRuns} simulation runs, replication number <code className="wg-mono">{p.masterSeed}</code>{p.extendedUmbrella ? ", allies under a nuclear umbrella count as nuclear-backed" : ""}
         </div>
         {paramsOpen && (
           <div className="wg-disclosure-body">
             <div className="wg-two-col">
               <label className="wg-lbl">
-                <span>Horizon: <strong>{p.horizonTicks} ticks</strong></span>
-                <input aria-label="Campaign Unfold Horizon Ticks" type="range" min={6} max={30} step={2} value={p.horizonTicks} onChange={(e) => p.onHorizonTicksChange(Number(e.target.value))} />
+                <span>Engagement window: <strong>to {windowEnd}</strong> ({p.horizonTicks} steps of {STEP_SECONDS / 60} min)</span>
+                <input aria-label="Engagement window length" type="range" min={6} max={30} step={2} value={p.horizonTicks} onChange={(e) => p.onHorizonTicksChange(Number(e.target.value))} />
               </label>
               <label className="wg-lbl">
-                <span>Monte Carlo trials: <strong>{p.mcRuns}</strong></span>
-                <input aria-label="Monte Carlo Realizations" type="range" min={32} max={320} step={16} value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value))} />
+                <span>Simulation runs: <strong>{p.mcRuns}</strong> (more runs narrow the confidence range)</span>
+                <input aria-label="Number of simulation runs" type="range" min={32} max={320} step={16} value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value))} />
               </label>
             </div>
             <div className="wg-two-col">
               <label className="wg-lbl">
-                <span>Session purpose</span>
-                <select aria-label="Session Purpose" className="wg-select" value={p.purpose} onChange={(e) => p.onPurposeChange(e.target.value as SessionPurposeKindName)}>
+                <span>Purpose of the game</span>
+                <select aria-label="Purpose of the game" className="wg-select" value={p.purpose} onChange={(e) => p.onPurposeChange(e.target.value as SessionPurposeKindName)}>
                   {SESSION_PURPOSES.map((sp) => <option key={sp} value={sp}>{sp.replace(/([A-Z])/g, " $1").trim()}</option>)}
                 </select>
               </label>
               <label className="wg-lbl">
-                <span>Scenario seed</span>
-                <input aria-label="Master Seed" type="number" className="wg-select wg-mono" value={p.masterSeed} onChange={(e) => p.onMasterSeedChange(Number(e.target.value) || 1)} />
+                <span>Replication number (same number, same result)</span>
+                <input aria-label="Replication number" type="number" className="wg-select wg-mono" value={p.masterSeed} onChange={(e) => p.onMasterSeedChange(Number(e.target.value) || 1)} />
               </label>
             </div>
-            <label className="wg-chk" title="RAND RR-3144 existential deterrence threshold, decision D-019">
+            <label className="wg-chk">
               <input type="checkbox" checked={p.extendedUmbrella} onChange={(e) => p.onExtendedUmbrellaChange(e.target.checked)} />
-              <span>Extended nuclear deterrence umbrella</span>
+              <span>Treat allies under an extended nuclear umbrella as nuclear-backed</span>
             </label>
             {p.rationaleBullets.length > 0 && (
               <details className="wg-details">
-                <summary>Solver rationale ({p.rationaleBullets.length})</summary>
+                <summary>Why auto-select chose this ({p.rationaleBullets.length})</summary>
                 <ul className="wg-rationale-list">
                   {p.rationaleBullets.map((b, i) => <li key={i}>{b}</li>)}
                 </ul>

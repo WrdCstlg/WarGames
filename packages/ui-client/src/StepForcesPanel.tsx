@@ -205,7 +205,7 @@ export function StepForcesPanel(p: StepForcesProps): React.JSX.Element {
           </label>
           <label className="wg-chk">
             <input type="checkbox" checked={p.extendedUmbrella} onChange={(e) => p.onExtendedUmbrellaChange(e.target.checked)} />
-            <span>Enable Extended Nuclear Deterrence Umbrella (D-019 / RAND RR-3144; scoped to homeland states in periphery wars)</span>
+            <span>Treat allies under an extended nuclear umbrella as nuclear-backed (homeland states only in periphery wars)</span>
           </label>
           {p.validation && (
             <div className="wg-range-ok">

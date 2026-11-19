@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CountryProfileDto } from "@polemos/schemas";
 import type { AllianceHintDto } from "./coalitionApi.js";
 import { ALLIANCE_BLOC_PRESETS } from "./forceBranchCatalog.js";
@@ -60,7 +60,7 @@ export function computeRosterMessages(
     return p === "IndependentDeterrent" || p === "ExtendedUmbrella";
   };
   if (sideA.some(nuc) && sideB.some(nuc)) {
-    msgs.push({ level: "info", text: "Both sides include nuclear-backed states, so the escalation-risk model (RAND RR-3144) applies." });
+    msgs.push({ level: "info", text: "Both sides include nuclear-backed states, so the escalation rule applies: a side that loses past its existential threshold will not concede." });
   }
   return msgs.slice(0, 5);
 }
@@ -70,6 +70,10 @@ export function useDialogFocusTrap(
   onClose: () => void,
   containerRef: React.RefObject<HTMLElement | null>,
 ): void {
+  // Callers pass a fresh onClose every render. Holding it in a ref keeps the trap from re-arming on each
+  // live-simulation refresh, which used to pull focus out of whatever field the user was typing in (D-037).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return undefined;
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -85,7 +89,7 @@ export function useDialogFocusTrap(
     const first = getFocusable()[0] ?? root;
     first?.focus();
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") { ev.stopPropagation(); onClose(); return; }
+      if (ev.key === "Escape") { ev.stopPropagation(); closeRef.current(); return; }
       if (ev.key !== "Tab") return;
       const list = getFocusable();
       if (list.length === 0) return;
@@ -98,7 +102,7 @@ export function useDialogFocusTrap(
       globalThis.removeEventListener("keydown", onKey);
       prevFocus?.focus();
     };
-  }, [open, onClose, containerRef]);
+  }, [open, containerRef]);
 }
 
 export interface CountryComboboxProps {

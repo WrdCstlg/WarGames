@@ -443,3 +443,39 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .wg-kpi-num { font-size: 1.45rem; font-weight: 800; color: #f8fafc; line-height: 1.15; }
 .wg-res-loss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.42rem; }
 .wg-res-stat { background: rgba(7, 15, 24, 0.62); border: 1px solid rgba(90, 130, 170, 0.28); border-radius: 5px; padding: 0.36rem 0.48rem; display: flex; flex-direction: column; gap: 0.1rem; }
+
+/* Commander's summary, operational picture and reader's guide (D-036 / UX-T10..UX-T12) */
+.wg-a { color: #7dd3fc; }
+.wg-b { color: #fca5a5; }
+.wg-esc { background: #c084fc; height: 100%; }
+.wg-brief { border-radius: 7px; padding: 0.72rem 0.88rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.wg-brief-h { margin: 0; font-size: 1.04rem; font-weight: 700; color: #f4f8fc; }
+.wg-bluf { margin: 0; font-size: 1rem; line-height: 1.5; }
+.wg-verdict-mini { margin: 0; line-height: 1.45; }
+.wg-brief-dl { margin: 0; display: grid; grid-template-columns: minmax(150px, 215px) minmax(0, 1fr); gap: 0.34rem 0.85rem; font-size: 0.87rem; line-height: 1.45; }
+.wg-brief-dl dt { font-weight: 700; color: #dbeafe; }
+.wg-brief-dl dd { margin: 0; color: #e6eff8; }
+@media (max-width: 760px) { .wg-brief-dl { grid-template-columns: minmax(0, 1fr); } }
+.wg-guide { width: min(1000px, 96vw); }
+.wg-guide-p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cfe2f5; }
+.wg-tbl-wrap { overflow-x: auto; }
+.wg-tbl th[scope="row"] { background: none; color: #e6eff8; }
+.wg-tbl th.wg-a { color: #7dd3fc; }
+.wg-tbl th.wg-b { color: #fca5a5; }
+
+/* A printed or saved commander's summary: the results only, black on white. */
+@media print {
+  html, body, #root { overflow: visible; height: auto; background: #fff; }
+  .wg-app, .wg-studio-shell, .wg-cmd-grid, .wg-cmd-stage, .wg-results-board { display: block; height: auto; overflow: visible; background: #fff; }
+  .wg-topbar .wg-controls, .wg-toast, .wg-cmd-rail, .wg-launch-deck, .wg-no-print, .wg-modal-backdrop { display: none; }
+  .wg-topbar, .wg-results-board > *, .wg-brief, .wg-box, .wg-party-side, .wg-kpi-card, .wg-res-stat, .wg-tbl th, .wg-tbl td,
+  .wg-results-board :is(.wg-pill, .wg-tag) {
+    background: none; border-color: #999; box-shadow: none;
+  }
+  .wg-results-board > * { margin-bottom: 0.6rem; break-inside: avoid; }
+  .wg-topbar :is(strong, span), .wg-results-board :is(h2, h3, p, dt, dd, th, td, caption, span, strong, code, div),
+  .wg-results-board .wg-tbl th[scope="row"] { color: #000; }
+  .wg-glyph-a, .wg-glyph-b { border: 1px solid #000; background: none; }
+  .wg-bar-track { border: 1px solid #999; background: none; }
+  .wg-bar-fill { background: #555; }
+}

@@ -82,3 +82,28 @@ Following Gian Gentile et al. (*Four Problems on the Way to War* / pre-2022 forc
 - Shlapak, David A., and Michael W. Johnson (2016). *Reinforcing Deterrence on NATO's Eastern Flank: Wargaming the Defense of the Baltics*. RAND Corporation, `RR-1253-A`, `https://doi.org/10.7249/RR1253`.
 - Singer, J. David, Stuart Bremer, and John Stuckey (1972). "Capability Distribution, Uncertainty, and Major Power War, 1820-1965." In Bruce Russett (ed.), *Peace, War, and Numbers*, 19-48. Beverly Hills: Sage.
 - Tellis, Ashley J., Janice Bially, Christopher Layne, and Melissa McPherson (2000). *Measuring National Power in the Postindustrial Age*. RAND Corporation, `MR-1110-A`, `https://doi.org/10.7249/MR1110`.
+
+---
+
+## 8. Citation Check (2026-11-19, `D-036`)
+
+This section is an erratum. It does not rewrite Sections 1 to 7; it records what a check of the identifiers above found, so a reader does not cite them unchecked. Method: each RAND identifier was looked up on the publisher's catalogue page (`rand.org/pubs/...`) on 2026-11-19 through an automated page reader, and title, authors, year and report number were compared with the text above. Whether each work supports the use made of it here was **not** assessed.
+
+| Cited above as | Publisher's catalogue entry | Status |
+|---|---|---|
+| Dewar, *Assumption-Based Planning*, "RAND `MR-1750`" (Sections 1, 7) | `MR-1750-AF` is Bigelow and Davis (2003), *Implications for Model Validation of Multiresolution, Multiperspective Modeling (MRMPM) and Exploratory Analysis*. Dewar (2002), *Assumption-Based Planning* (Cambridge University Press) is RAND `CB-399`. | `VERIFIED` mismatch: number belongs to another work |
+| Mazarr et al. (2021), *Deterrence and Escalation Dynamics in Great-Power Conflict* or *Understanding Deterrence*, `RR-3144` (Sections 5, 7) | `RR-3144-A` is Mazarr, Beauchamp-Mustafaga, Heath and Eaton (2021), *What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait*. | `VERIFIED` mismatch: title is not this report's |
+| Gentile et al. (2023), *Four Problems on the Way to War* or *Analytical Lessons from Pre-Conflict Force Assessments*, `RR-A2031-1` (Sections 6, 7) | `RR-A2031-1` is Gentile, Jackson, Mueller, Barnett, Hvizda, Martin, Ochmanek, Reach and Wilson (2023), *Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications*. | `VERIFIED` mismatch: title is not this report's |
+| Davis (1995), `MR-638-OSD/A/AF` (Sections 1, 7) | `MR-638-AF/A/OSD`; catalogue title reads "3:1 Rules". | `VERIFIED` minor: suffix order |
+| Shlapak et al. (2009), `MG-888-SRF`, DOI `10.7249/MG888` (Section 7) | Title, year and number match; authors are Shlapak, Orletsky, Reid, Tanner and Wilson. The catalogue page shows no DOI. | `VERIFIED` match; DOI not confirmed |
+| Lempert, Popper and Bankes (2003), `MR-1626-RPC` | Matches. | `VERIFIED` |
+| Tellis, Bially, Layne and McPherson (2000), `MR-1110-A` | Matches. | `VERIFIED` |
+| Bartels (2020), `RGSD-437` | Matches; full title adds ": Towards a Social Scientific Approach". | `VERIFIED` |
+| Boston, Johnson, Beauchamp-Mustafaga and Crane (2018), `RR-2402` | Matches. | `VERIFIED` |
+| Shlapak and Johnson (2016), `RR-1253-A` | Matches. | `VERIFIED` |
+| Boulding (1962); Singer, Bremer and Stuckey (1972) | Not checked against the source. | `UNVERIFIED` |
+| Hughes salvo equations "calibrated per `MG-888-SRF`" (Section 4) | Not checked by this lookup. | `UNVERIFIED` |
+
+Related finding for `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md`: `TL-301-OSD` is Linick et al. (2020), *Hedgemony: A Game of Strategic Choices*. The model-game-model paradigm is the subject of `WR-1179`, Davis (2017), *Illustrating a Model-Game-Model Paradigm for Using Human Wargames in Analysis* (`VERIFIED`, same method).
+
+Two further claims came from an automated full-text scan that was not independently confirmed and are therefore `UNVERIFIED`: that `RR-3144-A` contains no "existential threat threshold" non-capitulation rule, and that `MG-888-SRF` contains no Hughes salvo model. Until someone reads those sources, treat the Section 5 threshold rule and the Section 4 salvo calibration as modelling assumptions of Polemos, not as findings of the cited reports. The same labels appear in engine strings (`crates/sim-analytics/src/deterrence_and_rdm.rs:278,294`) and in the exported after-action report; those were left unchanged and are listed for the owner's decision.

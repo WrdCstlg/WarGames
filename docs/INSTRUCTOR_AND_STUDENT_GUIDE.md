@@ -68,3 +68,27 @@ Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`TL-301` / `WR-1179`) 
 - **Conventional Forces Only (`NoWmdInvariant`):** Any attempt to submit nuclear, chemical, biological, or radiological munitions or `ICBM`/`SLBM`/`SSBN` platforms in Tier A JSON or C-BML orders will be rejected by Ring 1A (`HTTP 422 WMD_PROHIBITED`).
 - **Cite Every Override (`GWS-5`):** Any Tier A `ForceInventory` JSON override must supply valid `low <= value <= high`, `source_id`, `locator`, and ISO `retrieved_on` date.
 - **Respect Academic Licenses (`GWS-2`):** Never paste raw rows from COW, SIPRI, or IISS subscription exports into shared replication JSONs or public repositories.
+
+---
+
+## 5. Addendum: Command Center Labels Since `D-036` (2026-11-19)
+
+Sections 1 and 3 above were written for an earlier layout and still use its button names. They are left as written. The table maps those names to what the Command Center shows now. The in-app **Reader's guide** (header, top right) explains how to read the results, how each number is produced, the model's limits, and how to cite a run.
+
+| Earlier name in this guide | Current label |
+|---|---|
+| `WhiteCellAdjudicator`, `BlueCommand`, `RedCommand`, `GreenNeutral` | White Cell (control), Blue Cell (commands Side A), Red Cell (commands Side B), Green Cell (observer) |
+| `RUN CAMPAIGN + MC` | **Launch simulation** (plays the engagement on the map) or **Fast-forward to H+...** (runs the whole window and opens the commander's summary) |
+| Ticks, `T+0` | H-hour clock, for example `H+1:00`; one step is five minutes |
+| Monte Carlo trials, master seed | Simulation runs, replication number |
+| Victory probability `100.0%` | Run counts with a 95% confidence range, for example `140 of 140 runs (95% confidence 97% to 100%)` |
+| `BALANCE (UC-1)`, `COUNTRY OSINT`, `RFLEX & REPL` | **Data sources**, then the tabs Force balance, Country data, Adjudication and ledger |
+| Parameter Sensitivity Tornado (`UC-3`) | **Outcome detail and courses of action**, section "Sensitivity: which assumption moves the result most" |
+| Lempert `RDM` Regret Matrix | Same dialog, section "Course-of-action comparison for Side A" |
+| `EXPORT SEMINAR AAR (.MD, UC-4)` | **After-action report** |
+| `EXPORT REPLICATION PACKAGE (.JSON, UC-5)` | **Replication package** |
+| `VERIFY BIT-IDENTICAL REPLAY (SHA-256)` | **Verify reproducibility** (reports "Reproduced exactly" or "Did not reproduce") |
+| MC sweep CSV | **Results data (CSV)**: one fact per row with run counts and confidence ranges |
+| Classroom injects, Tier A builder, Tier L verifier | **Injects and own data** |
+
+For the Session 3 assignment, note two things the earlier text does not say. The course-of-action comparison ranks three stylised options for Side A only. And the citations in this guide and in `docs/ACADEMIC_METHODOLOGY.md` were checked on 2026-11-19; several do not match their sources (see Section 8 of that document), so cite from the source itself.

@@ -88,6 +88,43 @@ export interface CopUnitDto {
   readonly primary_sku: string;
   readonly secondary_sku: string;
   readonly pending_waypoints: number;
+  readonly tactical_task?: string;
+}
+
+/** Seconds of simulated time per campaign step (`coalition_engine.rs` uses the same 300 s step). */
+export const STEP_SECONDS = 300;
+
+export interface LiveBranchDto {
+  readonly branch: string;
+  readonly initial_hulls: number;
+  readonly surviving_hulls: number;
+  readonly lost_hulls: number;
+}
+
+/** One side of the observed playthrough (`D-035`). The gateway redacts the opposing side under fog of war. */
+export interface LiveSideDto {
+  readonly faction_id: number;
+  readonly initial_hulls: number;
+  readonly surviving_hulls: number;
+  readonly lost_hulls: number;
+  readonly loss_ratio: number;
+  readonly mean_readiness_pct: number;
+  readonly munition_remaining_ratio: number;
+  readonly flot_progress_km: number;
+  readonly active_doctrine: string;
+  readonly campaign_phase: string;
+  readonly nuclear_backed: boolean;
+  readonly existential_threshold: number;
+  readonly branches: readonly LiveBranchDto[];
+}
+
+export interface LiveOutcomeDto {
+  readonly sim_elapsed_seconds: number;
+  readonly side_a: LiveSideDto;
+  readonly side_b: LiveSideDto;
+  readonly escalation_shadow_index: number;
+  readonly existential_standoff_triggered: boolean;
+  readonly simulated_outcome_regime: string;
 }
 
 export interface CopTrackDto {
@@ -136,6 +173,8 @@ export interface CopResponseData {
   readonly recent_salvos: readonly SalvoVectorDto[];
   readonly own_losses: number;
   readonly confirmed_enemy_kills: number;
+  readonly sim_elapsed_seconds?: number;
+  readonly live_outcome?: LiveOutcomeDto;
 }
 
 export interface CatalogResponseData {

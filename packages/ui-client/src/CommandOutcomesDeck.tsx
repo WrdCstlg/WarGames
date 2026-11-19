@@ -6,10 +6,13 @@ import type {
   ResolvedTheaterPostureRespDto,
   ValidateCoalitionRespDto,
 } from "./coalitionApi.js";
+import { describeOdds, fmtHPlus, plainLabel, sideHidden } from "./staffBriefModel.js";
 import type { SessionRoleName } from "./wargameClient.js";
 
 export interface UnfoldTickSample {
   readonly tick: number;
+  /** Simulated seconds since H-hour, or null when the gateway does not report elapsed time. */
+  readonly elapsedS: number | null;
   readonly sideAHulls: number;
   readonly sideBHulls: number;
   readonly ownLosses: number;
@@ -33,6 +36,7 @@ export interface CommandOutcomesDeckProps {
   readonly onOpenOutcomesModal: () => void;
   readonly onOpenSourcesDrawer: () => void;
   readonly onOpenInjectsModal: () => void;
+  readonly onOpenGuide: () => void;
   readonly onExportAar: () => void;
   readonly onExportSweepCsv: () => void;
   readonly onExportRepPkg: () => void;
@@ -40,119 +44,89 @@ export interface CommandOutcomesDeckProps {
 }
 
 export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Element {
-  const sw = p.run?.sweep_report ?? null;
-  const det = sw?.deterrence_summary ?? null;
+  const det = p.run?.sweep_report.deterrence_summary ?? null;
   const s = p.summary;
   const latest = p.unfoldHistory[p.unfoldHistory.length - 1] ?? null;
-  const totalHulls = latest ? Math.max(1, latest.sideAHulls + latest.sideBHulls) : 1;
-  const sideARatioPct = latest ? Math.round((latest.sideAHulls / totalHulls) * 100) : 50;
+  const shareA = latest ? Math.round((latest.sideAHulls / Math.max(1, latest.sideAHulls + latest.sideBHulls)) * 100) : 50;
   const isCore = (p.run?.theater_posture ?? p.resolvedPosture?.posture ?? "CoreSecurityCompetition") === "CoreSecurityCompetition";
-  const bestRdm = sw?.rdm_regret_table ? [...sw.rdm_regret_table].sort((a, b) => a.max_regret - b.max_regret)[0] ?? null : null;
+  const white = p.role === "WhiteCellAdjudicator";
+  const sees = [white || p.role === "BlueCommand", white || p.role === "RedCommand"];
+  const odds: readonly (readonly [string, number, string])[] = s ? [
+    [`${s.inputs.nameA} advantage`, s.pA, "wg-ratio-a"],
+    ["Operational stalemate", s.pS, "wg-tri-s"],
+    [`${s.inputs.nameB} advantage`, s.pB, "wg-ratio-b"],
+    ["Nuclear-shadow standoff", s.pEsc, "wg-esc"],
+  ] : [];
+  const threshold = (backed: boolean, share: number): string =>
+    backed ? `nuclear-backed, existential threshold ${fmtPct(share)} losses` : "conventional only";
 
   return (
-    <aside className="wg-cmd-rail wg-cmd-intel" aria-label="Campaign outcome, victory odds, force losses, and telemetry">
+    <aside className="wg-cmd-rail wg-cmd-intel" aria-label="Bottom line, playthrough status, posture and exports">
       <section className="wg-box wg-outcome-hero-box" aria-labelledby="wg-cmd-mc">
         <div className="wg-sec-hdr">
-          <span id="wg-cmd-mc" className="wg-card-title">Victory odds &amp; outcome</span>
+          <span id="wg-cmd-mc" className="wg-card-title">Bottom line</span>
           {s && (
             <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onToggleResultsView}>
               {p.stageTab === "RESULTS" ? "Back to map" : "Open full results"}
             </button>
           )}
         </div>
-        {s && sw ? (
+        {s ? (
           <>
-            <div className={`wg-verdict-mini wg-verdict-${s.headlineTone}`}>
-              <strong>{s.headlineTitle}</strong>
-              <span>{s.powerRatioLabel} | {s.exchangeRatioLabel}</span>
-            </div>
-            <div className="wg-prob-rows">
-              <div className="wg-prob-row">
-                <div className="wg-kv"><span><strong style={{ color: "#7dd3fc" }}>Side A victory / advantage</strong></span><strong className="wg-mono">{fmtPct(s.sideAVictoryProb)}</strong></div>
-                <div className="wg-bar-track"><div className="wg-ratio-a" style={{ width: `${Math.round(s.sideAVictoryProb * 100)}%` }} /></div>
+            <p className={`wg-verdict-mini wg-verdict-${s.brief.tone}`}>{s.brief.bluf}</p>
+            {odds.map(([label, prob, cls]) => (
+              <div key={label} className="wg-prob-row">
+                <div className="wg-kv">
+                  <span>{label}</span>
+                  <strong className="wg-mono">{describeOdds(prob, s.runCount).runs} of {s.runCount} runs</strong>
+                </div>
+                <div className="wg-bar-track"><div className={cls} style={{ width: `${Math.round(prob * 100)}%` }} /></div>
               </div>
-              <div className="wg-prob-row">
-                <div className="wg-kv"><span>Operational stalemate</span><strong className="wg-mono">{fmtPct(s.stalemateProb)}</strong></div>
-                <div className="wg-bar-track"><div className="wg-tri-s" style={{ height: "100%", width: `${Math.round(s.stalemateProb * 100)}%` }} /></div>
-              </div>
-              <div className="wg-prob-row">
-                <div className="wg-kv"><span><strong style={{ color: "#fca5a5" }}>Side B victory / advantage</strong></span><strong className="wg-mono">{fmtPct(s.sideBVictoryProb)}</strong></div>
-                <div className="wg-bar-track"><div className="wg-ratio-b" style={{ width: `${Math.round(s.sideBVictoryProb * 100)}%` }} /></div>
-              </div>
-            </div>
-            <div className="wg-kv">
-              <span>Escalation standoff risk: <strong className="wg-mono" style={{ color: s.escalationStandoffProb >= 0.25 ? "#fde68a" : "#86efac" }}>{fmtPct(s.escalationStandoffProb)}</strong></span>
-              <button type="button" className="wg-btn-xs" onClick={p.onOpenOutcomesModal}>RDM &amp; tornado...</button>
-            </div>
-            {bestRdm && <div className="wg-muted">Recommended posture: <strong>{bestRdm.strategy_id.replace(/_/g, " ")}</strong> ({sw.run_count} Monte Carlo runs)</div>}
+            ))}
+            <button type="button" className="wg-btn-xs" onClick={p.onOpenOutcomesModal}>Outcome detail and courses of action</button>
           </>
         ) : (
           <div className="wg-muted">
-            Press <strong>Launch simulation</strong> or <strong>Fast-forward</strong> to see Side A vs Side B victory probabilities, stalemate odds, and escalation risk.
+            Press <strong>Launch simulation</strong> or <strong>Fast-forward</strong>. The bottom line, outcome odds and force losses appear here.
           </div>
         )}
       </section>
 
       <section className="wg-box" aria-labelledby="wg-unfold-hdr">
         <div className="wg-sec-hdr">
-          <span id="wg-unfold-hdr" className="wg-card-title">Force losses &amp; live attrition</span>
-          <span className="wg-clock wg-mono">{latest ? `Tick ${latest.tick}` : "Standby"}</span>
+          <span id="wg-unfold-hdr" className="wg-card-title">This playthrough</span>
+          <span className="wg-clock wg-mono">
+            {latest ? (latest.elapsedS !== null ? fmtHPlus(latest.elapsedS) : `Step ${latest.tick}`) : "Not started"}
+          </span>
         </div>
-        {s && (
-          <table className="wg-tbl">
-            <caption>Committed forces, expected median campaign losses, and surviving units</caption>
-            <thead>
-              <tr>
-                <th scope="col">Coalition</th>
-                <th scope="col">Committed</th>
-                <th scope="col">Est. loss (P50)</th>
-                <th scope="col">Surviving</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong style={{ color: "#7dd3fc" }}>Side A</strong></td>
-                <td className="wg-mono">{s.sideA.committedUnits.toLocaleString()}</td>
-                <td className="wg-mono wg-red">-{s.sideA.lossP50Units.toLocaleString()} ({fmtPct(s.sideA.lossP50Pct)})</td>
-                <td className="wg-mono">{s.sideA.survivingP50Units.toLocaleString()}</td>
-              </tr>
-              <tr>
-                <td><strong style={{ color: "#fca5a5" }}>Side B</strong></td>
-                <td className="wg-mono">{s.sideB.committedUnits.toLocaleString()}</td>
-                <td className="wg-mono wg-red">-{s.sideB.lossP50Units.toLocaleString()} ({fmtPct(s.sideB.lossP50Pct)})</td>
-                <td className="wg-mono">{s.sideB.survivingP50Units.toLocaleString()}</td>
-              </tr>
-            </tbody>
-          </table>
-        )}
         {latest ? (
           <>
             <div className="wg-kv">
-              <strong style={{ color: "#7dd3fc" }}>
-                Live Side A: {latest.sideAHulls}{s?.sideA.liveLostHulls !== null && s?.sideA.liveLostHulls !== undefined ? ` (-${s.sideA.liveLostHulls} lost)` : ""}
-              </strong>
-              {p.role === "WhiteCellAdjudicator" ? (
-                <strong style={{ color: "#fca5a5" }}>
-                  Live Side B: {latest.sideBHulls}{s?.sideB.liveLostHulls !== null && s?.sideB.liveLostHulls !== undefined ? ` (-${s.sideB.liveLostHulls} lost)` : ""}
-                </strong>
+              {[latest.sideAHulls, latest.sideBHulls].map((hulls, i) => (sees[i] ? (
+                <strong key={i} className={i ? "wg-b" : "wg-a"}>Side {i ? "B" : "A"}: {hulls.toLocaleString()} platforms</strong>
               ) : (
-                <span className="wg-muted">Fog-of-war ({p.role})</span>
-              )}
+                <span key={i} className="wg-muted">Side {i ? "B" : "A"} under fog of war</span>
+              )))}
             </div>
-            {p.role === "WhiteCellAdjudicator" && (
-              <div className="wg-ratio-bar" aria-label="Surviving Hull Force Balance">
-                <div className="wg-ratio-a" style={{ width: `${sideARatioPct}%` }} />
-                <div className="wg-ratio-b" style={{ width: `${100 - sideARatioPct}%` }} />
+            {white && (
+              <div className="wg-ratio-bar" role="img" aria-label={`Surviving platforms: Side A ${shareA}%, Side B ${100 - shareA}%`}>
+                <div className="wg-ratio-a" style={{ width: `${shareA}%` }} />
+                <div className="wg-ratio-b" style={{ width: `${100 - shareA}%` }} />
               </div>
             )}
             <div className="wg-metrics">
-              <span>Live hull losses: <strong className="wg-mono">{latest.ownLosses}</strong></span>
-              <span>Confirmed kills: <strong className="wg-mono">{latest.confirmedKills}</strong></span>
+              <span>Platforms lost: <strong className="wg-mono">{latest.ownLosses.toLocaleString()}</strong></span>
+              <span title="Counted over the 48 most recent engagements">Recent kills: <strong className="wg-mono">{latest.confirmedKills.toLocaleString()}</strong></span>
               <span>Readiness: <strong className="wg-mono">{latest.meanReadiness.toFixed(0)}%</strong></span>
             </div>
+            {s?.live && [s.live.side_a, s.live.side_b].map((sd, i) => !sideHidden(sd) && (
+              <div key={sd.faction_id} className="wg-muted">
+                <strong className={i ? "wg-b" : "wg-a"}>Side {i ? "B" : "A"}:</strong> {plainLabel(sd.active_doctrine)}; {plainLabel(sd.campaign_phase)}
+              </div>
+            ))}
           </>
         ) : (
-          !s && <div className="wg-muted">Expected platform casualties (by branch and country) and live combat hull losses appear here upon launch.</div>
+          <div className="wg-muted">Platform losses, readiness and each side's doctrine appear here once the simulation is running.</div>
         )}
       </section>
 
@@ -160,8 +134,8 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
         className={`${isCore ? "wg-posture-mini wg-posture-core" : "wg-posture-mini wg-posture-periph"}${p.rosterIncomplete ? " wg-dimmed" : ""}`}
         aria-label="Theater posture and nuclear deterrence thresholds"
       >
-        <div className="wg-sec-hdr" style={{ marginBottom: 2 }}>
-          <span className="wg-card-title">Theater posture &amp; deterrence</span>
+        <div className="wg-sec-hdr">
+          <span className="wg-card-title">Theater posture and deterrence</span>
           <span className={isCore ? "wg-badge-core" : "wg-badge-periph"}>{isCore ? "Core region" : "Periphery"}</span>
         </div>
         <div className="wg-muted">
@@ -170,27 +144,28 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
             : (p.run?.posture_rationale ?? p.resolvedPosture?.rationale ?? "Resolving theater posture...")}
         </div>
         {det && (
-          <div className="wg-metrics">
-            <span>Side A threshold: {det.side_a_nuclear_backed ? `Nuclear (${fmtPct(det.side_a_existential_threshold)})` : "Conventional"}</span>
-            <span>Side B threshold: {det.side_b_nuclear_backed ? `Nuclear (${fmtPct(det.side_b_existential_threshold)})` : "Conventional"}</span>
-          </div>
+          <>
+            <div>Side A: {threshold(det.side_a_nuclear_backed, det.side_a_existential_threshold)}</div>
+            <div>Side B: {threshold(det.side_b_nuclear_backed, det.side_b_existential_threshold)}</div>
+          </>
         )}
       </section>
 
-      <section className="wg-box" aria-label="Sources, seminar injects, and replication">
+      <section className="wg-box" aria-label="Data sources, injects and exports">
         <div className="wg-sec-hdr">
-          <span className="wg-card-title">Sources, injects &amp; exports</span>
-          {p.validation && <span className="wg-pill-ok">{p.validation.total_allocated_units} ready units</span>}
+          <span className="wg-card-title">Data, injects and exports</span>
+          {p.validation && <span className="wg-pill-ok">{p.validation.total_allocated_units.toLocaleString()} platforms accounted for</span>}
         </div>
-        <div className="wg-btn-strip" style={{ marginTop: 0 }}>
-          <button type="button" className="wg-btn-xs" disabled={p.busy || p.rosterIncomplete} onClick={p.onValidate}>Check force conservation</button>
-          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenSourcesDrawer}>16 OSINT sources</button>
-          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenInjectsModal}>Seminar injects &amp; CSV</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportAar}>AAR (.md)</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportSweepCsv}>Sweep (.csv)</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportRepPkg}>Replication (.json)</button>
+        <div className="wg-btn-strip">
+          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenGuide}>Reader's guide</button>
+          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenSourcesDrawer}>Data sources</button>
+          <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onOpenInjectsModal}>Injects and own data</button>
+          <button type="button" className="wg-btn-xs" disabled={p.busy || p.rosterIncomplete} onClick={p.onValidate}>Check force accounting</button>
+          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportAar}>After-action report</button>
+          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportSweepCsv}>Results data (CSV)</button>
+          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportRepPkg}>Replication package</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onVerifyReplay}>
-            {p.repVerify ? (p.repVerify.bit_identical ? "Replay: bit-exact" : "Replay: diff") : "Verify replay"}
+            {p.repVerify ? (p.repVerify.bit_identical ? "Reproduced exactly" : "Did not reproduce") : "Verify reproducibility"}
           </button>
         </div>
       </section>

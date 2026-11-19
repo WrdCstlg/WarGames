@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 14: Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center",
-  "active_task": "UX-T07",
-  "resumption_checkpoint": "Completed UX-T01 (054cef7 BP) and UX-T02..UX-T07 (D-033 BC): Who is fighting? party picker, SG-1..SG-9 safeguards, Offline Atlas default + content-verified Esri tiles, map unit clustering, session standby isolation, readable sans typography, and WCAG 2.1 AA focus/toggle compliance.",
-  "updated_at": "2026-11-14T14:20:00-05:00",
+  "active_phase": "Phase 17: Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition & Reader's Guide (D-036)",
+  "active_task": "UX-T13",
+  "resumption_checkpoint": "UX-T10..UX-T12 (D-036 BC) implemented in packages/ui-client only: commander's summary (BLUF) with print and copy, H+hh:mm clock from sim_elapsed_seconds, live step aligned to the 300 s engine step, run-frequency odds with 95% Wilson ranges, observed per-branch losses and doctrine/phase/FLOT/readiness/munitions from live_outcome, static public/reader-guide.json, plain-language labels, results CSV with run metadata. UX-T13 gates all exit 0 on 2026-11-19 (P-9 1..7, 80 Rust tests, RATCHET PASS, 16 staff-brief checks) and D-037 fixed the dialog focus trap. Committed to local main on the owner's instruction (D-038) as two commits in dependency order: Phase 16 (D-035) first, then Phase 17 (D-036, D-037). Nothing was pushed. Note: Phase 16 was built by another session and has no task or milestone rows here, no progress checkpoint and no validation ledger; none were written on its behalf. Open for the owner: AGENTS.md P-10 and P-12 lines, the D-036 and D-037 design choices (including the 300 s live step), and engine citation strings (OBS-17-4).",
+  "updated_at": "2026-11-19T15:55:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -376,6 +376,34 @@
       "title": "BC Top-of-Rail Victory/Losses Cards & Center-Stage CampaignResultsBoard (Branch & Per-Country Losses)",
       "status": "DONE",
       "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T10",
+      "phase": "Phase 17",
+      "title": "BC Truthful H-Hour Time Base, 300 s Live Step, Platform Counts, Run-Frequency Odds & Observed Branch Losses",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T11",
+      "phase": "Phase 17",
+      "title": "BC Commander's Summary (BLUF, Print, Copy) & Operational Picture (Doctrine, Phase, FLOT, Readiness, Munitions, Tasks)",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T12",
+      "phase": "Phase 17",
+      "title": "BC Static Reader's Guide, Plain-Language Labels, Checked Citation List & Research Results CSV",
+      "status": "DONE",
+      "commit_sha": "HEAD"
+    },
+    {
+      "id": "UX-T13",
+      "phase": "Phase 17",
+      "title": "P-9 Gates, staffBriefModel Harness with Mutation Proof, Dialog Focus Fix (D-037) & Governance Lock",
+      "status": "DONE",
+      "commit_sha": "HEAD"
     }
   ],
   "milestones": [
@@ -394,7 +422,8 @@
     { "phase": "Phase 12", "title": "Unified Executive Command Center Dashboard, Live T+0 Unfolding & Coherent Multi-Axis Auto-Select", "status": "DONE" },
     { "phase": "Phase 13", "title": "Multi-Domain 12-Basemap Cartography Suite, Global Natural Earth Vector Atlas & Strategic GIS Overlays", "status": "DONE" },
     { "phase": "Phase 14", "title": "Parties Picker, Auto-Select Safeguards (SG-1..SG-9), Watermark-Free Cartography & Accessible Command Center", "status": "DONE" },
-    { "phase": "Phase 15", "title": "Explicit Conventional Victory Odds, Branch/Country Force Losses & Center-Stage Campaign Results Board", "status": "DONE" }
+    { "phase": "Phase 15", "title": "Explicit Conventional Victory Odds, Branch/Country Force Losses & Center-Stage Campaign Results Board", "status": "DONE" },
+    { "phase": "Phase 17", "title": "Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition, Reader's Guide & Plain-Language Command Center", "status": "DONE" }
   ],
   "personas": [
     {

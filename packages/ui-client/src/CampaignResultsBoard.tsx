@@ -1,53 +1,52 @@
 import React from "react";
 import type { CoalitionRunRecordDto } from "./coalitionApi.js";
 import { fmtPct, type CampaignResultsSummary, type SideLossSummary } from "./campaignResultsModel.js";
+import { ForceStatePanel } from "./ForceStatePanel.js";
+import { StaffBriefPanel } from "./StaffBriefPanel.js";
+import { describeOdds, factorName, fmtHPlus, shareOf, sideHidden } from "./staffBriefModel.js";
+import type { LiveSideDto } from "./wargameClient.js";
 
 export interface CampaignResultsBoardProps {
   readonly run: CoalitionRunRecordDto | null;
   readonly summary: CampaignResultsSummary | null;
-  readonly currentTick: number;
-  readonly confirmedKills: number;
   readonly onSwitchToMap: () => void;
   readonly onOpenRdmModal: () => void;
   readonly onExportAar: () => void;
+  readonly onOpenGuide: () => void;
+  readonly onToast: (msg: string) => void;
 }
 
-function renderSideLossCard(side: "A" | "B", s: SideLossSummary): React.JSX.Element {
-  const survPct = Math.max(0, 1 - s.lossP50Pct);
+/** Statistical estimate beside the observed playthrough, so the reader never mistakes one for the other. */
+function sideLossCard(
+  side: "A" | "B", s: SideLossSummary, runs: number, live: LiveSideDto | null, clock: string,
+): React.JSX.Element {
+  const platforms = (share: number): string => `${Math.round(s.committed * share).toLocaleString()} (${fmtPct(share)})`;
   return (
     <div className={side === "A" ? "wg-party-side wg-party-side-a" : "wg-party-side wg-party-side-b"}>
       <div className="wg-party-side-hdr">
         <div className="wg-controls">
           <span className={side === "A" ? "wg-glyph-a" : "wg-glyph-b"} aria-hidden="true">{side}</span>
-          <strong>{s.sideLabel}</strong>
+          <strong>{s.label}</strong>
         </div>
-        <span className="wg-pill wg-mono">{s.committedUnits.toLocaleString()} committed units</span>
+        <span className="wg-pill wg-mono">{s.committed.toLocaleString()} platforms committed</span>
       </div>
       <div className="wg-res-loss-grid">
         <div className="wg-res-stat">
-          <span className="wg-muted">Expected losses (median P50)</span>
-          <strong className="wg-red wg-mono">-{s.lossP50Units.toLocaleString()} units ({fmtPct(s.lossP50Pct)})</strong>
+          <span className="wg-muted">Most likely loss, estimated from {runs} runs</span>
+          <strong className="wg-mono">{platforms(s.q[1])}</strong>
+          <span className="wg-muted">Favourable case {platforms(s.q[0])}, severe case {platforms(s.q[2])}</span>
         </div>
         <div className="wg-res-stat">
-          <span className="wg-muted">Expected surviving force</span>
-          <strong style={{ color: "#86efac" }} className="wg-mono">{s.survivingP50Units.toLocaleString()} units ({fmtPct(survPct)})</strong>
+          <span className="wg-muted">Lost in this playthrough{clock && ` to ${clock}`}</span>
+          {live && !sideHidden(live) ? (
+            <>
+              <strong className="wg-mono">{live.lost_hulls.toLocaleString()} ({shareOf(live.lost_hulls, live.initial_hulls)})</strong>
+              <span className="wg-muted">{live.surviving_hulls.toLocaleString()} platforms remain</span>
+            </>
+          ) : (
+            <strong>{live ? "Hidden by fog of war" : "Not reported"}</strong>
+          )}
         </div>
-      </div>
-      <div className="wg-bar-track" aria-label={`${s.sideLabel} surviving vs lost share`}>
-        <div className={side === "A" ? "wg-ratio-a" : "wg-ratio-b"} style={{ width: `${Math.round(survPct * 100)}%` }} />
-      </div>
-      <div className="wg-kv">
-        <span className="wg-muted">
-          Loss range (best P10 to severe P90): <strong className="wg-mono">{s.lossP10Units.toLocaleString()} ({fmtPct(s.lossP10Pct)})</strong> to{" "}
-          <strong className="wg-mono">{s.lossP90Units.toLocaleString()} ({fmtPct(s.lossP90Pct)})</strong>
-        </span>
-        {s.liveInitialHulls !== null && s.liveLostHulls !== null && s.liveSurvivingHulls !== null ? (
-          <span className="wg-tag wg-mono">
-            Live hulls: {s.liveSurvivingHulls}/{s.liveInitialHulls} (-{s.liveLostHulls} lost)
-          </span>
-        ) : (
-          <span className="wg-muted">Live enemy hulls hidden by fog-of-war</span>
-        )}
       </div>
     </div>
   );
@@ -58,7 +57,7 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
     return (
       <div className="wg-results-board">
         <div className="wg-box wg-empty">
-          Press <strong>Launch simulation</strong> or <strong>Fast-forward</strong> above to compute victory probabilities, expected platform losses, branch attrition, and per-country casualty exposure.
+          Press <strong>Launch simulation</strong> or <strong>Fast-forward</strong> above to produce the commander's summary, outcome odds and force losses.
         </div>
       </div>
     );
@@ -66,120 +65,77 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
 
   const { summary: s, run } = p;
   const sw = run.sweep_report;
-  const bestRdm = [...sw.rdm_regret_table].sort((a, b) => a.max_regret - b.max_regret)[0] ?? null;
-  const wA = Math.max(0, Math.round(s.sideAVictoryProb * 100));
-  const wS = Math.max(0, Math.round(s.stalemateProb * 100));
-  const wB = Math.max(0, 100 - wA - wS);
+  const n = s.runCount;
+  const clock = s.live ? fmtHPlus(s.live.sim_elapsed_seconds) : "";
+  const cards = [
+    { label: `${s.inputs.nameA} conventional advantage`, prob: s.pA, cls: " wg-kpi-blue" },
+    { label: "Operational stalemate", prob: s.pS, cls: " wg-kpi-amber" },
+    { label: `${s.inputs.nameB} conventional advantage`, prob: s.pB, cls: " wg-kpi-red" },
+    { label: "Ends in nuclear-shadow standoff", prob: s.pEsc, cls: "" },
+  ];
 
   return (
-    <div className="wg-results-board" role="region" aria-label="Campaign outcome, possibility of victory, and force losses">
-      <div className={`wg-verdict-banner wg-verdict-${s.headlineTone}`}>
-        <div className="wg-sec-hdr">
-          <strong className="wg-verdict-title">{s.headlineTitle}</strong>
-          <div className="wg-controls">
-            <span className="wg-tag">{s.powerRatioLabel}</span>
-            <span className="wg-tag">{s.exchangeRatioLabel}</span>
-            <button type="button" className="wg-btn-xs" onClick={p.onOpenRdmModal}>Full RDM &amp; tornado...</button>
-            <button type="button" className="wg-btn-xs" onClick={p.onExportAar}>Download AAR (.md)</button>
-            <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onSwitchToMap}>View operational map</button>
-          </div>
-        </div>
-        <p className="wg-verdict-sub">{s.headlineSubtitle}</p>
-        <div className="wg-tri-bar" aria-label="Conventional outcome probability split">
-          {wA > 0 && <div className="wg-tri-a" style={{ width: `${wA}%` }} title={`Side A victory: ${fmtPct(s.sideAVictoryProb)}`} />}
-          {wS > 0 && <div className="wg-tri-s" style={{ width: `${wS}%` }} title={`Stalemate: ${fmtPct(s.stalemateProb)}`} />}
-          {wB > 0 && <div className="wg-tri-b" style={{ width: `${wB}%` }} title={`Side B victory: ${fmtPct(s.sideBVictoryProb)}`} />}
-        </div>
+    <div className="wg-results-board" role="region" aria-label="Campaign results">
+      <div className="wg-controls wg-no-print">
+        <button type="button" className="wg-btn-xs wg-chip-on" onClick={p.onSwitchToMap}>View operational map</button>
+        <button type="button" className="wg-btn-xs" onClick={p.onOpenRdmModal}>Outcome detail and courses of action</button>
+        <button type="button" className="wg-btn-xs" onClick={p.onExportAar}>After-action report</button>
       </div>
 
-      <div className="wg-kpi-grid">
-        <div className="wg-kpi-card wg-kpi-blue">
-          <span className="wg-muted">Side A possibility of victory</span>
-          <strong className="wg-kpi-num wg-mono">{fmtPct(s.sideAVictoryProb)}</strong>
-          <span className="wg-muted">Conventional advantage across {sw.run_count} runs</span>
-        </div>
-        <div className="wg-kpi-card wg-kpi-amber">
-          <span className="wg-muted">Operational stalemate</span>
-          <strong className="wg-kpi-num wg-mono">{fmtPct(s.stalemateProb)}</strong>
-          <span className="wg-muted">Mutual denial / contested front</span>
-        </div>
-        <div className="wg-kpi-card wg-kpi-red">
-          <span className="wg-muted">Side B possibility of victory</span>
-          <strong className="wg-kpi-num wg-mono">{fmtPct(s.sideBVictoryProb)}</strong>
-          <span className="wg-muted">Conventional advantage across {sw.run_count} runs</span>
-        </div>
-        <div className="wg-kpi-card">
-          <span className="wg-muted">Nuclear escalation standoff risk</span>
-          <strong className="wg-kpi-num wg-mono" style={{ color: s.escalationStandoffProb >= 0.25 ? "#fde68a" : "#86efac" }}>
-            {fmtPct(s.escalationStandoffProb)}
-          </strong>
-          <span className="wg-muted">Shadow index P90: {sw.deterrence_summary.p90_escalation_shadow_index.toFixed(2)} (Tick {p.currentTick}, {p.confirmedKills} live kills)</span>
-        </div>
-      </div>
+      <StaffBriefPanel title={s.title} brief={s.brief} onToast={p.onToast} onOpenGuide={p.onOpenGuide} />
 
-      <div className="wg-two-col">
-        {renderSideLossCard("A", s.sideA)}
-        {renderSideLossCard("B", s.sideB)}
-      </div>
-
-      <section className="wg-box">
-        <div className="wg-sec-hdr">
-          <span className="wg-card-title">Expected losses &amp; surviving forces by military branch (median P50)</span>
-          <span className="wg-muted">Ground, Air, Naval &amp; Air Defense/Strike</span>
+      <section className="wg-box" aria-labelledby="wg-odds-h">
+        <span id="wg-odds-h" className="wg-card-title">How often each outcome occurred in {n} simulation runs</span>
+        <div className="wg-kpi-grid">
+          {cards.map((c) => {
+            const o = describeOdds(c.prob, n);
+            return (
+              <div key={c.label} className={`wg-kpi-card${c.cls}`}>
+                <span className="wg-muted">{c.label}</span>
+                <strong className="wg-kpi-num wg-mono">{o.runs} of {n}</strong>
+                <span className="wg-muted">95% confidence {fmtPct(o.lo)} to {fmtPct(o.hi)}</span>
+              </div>
+            );
+          })}
         </div>
-        <table className="wg-tbl">
-          <caption>Committed units, expected median campaign losses, and surviving forces across service branches</caption>
-          <thead>
-            <tr>
-              <th scope="col">Military branch</th>
-              <th scope="col">Side A committed</th>
-              <th scope="col">Side A losses</th>
-              <th scope="col">Side A surviving</th>
-              <th scope="col">Side B committed</th>
-              <th scope="col">Side B losses</th>
-              <th scope="col">Side B surviving</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.branchRows.map((r) => (
-              <tr key={r.branchId}>
-                <td><strong>{r.title}</strong></td>
-                <td className="wg-mono">{r.committedA.toLocaleString()}</td>
-                <td className="wg-mono wg-red">-{r.expectedLostA.toLocaleString()}</td>
-                <td className="wg-mono">{r.survivingA.toLocaleString()}</td>
-                <td className="wg-mono">{r.committedB.toLocaleString()}</td>
-                <td className="wg-mono wg-red">-{r.expectedLostB.toLocaleString()}</td>
-                <td className="wg-mono">{r.survivingB.toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p className="wg-guide-p">
+          The first three are the conventional result and add up to all runs. Standoff runs are counted among them: in those
+          runs a nuclear-backed side lost more than its existential threshold, so it would not accept the conventional result.
+        </p>
       </section>
 
       <div className="wg-two-col">
+        {sideLossCard("A", s.sideA, n, s.live?.side_a ?? null, clock)}
+        {sideLossCard("B", s.sideB, n, s.live?.side_b ?? null, clock)}
+      </div>
+
+      {s.live && <ForceStatePanel live={s.live} nameA={s.inputs.nameA} nameB={s.inputs.nameB} runCount={n} />}
+
+      <div className="wg-two-col">
         <section className="wg-box">
-          <span className="wg-card-title">Coalition country commitments &amp; expected losses</span>
+          <span className="wg-card-title">Coalition contributions</span>
           <table className="wg-tbl">
-            <caption>Per-country committed units, Boulding distance efficiency, and median expected platform losses</caption>
+            <caption>
+              Share of loss is each country's portion of its side's most likely loss, in proportion to platforms committed. The
+              model does not resolve losses by country. Reach is the combat power kept at this distance from home.
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Country</th>
                 <th scope="col">Side</th>
-                <th scope="col">LSG</th>
-                <th scope="col">Committed</th>
-                <th scope="col">Est. losses</th>
-                <th scope="col">Surviving</th>
+                <th scope="col">Reach</th>
+                <th scope="col">Platforms committed</th>
+                <th scope="col">Share of loss</th>
               </tr>
             </thead>
             <tbody>
-              {s.countryRows.slice(0, 12).map((c) => (
+              {s.countryRows.map((c) => (
                 <tr key={`${c.side}-${c.iso3}`}>
-                  <td><strong>{c.name}</strong> <code className="wg-mono">{c.iso3}</code></td>
-                  <td>{c.side === "A" ? "Side A" : "Side B"}</td>
-                  <td className="wg-mono">{(c.lsg * 100).toFixed(0)}%</td>
-                  <td className="wg-mono">{c.committedUnits.toLocaleString()}</td>
-                  <td className="wg-mono wg-red">-{c.expectedLostP50.toLocaleString()} ({fmtPct(c.lossPctP50)})</td>
-                  <td className="wg-mono">{c.survivingP50.toLocaleString()}</td>
+                  <th scope="row">{c.name} <code>{c.iso3}</code></th>
+                  <td>{c.side}</td>
+                  <td className="wg-mono">{fmtPct(c.lsg)}</td>
+                  <td className="wg-mono">{c.committed.toLocaleString()}</td>
+                  <td className="wg-mono">{c.lostMid.toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -187,24 +143,24 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
         </section>
 
         <section className="wg-box">
-          <div className="wg-sec-hdr">
-            <span className="wg-card-title">Key victory drivers &amp; recommended strategy</span>
-            {bestRdm && <span className="wg-pill-ok">Best posture: {bestRdm.strategy_id.replace(/_/g, " ")}</span>}
-          </div>
+          <span className="wg-card-title">What drives the result</span>
           <table className="wg-tbl">
-            <caption>Sensitivity parameters ranked by how strongly they swing campaign advantage</caption>
+            <caption>
+              Each row moves one assumption across its cited range with the rest held at their most likely value. Swing is
+              measured on the balance of combat power, a scale from -100 (all Side B) to +100 (all Side A).
+            </caption>
             <thead>
               <tr>
-                <th scope="col">Factor</th>
-                <th scope="col">Advantage swing</th>
-                <th scope="col">Impact</th>
+                <th scope="col">Assumption</th>
+                <th scope="col">Swing</th>
+                <th scope="col">Relative size</th>
               </tr>
             </thead>
             <tbody>
-              {sw.tornado_bars.slice(0, 5).map((t) => (
+              {sw.tornado_bars.map((t) => (
                 <tr key={t.parameter_name}>
-                  <td>{t.parameter_name}</td>
-                  <td className="wg-mono"><strong>{(t.swing_magnitude * 100).toFixed(1)} pts</strong></td>
+                  <th scope="row">{factorName(t.parameter_name)}</th>
+                  <td className="wg-mono">{Math.round(t.swing_magnitude * 100)} points</td>
                   <td>
                     <div className="wg-bar-track">
                       <div className="wg-bar-fill" style={{ width: `${Math.min(100, Math.round(t.swing_magnitude * 140))}%` }} />
@@ -214,7 +170,9 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
               ))}
             </tbody>
           </table>
-          <div className="wg-muted">{sw.exploratory_notice}</div>
+          <p className="wg-guide-p">
+            Exploratory analysis: these results show what follows from cited open-source assumptions. They are not a prediction.
+          </p>
         </section>
       </div>
     </div>

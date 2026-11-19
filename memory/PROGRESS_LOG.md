@@ -255,3 +255,46 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 ### 2. Phase 15 Deliverables (`UX-T08`..`UX-T09`)
 - **Unmasked Conventional Victory Probabilities & `WhiteCellAdjudicator` Hull Losses (`UX-T08`):** Added `classify_conventional_outcome`, `conventional_outcome_probabilities` (summing to `1.0` across `SideAConventionalAdvantage`, `OperationalStalemate`, and `SideBConventionalAdvantage`), `side_a_combat_power_mode`, and `side_b_combat_power_mode` in `crates/sim-analytics/src/deterrence_and_rdm.rs` while keeping `D-019` `regime_probabilities` intact (`R-MUTATION-PROOF`: `phase15_results_and_losses` failed with `Exit 1` when emptied, passed with `Exit 0` when restored); fixed `own_losses` in `services/cloud-gateway/src/wargame_api.rs` to aggregate `truth_units` for `WhiteCellAdjudicator` while preserving `SL-13` redaction for `BlueCommand` / `RedCommand`; and enriched `coalition_aar.rs`.
 - **Top-of-Rail Victory/Losses Cards & Center-Stage `CampaignResultsBoard` (`UX-T09`):** Authored `campaignResultsModel.ts` and `CampaignResultsBoard.tsx`, promoted `Victory odds & outcome` and `Force losses & live attrition` to the top of `CommandOutcomesDeck.tsx`, and added the `[Operational map | Results & losses]` view switcher in `CommandLaunchAndMapDeck.tsx` (auto-opening `Results & losses` on `Fast-forward` and displaying 4 KPI cards, 3-way victory split bar, `P10..P90` platform & `%` losses + live hulls, 4-branch `Ground / Air / Naval / Air Defense` loss breakdown, per-country commitment/LSG/loss table, and sensitivity/regret panels), passing all `P-9` gates and tightening `workspace_test_pass_floor` monotonically `75 -> 76`.
+
+
+---
+
+## Checkpoint: 2026-11-19T13:30:00-05:00 (Phase 17 Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition & Reader's Guide -- `D-036`, `D-037`; implemented and gated, NOT committed)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Backed up `AGENTS.md`, `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md`, `docs/ARCHITECTURE.md`, `docs/VALIDATION_LEDGER.md`, `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md`, `.polemos-ops/state.json`, and `.quality/thresholds.json` to `~/.claude/backups/WarGames-*.2026-11-19T10-04-32.bak` with verified SHA-256 parity before any edit, then appended `D-036` and `D-037` to `memory/DECISION_LOG.md`.
+- `AGENTS.md` and `.quality/thresholds.json` were not changed. The `P-10` and `P-12` lines for this phase are proposed to the owner, not applied.
+
+### 2. Phase 17 Deliverables (`UX-T10`..`UX-T13`, `packages/ui-client` only)
+- **Truthful time base and result semantics (`UX-T10`):** `H+hh:mm` clock from the gateway's `sim_elapsed_seconds`; live step aligned to the `300 s` engine step (live play and fast-forward now end in the same state: `H+1:00`, Side A `658` and Side B `1,051` platforms lost on the Baltic default); equipment counts called platforms; outcome odds as run counts with 95% Wilson ranges; statistical estimate and playthrough labelled as different things; pro-rata branch table replaced by the engine's observed per-branch losses; country table labelled as a proportional split.
+- **Commander's summary and operational picture (`UX-T11`):** `staffBriefModel.ts`, `StaffBriefPanel.tsx`, `ForceStatePanel.tsx`; BLUF, most likely and most dangerous outcome, correlation of forces, expected and observed losses, drivers, most robust Side A course of action, confidence and limits, reference line; print stylesheet and copy as text; doctrine, phase, forward line, readiness, munitions and per-formation task surfaced from `D-035` fields.
+- **Reader's guide, plain language and research export (`UX-T12`):** static `public/reader-guide.json` (7 sections, 65 entries, 0 B of script) with `ReaderGuideDialog.tsx`; plain or military wording in the header, run settings, map bar, detail tables, data-sources drawer and injects dialog; three export buttons wired to nothing removed from the drawer; `resultsCsv.ts` results export with run metadata, run counts and ranges.
+- **Citation check:** 13 RAND identifiers checked against the publisher's catalogue on 2026-11-19; `RR-3144`, `RR-A2031-1` and `MR-1750` carry titles or authors that are not theirs. Client-owned text no longer attributes the threshold rule to `RR-3144`; `docs/ACADEMIC_METHODOLOGY.md` gained an erratum (Section 8); engine strings were left unchanged for the owner's decision.
+- **Dialog focus fix (`D-037`):** `useDialogFocusTrap` no longer re-arms on each live refresh.
+
+### 3. Gates (`UX-T13`)
+- `P-9` 1 to 7 exit `0` on the working tree, which includes the uncommitted `D-035` work: `pnpm lint:boundaries`, `pnpm -r typecheck`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo check ... --target wasm32-unknown-unknown`, `cargo test --workspace` (`80` passed), `node tools/check-ratchets.mjs` (`View files_over_N = 0`, `ui_initial_js_bytes = 232,634 / 250,000`, `ui_total_js_bytes <= 400,000`, `em_dash_tracked_files = 0`).
+- `node tools/test-staff-brief.mjs`: `16` Given/When/Then checks pass; `R-MUTATION-PROOF` with three planted faults (clock divisor, majority-escalation sentence, escalation tone), each failing with exit `1` and passing after restore. The first run of the demo exposed a loose BLUF assertion, which was tightened.
+- No workspace test floor change: no Rust test was added.
+
+### 4. Open items for the owner
+- Commit order: `D-036` depends on `D-035` (see `D-037` item 2). Nothing was committed because the tree also holds another session's uncommitted `D-035` work.
+- Engine-side findings are listed as `OBSERVATION` rows in `docs/VALIDATION_LEDGER.md` (Phase 17).
+
+## Checkpoint: 2026-11-19T15:55:00-05:00 (Phase 16 and Phase 17 committed to local `main` in dependency order -- `D-038`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Backups before this append (`~/.claude/backups/`, stamp `2026-11-19T15-54-11`): `memory/DECISION_LOG.md` (`SHA-256: E58DCA9183D02326E9C9C5B94310ECCB450401FECCC6D1ECBAD936D692950F82`), `memory/PROGRESS_LOG.md` (`SHA-256: CB7C4398A2955F25459C926E5C71052CFEF0776E9C15097F5A3D29C089BE2B35`), `.polemos-ops/state.json` (`SHA-256: 1D219D95C1F0E6C859745AC41E74A85BA3605B1DF216FC117DEAEEB5B3BC0285`).
+- `D-038` records the owner's instruction ("COMMIT") and the two-commit split.
+
+### 2. Commits (local only, no remote operation)
+- Commit 1, Phase 16 (`D-035`): 29 Rust paths under `crates/` and `services/`, plus the `D-035` entry in `memory/DECISION_LOG.md`.
+- Commit 2, Phase 17 (`D-036`, `D-037`, `D-038`, `UX-T10`..`UX-T13`): the remaining 33 paths.
+- No source file changed after the 2026-11-19 `UX-T13` gate runs (`P-9` 1 to 7 exit `0`, `80` Rust tests). `node tools/check-ratchets.mjs` was re-run after these record appends.
+- The commit hashes are in `git log`; a commit cannot record its own hash.
+
+### 3. Open items for the owner
+- Phase 16 has no progress checkpoint, validation ledger, `.polemos-ops/state.json` rows or `AGENTS.md` `P-12` line from its own session. None were written here.
+- `AGENTS.md` is unchanged. The proposed `P-10` line for `tools/test-staff-brief.mjs` and the `P-12` line for Phase 17 still need the owner's instruction.
+- The `D-036` and `D-037` design choices, including the `300 s` live step, remain pending owner review. Engine citation strings (`OBS-17-4`) are unchanged.
+- Correction: the previous checkpoint heading (`13:30:00-05:00`) and the `updated_at` value it set in `.polemos-ops/state.json` were estimates. Those files were written at about `10:40 -05:00`.

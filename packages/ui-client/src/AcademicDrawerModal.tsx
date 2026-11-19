@@ -64,10 +64,10 @@ export function AcademicDrawerModal(p: StudioModalsAndDrawerProps): React.JSX.El
     <>
       {p.drawerOpen && (
         <div className="wg-modal-backdrop" onClick={() => p.onSetDrawerOpen(false)} role="presentation">
-          <div ref={drawerRef} tabIndex={-1} className="wg-drawer-panel" role="dialog" aria-modal="true" aria-label="OSINT Sources and Static Force Balance" onClick={(e) => e.stopPropagation()}>
+          <div ref={drawerRef} tabIndex={-1} className="wg-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="wg-data-h" onClick={(e) => e.stopPropagation()}>
             <div className="wg-sec-hdr">
-              <span>OSINT Provenance, Static Force Balance &amp; 16 Data Sources</span>
-              <button type="button" className="wg-btn-xs" onClick={() => p.onSetDrawerOpen(false)}>Close [Esc]</button>
+              <h2 id="wg-data-h" className="wg-brief-h">Data sources and force balance</h2>
+              <button type="button" className="wg-btn-xs" onClick={() => p.onSetDrawerOpen(false)}>Close</button>
             </div>
             <SeminarAndBalancePanel
               role={p.role} weights={p.weights} balanceRows={p.balanceRows} selectedIso3Set={p.selectedIso3Set}
@@ -86,7 +86,6 @@ export function AcademicDrawerModal(p: StudioModalsAndDrawerProps): React.JSX.El
                 );
                 downloadStudioBlob(`polemos-balance-${p.asOfYear}.csv`, "text/csv", hdr + rows.join("\n"));
               }}
-              onExportSweepCsv={() => {}} onExportRepPkg={() => {}} onVerifyReplay={() => {}}
             />
           </div>
         </div>
@@ -99,7 +98,7 @@ export function AcademicDrawerModal(p: StudioModalsAndDrawerProps): React.JSX.El
             p.onSetLocalStatus(st);
             void p.onRefreshCatalog();
             const loaded = st.status_items.filter((i) => i.present).length + (st.extended_status_items ?? []).filter((i) => i.present).length;
-            p.onToast(`Verified data/local/: ${loaded}/6 local datasets loaded.`);
+            p.onToast(`Local files checked: ${loaded} of 6 licensed datasets loaded.`);
           });
         }}
         onApplyInject={(c, s, r) => { void postClassroomInject(p.gw, p.role, { inject_code: c, target_side: s, rationale: r }).then(() => fetchLedger(p.gw, p.role)).then(p.onSetLedger); }}

@@ -59,6 +59,7 @@ export function sampleCopTick(cop: CopResponseData): UnfoldTickSample {
   const meanReadiness = rawReadiness <= 1 ? rawReadiness * 100 : rawReadiness;
   return {
     tick: cop.tick_index,
+    elapsedS: cop.sim_elapsed_seconds ?? null,
     sideAHulls,
     sideBHulls,
     ownLosses: cop.own_losses,
@@ -111,6 +112,10 @@ export async function buildCoalitionSidesPayload(
     mk("side_b", "Coalition Side B", 2, sideB, sideBShares),
   ];
 }
+
+/** Engine callsign "BLR-CLS-MBT-3001" read as "BLR MBT"; munition "SKU-AGM88" read as "AGM88". */
+export const shortCallsign = (raw: string): string =>
+  raw.replace("-CLS-", " ").replace(/^SKU-/, "").replace(/-\d+$/, "");
 
 export const ARCHETYPE_LABELS: Readonly<Record<string, string>> = {
   CONTINENTAL_COMBINED_ARMS: "Continental combined arms",

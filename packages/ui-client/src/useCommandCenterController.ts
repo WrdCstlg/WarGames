@@ -17,7 +17,8 @@ import { DOCTRINE_PRESETS } from "./forceBranchCatalog.js";
 import { applyRosterAction, INITIAL_ROSTER_STATE } from "./rosterReducer.js";
 import type { InspectedSourceItem } from "./SourceDrawerModal.js";
 import type { ForceShareMap } from "./StepForcesPanel.js";
-import { DEFAULT_GATEWAY_URL, fetchCatalog, fetchCop, fetchGeoPolygons, openPlwsWireProbe, postDeploy, postOrder, postStep, roleFaction, type BasemapStyle, type CatalogResponseData, type CopResponseData, type LandPoly, type MapMode, type PlwsFrameSummary, type SessionRoleName } from "./wargameClient.js";
+import { fmtHPlus } from "./staffBriefModel.js";
+import { DEFAULT_GATEWAY_URL, STEP_SECONDS, fetchCatalog, fetchCop, fetchGeoPolygons, openPlwsWireProbe, postDeploy, postOrder, postStep, roleFaction, type BasemapStyle, type CatalogResponseData, type CopResponseData, type LandPoly, type MapMode, type PlwsFrameSummary, type SessionRoleName } from "./wargameClient.js";
 
 export function useCommandCenterController(role: SessionRoleName) {
   const gw = DEFAULT_GATEWAY_URL;
@@ -166,10 +167,11 @@ export function useCommandCenterController(role: SessionRoleName) {
   useEffect(() => {
     if (unfoldPhase !== "UNFOLDING_LIVE" || !hasLaunchedInSession || role === "GreenNeutral") return undefined;
     const timer = globalThis.setInterval(() => {
-      void postStep(gw, role, 30, speed, aiOpfor).then(() => refreshCop(false)).then((next) => {
+      // Same 300 s step as the campaign engine, so Launch and Fast-forward cover the same span (D-036).
+      void postStep(gw, role, STEP_SECONDS, speed, aiOpfor).then(() => refreshCop(false)).then((next) => {
         if (next && next.tick_index >= horizonTicks) {
           setUnfoldPhase("HORIZON_COMPLETE");
-          setToast(`Horizon complete at Tick ${next.tick_index}: press Play / Resume or Step +1 to continue unfolding.`);
+          setToast(`Engagement window complete at ${fmtHPlus(next.sim_elapsed_seconds ?? next.tick_index * STEP_SECONDS)}. Press Play to continue past it.`);
         }
       }).catch(() => {});
     }, 950);
@@ -195,7 +197,7 @@ export function useCommandCenterController(role: SessionRoleName) {
       await refreshCop(true);
       setStageTab(fastForward ? "RESULTS" : "MAP");
       setUnfoldPhase(fastForward ? "HORIZON_COMPLETE" : "UNFOLDING_LIVE");
-      setToast(fastForward ? `Fast-forwarded ${rec.run_id} (${horizonTicks} ticks) -- showing victory odds & force losses.` : `Deployed ${rec.run_id} at T+0 -- unfolding live (victory odds & losses updated on right).`);
+      setToast(fastForward ? `Fast-forward complete to ${fmtHPlus(horizonTicks * STEP_SECONDS)}. The commander's summary and results are shown.` : "Forces deployed at H-hour. The engagement is unfolding on the map; the bottom line is on the right.");
     } catch (e) { setToast(`Launch failed: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(false); }
   };
 
@@ -206,7 +208,7 @@ export function useCommandCenterController(role: SessionRoleName) {
       const front = resolvedPosture?.resolved_theater.id ?? "suwalki_baltic";
       const sides = await buildCoalitionSidesPayload(gw, role, asOfYear, front, sideA, sideB, sideAShares, sideBShares, detailsMap);
       const res = await postValidateCoalition(gw, role, { as_of_year: asOfYear, sides, neutrals, tier_a_inventories_json: tierAList });
-      setValidation(res); setToast(`Validated ${res.total_allocated_units.toLocaleString()} ready units across ${res.allocated_forces.length} allocations.`);
+      setValidation(res); setToast(`Force accounting holds: ${res.total_allocated_units.toLocaleString()} ready platforms committed, none beyond national inventory.`);
     } catch (e) { setToast(`Validation rejected: ${e instanceof Error ? e.message : String(e)}`); } finally { setBusy(false); }
   };
 

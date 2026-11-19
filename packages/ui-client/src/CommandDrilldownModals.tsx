@@ -68,10 +68,10 @@ export function CommandDrilldownModals(p: CommandDrilldownModalsProps): React.JS
 
   const title =
     p.activeModal === "ACTORS"
-      ? "All 171 Sovereign Countries, Flashpoints & Alliances"
+      ? "All 171 sovereign countries, flashpoints and alliances"
       : p.activeModal === "FORCES"
-        ? "4-Branch & 20-Class Military Force Commitment Matrix"
-        : "Deterrence Escalation, Sensitivity Tornado & RDM Matrix";
+        ? "Force commitment by service branch and equipment class"
+        : "Outcome detail, sensitivity and course-of-action comparison";
 
   return (
     <div className="wg-modal-backdrop" onClick={p.onClose} role="presentation">

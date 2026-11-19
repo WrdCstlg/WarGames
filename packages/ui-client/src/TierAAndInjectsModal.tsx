@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import type { AggregateEquipmentClassName, CountryProfileDto, ForceInventoryDto, SourceConfidenceName } from "@polemos/schemas";
 import { EQUIPMENT_CLASSES, type VerifyLocalSourcesRespDto } from "./coalitionApi.js";
 import { useDialogFocusTrap } from "./CountryCombobox.js";
+import { SERVICE_BRANCH_CATALOG } from "./forceBranchCatalog.js";
+import { plainLabel } from "./staffBriefModel.js";
 import type { SessionRoleName } from "./wargameClient.js";
 
 export interface TierAAndInjectsModalProps {
@@ -26,19 +28,20 @@ const INJECT_CODES = [
   "RESERVE_MOBILIZATION_SURGE",
   "ALLIANCE_DETERRENCE_SIGNAL",
 ] as const;
+const CLASS_OPTIONS = SERVICE_BRANCH_CATALOG.flatMap((b) => b.classes);
 
 export function parseTierACsvToJsonList(csvText: string, fallbackYear: number): string[] {
   const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("#"));
-  if (lines.length < 2) throw new Error("CSV requires header plus at least 1 data row");
+  if (lines.length < 2) throw new Error("the file needs a header line and at least one data row");
   const byIso = new Map<string, ForceInventoryDto>();
   for (const rawLine of lines.slice(1)) {
     const cols = rawLine.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
-    if (cols.length < 12) throw new Error(`Expected 12 CSV columns, got ${cols.length}`);
+    if (cols.length < 12) throw new Error(`each row needs 12 columns, found ${cols.length}`);
     const [isoRaw, yrRaw, eqRaw, label, lowS, valS, highS, rdyS, confRaw, srcId, locator, retOn] = cols;
     const iso3 = (isoRaw ?? "").toUpperCase();
     const low = Number(lowS); const value = Number(valS); const high = Number(highS); const rdy = Number(rdyS);
     if (!iso3 || !srcId || !locator || !Number.isFinite(value) || low > value || value > high) {
-      throw new Error(`GWS-5 validation failed on row for ${iso3 || "unknown"}: verify low <= value <= high and citations`);
+      throw new Error(`row for ${iso3 || "unknown country"}: keep low <= best <= high and give a source and page reference`);
     }
     const eq = (EQUIPMENT_CLASSES.includes(eqRaw as AggregateEquipmentClassName) ? eqRaw : "MainBattleTank") as AggregateEquipmentClassName;
     const confidence = (CONFIDENCES.includes(confRaw as SourceConfidenceName) ? confRaw : "Likely") as SourceConfidenceName;
@@ -73,7 +76,7 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
   const [locator, setLocator] = useState("Ministry of National Defence / Seminar Dossier Table 2");
   const [injCode, setInjCode] = useState<string>(INJECT_CODES[0]);
   const [injSide, setInjSide] = useState("SIDE_B");
-  const [injReason, setInjReason] = useState("Seminar Turn 2 maritime logistics embargo inject");
+  const [injReason, setInjReason] = useState("Turn 2: maritime logistics embargo");
 
   const dlgRef = useRef<HTMLDivElement | null>(null);
   useDialogFocusTrap(p.open, p.onClose, dlgRef);
@@ -82,7 +85,7 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
 
   const appendGuidedEntry = (): void => {
     if (!srcId.trim() || !locator.trim() || low > val || val > high || rdy <= 0 || rdy > 1) {
-      p.onStatusMsg("GWS-5 check: require non-empty source_id/locator, low <= value <= high, and readiness in (0, 1].");
+      p.onStatusMsg("Not added: give a source and a page reference, keep low <= best <= high, and set readiness between 0 and 1.");
       return;
     }
     const entryObj: ForceInventoryDto = {
@@ -96,58 +99,58 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
       }],
     };
     p.onUpdateTierAList([...p.tierAList, JSON.stringify(entryObj)]);
-    p.onStatusMsg(`Added cited Tier A ${eqClass} inventory override for ${iso3} (${val} hulls, [${low}..${high}]).`);
+    p.onStatusMsg(`Added your figure for ${iso3}: ${val} (range ${low} to ${high}). It applies from the next launch.`);
   };
 
   return (
     <div className="wg-modal-backdrop" onClick={p.onClose} role="presentation">
       <div ref={dlgRef} tabIndex={-1} className="wg-modal" role="dialog" aria-modal="true" aria-labelledby="wg-stage2-modal-hdr" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 780, maxHeight: "88vh", overflowY: "auto" }}>
         <div className="wg-sec-hdr">
-          <span id="wg-stage2-modal-hdr">STAGE 2 // GUIDED TIER A BUILDER, CSV IMPORT, TIER L VERIFIER &amp; INJECTS</span>
-          <button type="button" className="wg-btn-xs" onClick={p.onClose}>CLOSE [ESC]</button>
+          <h2 id="wg-stage2-modal-hdr" className="wg-brief-h">Injects and own data</h2>
+          <button type="button" className="wg-btn-xs" onClick={p.onClose}>Close</button>
         </div>
 
-        <section className="wg-box" aria-label="Guided Tier A Inventory Entry">
+        <section className="wg-box" aria-label="Your own cited force numbers">
           <div className="wg-sec-hdr">
-            <span>1. GUIDED TIER A CITED INVENTORY BUILDER &amp; CSV IMPORT (GWS-5)</span>
-            <span className="wg-tag">{p.tierAList.length} ACTIVE PAYLOADS</span>
+            <span>1. Enter your own cited force numbers</span>
+            <span className="wg-tag">{p.tierAList.length} in use</span>
           </div>
           <div className="wg-mode-row">
             <label className="wg-lbl">
-              <span>State (ISO-3)</span>
+              <span>Country</span>
               <select className="wg-select" value={iso3} onChange={(e) => setIso3(e.target.value)}>
-                {p.countries.map((c) => <option key={c.iso3} value={c.iso3}>{c.iso3} - {c.name}</option>)}
+                {p.countries.map((c) => <option key={c.iso3} value={c.iso3}>{c.name} ({c.iso3})</option>)}
               </select>
             </label>
             <label className="wg-lbl">
-              <span>Aggregate Equipment Class</span>
+              <span>Equipment class</span>
               <select className="wg-select" value={eqClass} onChange={(e) => setEqClass(e.target.value as AggregateEquipmentClassName)}>
-                {EQUIPMENT_CLASSES.map((ec) => <option key={ec} value={ec}>{ec}</option>)}
+                {CLASS_OPTIONS.map((ec) => <option key={ec.id} value={ec.id}>{ec.label}</option>)}
               </select>
             </label>
             <label className="wg-lbl">
-              <span>Confidence</span>
+              <span>Confidence in the source</span>
               <select className="wg-select" value={conf} onChange={(e) => setConf(e.target.value as SourceConfidenceName)}>
                 {CONFIDENCES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </label>
           </div>
           <div className="wg-mode-row">
-            <label className="wg-lbl"><span>Count Low</span><input type="number" className="wg-select" value={low} onChange={(e) => setLow(Number(e.target.value))} /></label>
-            <label className="wg-lbl"><span>Count Best</span><input type="number" className="wg-select" value={val} onChange={(e) => setVal(Number(e.target.value))} /></label>
-            <label className="wg-lbl"><span>Count High</span><input type="number" className="wg-select" value={high} onChange={(e) => setHigh(Number(e.target.value))} /></label>
-            <label className="wg-lbl"><span>Readiness (0-1)</span><input type="number" step={0.02} min={0.05} max={1} className="wg-select" value={rdy} onChange={(e) => setRdy(Number(e.target.value))} /></label>
+            <label className="wg-lbl"><span>Count: low</span><input type="number" className="wg-select" value={low} onChange={(e) => setLow(Number(e.target.value))} /></label>
+            <label className="wg-lbl"><span>Count: best estimate</span><input type="number" className="wg-select" value={val} onChange={(e) => setVal(Number(e.target.value))} /></label>
+            <label className="wg-lbl"><span>Count: high</span><input type="number" className="wg-select" value={high} onChange={(e) => setHigh(Number(e.target.value))} /></label>
+            <label className="wg-lbl"><span>Readiness (0 to 1)</span><input type="number" step={0.02} min={0.05} max={1} className="wg-select" value={rdy} onChange={(e) => setRdy(Number(e.target.value))} /></label>
           </div>
           <div className="wg-mode-row">
-            <label className="wg-lbl"><span>Platform Label</span><input type="text" className="wg-select" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
-            <label className="wg-lbl"><span>Source ID</span><input type="text" className="wg-select" value={srcId} onChange={(e) => setSrcId(e.target.value)} /></label>
-            <label className="wg-lbl"><span>Page / Table / URL Locator</span><input type="text" className="wg-select" value={locator} onChange={(e) => setLocator(e.target.value)} /></label>
+            <label className="wg-lbl"><span>Description</span><input type="text" className="wg-select" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
+            <label className="wg-lbl"><span>Source</span><input type="text" className="wg-select" value={srcId} onChange={(e) => setSrcId(e.target.value)} /></label>
+            <label className="wg-lbl"><span>Page, table or web address</span><input type="text" className="wg-select" value={locator} onChange={(e) => setLocator(e.target.value)} /></label>
           </div>
           <div className="wg-btn-strip">
-            <button type="button" className="wg-btn wg-btn-pri" onClick={appendGuidedEntry}>+ ADD CITED TIER A ENTRY</button>
-            <button type="button" className="wg-btn" onClick={p.onDownloadCsvTemplate}>DOWNLOAD TIER A CSV TEMPLATE</button>
+            <button type="button" className="wg-btn wg-btn-pri" onClick={appendGuidedEntry}>Add this figure</button>
+            <button type="button" className="wg-btn" onClick={p.onDownloadCsvTemplate}>Download spreadsheet template</button>
             <label className="wg-btn" style={{ cursor: "pointer", textAlign: "center" }}>
-              IMPORT TIER A CSV
+              Import from spreadsheet (CSV)
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -158,66 +161,66 @@ export function TierAAndInjectsModal(p: TierAAndInjectsModalProps): React.JSX.El
                   void f.text().then((txt) => {
                     const parsed = parseTierACsvToJsonList(txt, p.asOfYear);
                     p.onUpdateTierAList([...p.tierAList, ...parsed]);
-                    p.onStatusMsg(`Imported ${parsed.length} cited country ForceInventory records from ${f.name}`);
-                  }).catch((err) => p.onStatusMsg(`CSV rejected: ${err instanceof Error ? err.message : String(err)}`));
+                    p.onStatusMsg(`Imported your figures for ${parsed.length} countries from ${f.name}.`);
+                  }).catch((err) => p.onStatusMsg(`Import rejected: ${err instanceof Error ? err.message : String(err)}`));
                 }}
               />
             </label>
-            {p.tierAList.length > 0 ? <button type="button" className="wg-btn" onClick={() => p.onUpdateTierAList([])}>CLEAR TIER A ({p.tierAList.length})</button> : null}
+            {p.tierAList.length > 0 ? <button type="button" className="wg-btn" onClick={() => p.onUpdateTierAList([])}>Remove my figures ({p.tierAList.length})</button> : null}
           </div>
         </section>
 
-        <section className="wg-box" aria-label="Tier L Local Dataset Receipt Verification">
+        <section className="wg-box" aria-label="Licensed datasets held on this machine">
           <div className="wg-sec-hdr">
-            <span>2. TIER L LOCAL IMPORT VERIFIER (DATA/LOCAL/ -- ZERO RAW ROW LEAKAGE PER GWS-2)</span>
-            <button type="button" className="wg-btn-xs wg-btn-pri" onClick={p.onVerifyLocal}>VERIFY LOCAL FILES</button>
+            <span>2. Licensed datasets held on this machine</span>
+            <button type="button" className="wg-btn-xs wg-btn-pri" onClick={p.onVerifyLocal}>Check local files</button>
           </div>
           {p.localStatus ? (
             <table className="wg-tbl">
-              <caption>Local non-redistributable dataset status in {p.localStatus.checked_directory}</caption>
-              <thead><tr><th scope="col">Dataset</th><th scope="col">Expected File</th><th scope="col">Status</th><th scope="col">SHA-256 Receipt / Official Source URL</th></tr></thead>
+              <caption>Licensed datasets in {p.localStatus.checked_directory}. Their contents never leave this machine or enter an export.</caption>
+              <thead><tr><th scope="col">Dataset</th><th scope="col">Expected file</th><th scope="col">Status</th><th scope="col">Fingerprint, or where to obtain it</th></tr></thead>
               <tbody>
                 {[...p.localStatus.status_items, ...(p.localStatus.extended_status_items ?? [])].map((it) => (
                   <tr key={it.dataset_id}>
-                    <td><strong>{it.dataset_id}</strong></td>
+                    <th scope="row">{it.dataset_id}</th>
                     <td><code>{it.expected_filename}</code></td>
-                    <td>{it.present ? `[LOADED: ${it.receipt?.imported_rows ?? 0} rows]` : "[NOT IN DATA/LOCAL]"}</td>
-                    <td>{it.receipt ? <code>{it.receipt.sha256_hex.slice(0, 20)}...</code> : it.official_download_url}</td>
+                    <td>{it.present ? `Loaded, ${it.receipt?.imported_rows ?? 0} rows` : "Not found"}</td>
+                    <td>{it.receipt ? <code>{it.receipt.sha256_hex.slice(0, 12)}</code> : it.official_download_url}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <div className="wg-muted">Place subscriber/academic CSVs (cow_nmc.csv, sipri_milex.csv, atop_alliances.csv) in data/local/ and click VERIFY LOCAL FILES.</div>
+            <div className="wg-muted">Place licensed files (cow_nmc.csv, sipri_milex.csv, atop_alliances.csv) in the data/local folder, then press Check local files.</div>
           )}
         </section>
 
-        <section className="wg-box" aria-label="UC-4 White-Cell Classroom Seminar Injects">
+        <section className="wg-box" aria-label="White Cell injects">
           <div className="wg-sec-hdr">
-            <span>3. UC-4 // WHITE-CELL CLASSROOM SEMINAR INJECTS</span>
-            <span className="wg-tag">{p.role}</span>
+            <span>3. White Cell injects</span>
+            <span className="wg-tag">White Cell only</span>
           </div>
           <div className="wg-mode-row">
             <label className="wg-lbl">
-              <span>Classroom Inject</span>
+              <span>Inject</span>
               <select className="wg-select" value={injCode} onChange={(e) => setInjCode(e.target.value)}>
-                {INJECT_CODES.map((ic) => <option key={ic} value={ic}>{ic}</option>)}
+                {INJECT_CODES.map((ic) => <option key={ic} value={ic}>{plainLabel(ic)}</option>)}
               </select>
             </label>
             <label className="wg-lbl">
-              <span>Target Coalition</span>
+              <span>Applies to</span>
               <select className="wg-select" value={injSide} onChange={(e) => setInjSide(e.target.value)}>
-                <option value="SIDE_A">SIDE_A</option>
-                <option value="SIDE_B">SIDE_B</option>
+                <option value="SIDE_A">Side A</option>
+                <option value="SIDE_B">Side B</option>
               </select>
             </label>
             <label className="wg-lbl">
-              <span>Instructor Rationale</span>
+              <span>Reason (recorded in the ledger)</span>
               <input type="text" className="wg-select" value={injReason} onChange={(e) => setInjReason(e.target.value)} />
             </label>
           </div>
           <button type="button" className="wg-btn wg-btn-warn" disabled={p.role !== "WhiteCellAdjudicator"} onClick={() => p.onApplyInject(injCode, injSide, injReason)}>
-            APPLY SEMINAR INJECT (WHITE CELL ONLY)
+            Apply inject
           </button>
         </section>
       </div>

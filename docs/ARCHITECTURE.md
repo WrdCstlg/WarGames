@@ -52,6 +52,11 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `RosterReducer`: `packages/ui-client/src/rosterReducer.ts`
 - `CampaignResultsBoard`: `packages/ui-client/src/CampaignResultsBoard.tsx`
 - `CampaignResultsModel`: `packages/ui-client/src/campaignResultsModel.ts`
+- `StaffBriefModel`: `packages/ui-client/src/staffBriefModel.ts`
+- `ResultsCsvExport`: `packages/ui-client/src/resultsCsv.ts`
+- `StaffBriefPanel`: `packages/ui-client/src/StaffBriefPanel.tsx`
+- `ForceStatePanel`: `packages/ui-client/src/ForceStatePanel.tsx`
+- `ReaderGuideDialog`: `packages/ui-client/src/ReaderGuideDialog.tsx`
 - `WargameStudioView`: `packages/ui-client/src/WargameStudioView.tsx`
 - `CoalitionLabView`: `packages/ui-client/src/CoalitionLabView.tsx`
 - `TacticalCopView`: `packages/ui-client/src/TacticalCopView.tsx`
@@ -236,11 +241,33 @@ classDiagram
     }
     class CampaignResultsBoard {
         <<Ring 3: packages/ui-client/src/CampaignResultsBoard.tsx>>
-        +Victory KPIs + Branch/Country Force Losses Board (D-034)
+        +Commander's Summary + Run-Frequency Odds + Estimate vs Playthrough Losses (D-034 / D-036)
     }
     class CampaignResultsModel {
         <<Ring 3: packages/ui-client/src/campaignResultsModel.ts>>
-        +buildCampaignResultsSummary(run, cop) CampaignResultsSummary
+        +buildCampaignResultsSummary(run, cop, countries) CampaignResultsSummary
+    }
+    class StaffBriefModel {
+        <<Ring 3: packages/ui-client/src/staffBriefModel.ts>>
+        +buildStaffBrief(inputs) StaffBrief
+        +fmtHPlus(seconds) string
+        +wilson95(k, n) interval
+    }
+    class ResultsCsvExport {
+        <<Ring 3: packages/ui-client/src/resultsCsv.ts>>
+        +buildResultsCsv(inputs) string
+    }
+    class StaffBriefPanel {
+        <<Ring 3: packages/ui-client/src/StaffBriefPanel.tsx>>
+        +BLUF Staff Summary + Print + Copy as Text (D-036)
+    }
+    class ForceStatePanel {
+        <<Ring 3: packages/ui-client/src/ForceStatePanel.tsx>>
+        +Observed Doctrine, Phase, FLOT, Readiness, Munitions & Branch Losses (D-036)
+    }
+    class ReaderGuideDialog {
+        <<Ring 3: packages/ui-client/src/ReaderGuideDialog.tsx>>
+        +Loads static public/reader-guide.json (D-036)
     }
     class WargameStudioView {
         <<Ring 3: packages/ui-client/src/WargameStudioView.tsx>>
@@ -313,8 +340,14 @@ classDiagram
     PartiesPickerPanel "1" *-- "1..*" CountryCombobox : WAI-ARIA country search
     PartiesPickerPanel "1" --> "1" RosterReducer : SG-1..SG-9 state machine
     CommandCenterView "1" *-- "1" CampaignResultsBoard : center-stage results & losses
-    CampaignResultsBoard "1" --> "1" CampaignResultsModel : computes victory & P10/P50/P90 losses
-    CommandCenterView "1" *-- "1" WorldMapViewport : live T+0 unfolding geographic COP
+    CampaignResultsBoard "1" --> "1" CampaignResultsModel : reads outcome shares, loss ranges & observed playthrough
+    CampaignResultsModel "1" --> "1" StaffBriefModel : builds BLUF brief from sweep report & live_outcome
+    CampaignResultsBoard "1" *-- "1" StaffBriefPanel : commander's summary
+    CampaignResultsBoard "1" *-- "0..1" ForceStatePanel : shown when the gateway reports live_outcome
+    CommandCenterView "1" *-- "1" ReaderGuideDialog : reader's guide (static asset)
+    CommandCenterView "1" --> "1" ResultsCsvExport : research results CSV
+    ResultsCsvExport "1" --> "1" StaffBriefModel : run counts & 95% ranges
+    CommandCenterView "1" *-- "1" WorldMapViewport : live H-hour unfolding geographic COP
     WorldMapViewport "1" --> "1" MultiDomainMapCatalog : resolves 12 basemaps & geodesic arcs
     WorldMapViewport "1" *-- "1" MapStrategicOverlays : renders sovereignty, LSG arcs & chokepoints
     WorldMapViewport "1" *-- "1" MapHudControls : renders GIS controls, scale & mini-map

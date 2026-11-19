@@ -9,21 +9,26 @@ import { CommandLaunchAndMapDeck } from "./CommandLaunchAndMapDeck.js";
 import { CommandOutcomesDeck } from "./CommandOutcomesDeck.js";
 import { CommandSetupRail } from "./CommandSetupRail.js";
 import type { DoctrinePreset } from "./forceBranchCatalog.js";
+import { ReaderGuideDialog } from "./ReaderGuideDialog.js";
+import { buildResultsCsv } from "./resultsCsv.js";
 import { useCommandCenterController } from "./useCommandCenterController.js";
-import type { SessionRoleName } from "./wargameClient.js";
+import { STEP_SECONDS, type SessionRoleName } from "./wargameClient.js";
 
 export interface CommandCenterViewProps {
   readonly role: SessionRoleName;
+  readonly guideOpen: boolean;
+  readonly onGuideOpenChange: (open: boolean) => void;
   readonly onScenarioSummaryChange?: (summary: string) => void;
 }
 
-export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCenterViewProps): React.JSX.Element {
+export function CommandCenterView({ role, guideOpen, onGuideOpenChange, onScenarioSummaryChange }: CommandCenterViewProps): React.JSX.Element {
   const c = useCommandCenterController(role);
   const countries = c.listData?.countries ?? [];
   const knownIso3 = new Set(countries.map((ct) => ct.iso3));
+  const openGuide = () => onGuideOpenChange(true);
   const resultsSummary = useMemo(
-    () => buildCampaignResultsSummary(c.run, c.cop, countries, role),
-    [c.run, c.cop, countries, role],
+    () => buildCampaignResultsSummary(c.run, c.cop, countries),
+    [c.run, c.cop, countries],
   );
   const exportAar = () => {
     if (c.run) downloadStudioBlob(`${c.run.run_id}-aar.md`, "text/markdown", c.run.aar_markdown);
@@ -94,14 +99,15 @@ export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCent
           onStageTabChange={c.setStageTab}
           onLaunchAndUnfold={() => void c.executeLaunch(false)} onFastForward={() => void c.executeLaunch(true)}
           onTogglePlayPause={() => c.setUnfoldPhase((p) => (p === "UNFOLDING_LIVE" ? "PAUSED" : "UNFOLDING_LIVE"))}
-          onStepOneTick={() => void c.postStep(c.gw, role, 30, 1, c.aiOpfor).then(() => c.refreshCop(false))}
+          onStepOneTick={() => void c.postStep(c.gw, role, STEP_SECONDS, 1, c.aiOpfor).then(() => c.refreshCop(false))}
           onSpeedChange={c.setSpeed} onToggleAiOpfor={() => c.setAiOpfor((v) => !v)}
           onBasemapChange={c.setBasemap} onModeChange={c.setMapMode} onSelectUnit={c.setSelUnitId} onSelectTrack={c.setSelTrkId}
           onSkuChange={c.setSku} onSalvoChange={c.setSalvo} onDeployTplChange={c.setDeployTpl}
           onFireSalvo={() => { if (!c.selUnit || !c.selTrkId) return; const wpn = c.catalog?.weapons.find((w) => w.sku === c.sku); void c.sendOrd("ENG", "EngageOrder", { target_track_or_node_id: c.selTrkId, munition_sku_id: c.sku, salvo_count: c.salvo, max_range_m: wpn?.max_range_m ?? 180000 }).then(() => c.refreshCop(false)); }}
-          onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`Ring 1A rejected WMD: ${e instanceof Error ? e.message : String(e)}`)); }}
+          onTestWmdGate={() => { void c.sendOrd("WMD", "EngageOrder", { target_track_or_node_id: 202, munition_sku_id: "SKU-B61-12-THERMONUCLEAR", salvo_count: 1, max_range_m: 150000 }).catch((e) => c.setAuditMsg(`No-WMD rule held, nuclear order refused: ${e instanceof Error ? e.message : String(e)}`)); }}
           onMapAction={(la, lo) => { const p = c.mapMode === "DEPLOY" ? c.postDeploy(c.gw, role, c.deployTpl, Number(la.toFixed(4)), Number(lo.toFixed(4))) : c.sendOrd("MOV", "MoveOrder", { waypoints: [{ lat_deg: Number(la.toFixed(4)), lon_deg: Number(lo.toFixed(4)), alt_m: c.selUnit?.alt_m ?? 0 }], speed_limit_mps: c.selUnit?.max_speed_mps ?? 20, domain: c.selUnit?.domain ?? "Land" }); void p.then(() => { c.setMapMode("SELECT"); return c.refreshCop(false); }).catch((e) => c.setToast(String(e))); }}
           onOpenRdmModal={() => c.setActiveModal("OUTCOMES")} onExportAar={exportAar}
+          onOpenGuide={openGuide} onToast={c.setToast}
         />
 
         <CommandOutcomesDeck
@@ -111,12 +117,14 @@ export function CommandCenterView({ role, onScenarioSummaryChange }: CommandCent
           onToggleResultsView={() => c.setStageTab((t) => (t === "RESULTS" ? "MAP" : "RESULTS"))}
           onValidate={() => void c.handleValidate()} onOpenOutcomesModal={() => c.setActiveModal("OUTCOMES")}
           onOpenSourcesDrawer={() => c.setDrawerOpen(true)} onOpenInjectsModal={() => c.setGuidedOpen(true)}
-          onExportAar={exportAar}
-          onExportSweepCsv={() => { if (!c.run) return; const sw = c.run.sweep_report; downloadStudioBlob(`${c.run.run_id}-sweep.csv`, "text/csv", ["section,metric,val,low,high", ...Object.entries(sw.regime_probabilities).map(([k, v]) => `REGIME,${k},${v.toFixed(6)},,`), ...sw.tornado_bars.map((t) => `TORNADO,${t.parameter_name},${t.base_metric.toFixed(6)},${t.low_metric.toFixed(6)},${t.high_metric.toFixed(6)}`)].join("\n")); }}
+          onOpenGuide={openGuide} onExportAar={exportAar}
+          onExportSweepCsv={() => { if (c.run && resultsSummary) downloadStudioBlob(`${c.run.run_id}-results.csv`, "text/csv", buildResultsCsv({ ...resultsSummary.inputs, runId: c.run.run_id, scenarioName: c.run.scenario.name, seed: c.run.scenario.master_seed, horizonS: c.run.campaign_ticks * STEP_SECONDS })); }}
           onExportRepPkg={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => downloadStudioBlob(`${c.run!.run_id}-replication.json`, "application/json", JSON.stringify(pkg, null, 2))); }}
-          onVerifyReplay={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => postReplicateRun(c.gw, role, pkg)).then((v) => { c.setRepVerify(v); c.setToast(`Bit-exact replay: ${v.bit_identical}`); }); }}
+          onVerifyReplay={() => { if (c.run) void fetchReplicationPackage(c.gw, role, c.run.run_id).then((pkg) => postReplicateRun(c.gw, role, pkg)).then((v) => { c.setRepVerify(v); c.setToast(v.bit_identical ? "Reproduced exactly: the replication package regenerates the same result." : "Not reproduced: the replication package gave a different result."); }); }}
         />
       </div>
+
+      <ReaderGuideDialog open={guideOpen} onClose={() => onGuideOpenChange(false)} />
 
       <CommandDrilldownModals
         activeModal={c.activeModal} asOfYear={c.asOfYear} availableYears={c.listData?.available_years ?? [2025, 2021]}
