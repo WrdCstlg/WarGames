@@ -353,3 +353,13 @@
 {"ts":"2026-11-19T22:15:40.494Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy test_doctrinal_differentiation_and_combined_arms_synergy -- --exact","duration_ms":270,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
 {"ts":"2026-11-19T22:15:40.871Z","task_id":"UX-T15","cmd":"cargo test -p sim-ai-c2 --test doctrinal_maneuver_and_synergy","duration_ms":265,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
 {"ts":"2026-11-19T22:15:54.910Z","task_id":"UX-T15","cmd":"cargo test -p cloud-gateway --test phase16_multiscale_doctrine_and_outcomes","duration_ms":13934,"exit_code":0,"dirty_file_count":20,"head_sha":"66ca63a"}
+{"ts":"2026-11-20T03:05:24.504Z","task_id":"GW-T30","cmd":"pnpm lint:boundaries","duration_ms":3791,"exit_code":0,"dirty_file_count":24,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:05:28.808Z","task_id":"GW-T30","cmd":"pnpm -r typecheck","duration_ms":3110,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:05:29.298Z","task_id":"GW-T30","cmd":"cargo fmt --all -- --check","duration_ms":369,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:05:31.074Z","task_id":"GW-T30","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":1635,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:05:31.487Z","task_id":"GW-T30","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":291,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:07:32.562Z","task_id":"GW-T30","cmd":"cargo test --workspace","duration_ms":120946,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:07:32.887Z","task_id":"GW-T30","cmd":"node tools/check-ratchets.mjs","duration_ms":198,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:07:33.326Z","task_id":"GW-T30","cmd":"node tools/test-roster-reducer.mjs","duration_ms":317,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:07:33.794Z","task_id":"GW-T30","cmd":"node tools/test-staff-brief.mjs","duration_ms":351,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}
+{"ts":"2026-11-20T03:07:34.046Z","task_id":"GW-T28","cmd":"node tools/check-license-leaks.mjs","duration_ms":132,"exit_code":0,"dirty_file_count":25,"head_sha":"b884e34"}

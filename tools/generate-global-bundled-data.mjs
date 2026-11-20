@@ -1,11 +1,46 @@
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
 const BUNDLED_DIR = path.join(ROOT, "data", "bundled");
-const BACKUP_COUNTRIES = "C:\\Users\\SenanSumrein\\.gemini\\antigravity\\brain\\57a0b739-bdc7-4947-b1d3-fe6bad7b325e\\scratch\\backups_phase11_20261114\\bundled__countries_tier_b.json";
-const BACKUP_INVENTORIES = "C:\\Users\\SenanSumrein\\.gemini\\antigravity\\brain\\57a0b739-bdc7-4947-b1d3-fe6bad7b325e\\scratch\\backups_phase11_20261114\\bundled__force_inventories_seed.json";
+const BASE_SEED_COMMIT = "60b09c1";
+const SEED_SPECS = {
+  countries: {
+    file: "countries_tier_b.json",
+    sha256: "b1eb6a81fc014f24c4bee505d9c4a3b6d7930b77ba81ebf97eb75f8db7ea3429",
+  },
+  inventories: {
+    file: "force_inventories_seed.json",
+    sha256: "6fda9cdffda203568fb1b96e3e928c38b1dd4a6ec539f1864b89e26c042eb486",
+  },
+};
+
+function resolveSeedDirArg() {
+  const idx = process.argv.indexOf("--seed-dir");
+  if (idx !== -1 && process.argv[idx + 1]) {
+    return path.resolve(process.argv[idx + 1]);
+  }
+  return process.env.POLEMOS_SEED_DIR ? path.resolve(process.env.POLEMOS_SEED_DIR) : null;
+}
+
+function loadBaseSeedJson(spec) {
+  const seedDir = resolveSeedDirArg();
+  const raw = seedDir
+    ? fs.readFileSync(path.join(seedDir, spec.file))
+    : execFileSync("git", ["show", `${BASE_SEED_COMMIT}:data/bundled/${spec.file}`], {
+        cwd: ROOT,
+        maxBuffer: 16 * 1024 * 1024,
+      });
+  const actual = crypto.createHash("sha256").update(raw).digest("hex");
+  if (actual !== spec.sha256) {
+    throw new Error(
+      `Seed SHA-256 mismatch for ${spec.file}: expected ${spec.sha256}, got ${actual}`
+    );
+  }
+  return JSON.parse(raw.toString("utf8"));
+}
 
 function sv(value, low, high, source_id, locator, confidence, tier, as_of_year) {
   const v = Number(value.toFixed(4));
@@ -457,8 +492,8 @@ function stripThresholdAttribution(prof) {
 }
 
 function main() {
-  const origCountries = JSON.parse(fs.readFileSync(BACKUP_COUNTRIES, "utf8"));
-  const origInventories = JSON.parse(fs.readFileSync(BACKUP_INVENTORIES, "utf8"));
+  const origCountries = loadBaseSeedJson(SEED_SPECS.countries);
+  const origInventories = loadBaseSeedJson(SEED_SPECS.inventories);
 
   const countryByIsoYear = new Map();
   for (const c of origCountries) {

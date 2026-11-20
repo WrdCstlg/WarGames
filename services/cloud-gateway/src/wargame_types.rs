@@ -7,7 +7,7 @@ use crate::{
 };
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BdaEventDto {
@@ -62,6 +62,7 @@ pub struct TheaterRuntimeState {
     pub side_a_phase: String,
     pub side_b_phase: String,
     pub last_step_dt_s: f64,
+    pub unit_tactical_tasks: BTreeMap<u64, String>,
 }
 
 impl Default for TheaterRuntimeState {
@@ -102,6 +103,7 @@ impl TheaterRuntimeState {
             side_a_phase: "IsrAndSeadShaping".to_string(),
             side_b_phase: "IsrAndSeadShaping".to_string(),
             last_step_dt_s: 30.0,
+            unit_tactical_tasks: BTreeMap::new(),
         }
     }
 }
@@ -240,7 +242,11 @@ pub fn map_unit_dto(u: &sim_core::UnitEcsComponent, meta: &TheaterRuntimeState) 
         primary_sku: m.map_or_else(def_sku, |x| x.primary_sku.clone()),
         secondary_sku: m.map_or_else(def_sku, |x| x.secondary_sku.clone()),
         pending_waypoints: u.pending_waypoint_count(),
-        tactical_task: u.tactical_task().to_string(),
+        tactical_task: meta
+            .unit_tactical_tasks
+            .get(&u.entity_id())
+            .cloned()
+            .unwrap_or_else(|| u.tactical_task().to_string()),
         equipment_class: u.equipment_class().map(|c| c.class_code().to_string()),
         cooldown_remaining_s: u.weapon_cooldown_remaining_s(),
     }

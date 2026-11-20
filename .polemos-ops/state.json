@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 18: Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints (D-039..D-041)",
-  "active_task": "UX-T15",
-  "resumption_checkpoint": "UX-T10..UX-T12 (D-036 BC) implemented in packages/ui-client only: commander's summary (BLUF) with print and copy, H+hh:mm clock from sim_elapsed_seconds, live step aligned to the 300 s engine step, run-frequency odds with 95% Wilson ranges, observed per-branch losses and doctrine/phase/FLOT/readiness/munitions from live_outcome, static public/reader-guide.json, plain-language labels, results CSV with run metadata. UX-T13 gates all exit 0 on 2026-11-19 (P-9 1..7, 80 Rust tests, RATCHET PASS, 16 staff-brief checks) and D-037 fixed the dialog focus trap. Committed to local main (D-038) as 3f40f22 (Phase 16) and 66ca63a (Phase 17). Phase 18 on 2026-11-19: UX-T14 (D-039 BC) corrected citations in engine notices, the after-action report, inject and weapons labels, bundled data (via the generator) and methodology docs, with 8 new tests shown failing before and passing after; UX-T15 (D-040, D-041) recorded the owner's approval of the D-036 and D-037 choices, synced AGENTS.md (gate 8, tool registry, phase lock protocol) and wrote Phase 16's milestone, task rows GW-T24..GW-T27 and command-bearing checkpoints. Gates: P-9 1..8 exit 0, 88 Rust tests. Every task row from Phase 16 on has a verify array. Open for the owner: OBS-16-* (ten rows; OBS-16-6 touches the sealed order gate, OBS-16-8 touches fog of war), OBS-17-*, OBS-18-* in docs/VALIDATION_LEDGER.md. No git remote is configured; nothing has been pushed.",
-  "updated_at": "2026-11-19T17:15:00-05:00",
+  "active_phase": "Phase 19: Pre-Push Hygiene, Sealed Order Gate Hardening, Strict SL-13 Standoff Redaction & Phase 16 Alignment (D-042)",
+  "active_task": "GW-T30",
+  "resumption_checkpoint": "Phase 19 (D-042, GW-T28..GW-T30) locked on 2026-11-19: added root .gitattributes (eol=lf on hash-pinned JSON/sources, closing OBS-18-8); updated tools/generate-global-bundled-data.mjs to load base Tier B seeds from immutable commit 60b09c1 with SHA-256 checks and zero personal paths (closing OBS-18-1); removed pub fn set_unit_tactical_task from DeterministicWorldEcs and derived combat modifiers purely from sealed ValidatedOrder physics while moving UI display task labels to Ring 3 TheaterRuntimeState (closing OBS-16-6); implemented strict SL-13 redaction of enemy nuclear_backed, existential_threshold, and adversary standoff state for non-White-Cell roles with R-MUTATION-PROOF (closing OBS-16-8); aligned campaign_stepper (2,000-tick cap vs 240 HTTP step cap, 1.8:1 defending ratio), artillery 15-40/35-85 km bands & ARTILLERY_REPOSITION label, ISR/artillery incoming MBT screen, and SL-13 perceptual-only enemy power estimation (closing OBS-16-1..OBS-16-5 and OBS-16-7). All P-9 gates 1..9 pass (95 Rust tests). Ready for Personal WrdCstlg Private remote push pre-flight (G-SHIP-GATE).",
+  "updated_at": "2026-11-19T22:04:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -475,6 +475,41 @@
         "node tools/check-license-leaks.mjs"
       ],
       "open_observations": ["OBS-18-3", "OBS-18-5"]
+    },
+    {
+      "id": "GW-T28",
+      "phase": "Phase 19",
+      "title": "BC Pre-Push Repo Hygiene: Root .gitattributes (eol=lf) & Self-Contained 60b09c1 Bundled Data Generator (OBS-18-8, OBS-18-1, D-042)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "git ls-files --eol data/bundled",
+        "node tools/generate-global-bundled-data.mjs",
+        "node tools/check-license-leaks.mjs"
+      ]
+    },
+    {
+      "id": "GW-T29",
+      "phase": "Phase 19",
+      "title": "BC Sealed Order Gate Hardening (Remove set_unit_tactical_task) & Strict SL-13 Nuclear Standoff Redaction (OBS-16-6, OBS-16-8, D-042)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "cargo test -p sim-core --test phase19_invariants_and_combined_arms",
+        "cargo test -p cloud-gateway --test phase19_strict_fow_and_campaign_bounds test_obs16_8_strict_sl13_redacts_enemy_nuclear_standoff_from_faction_cells -- --exact"
+      ]
+    },
+    {
+      "id": "GW-T30",
+      "phase": "Phase 19",
+      "title": "BC Phase 16 Spec Alignment: 2,000-Tick Campaign Cap, Artillery 15-40/35-85 km Bands, ISR/Arty MBT Screen, 1.8:1 Defending Threshold & SL-13 Track Power (OBS-16-1..OBS-16-5, OBS-16-7, D-042)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "cargo test -p sim-core --test phase19_invariants_and_combined_arms",
+        "cargo test -p sim-ai-c2 --test phase19_doctrine_and_artillery_bands",
+        "cargo test -p cloud-gateway --test phase19_strict_fow_and_campaign_bounds"
+      ]
     }
   ],
   "milestones": [
@@ -496,7 +531,8 @@
     { "phase": "Phase 15", "title": "Explicit Conventional Victory Odds, Branch/Country Force Losses & Center-Stage Campaign Results Board", "status": "DONE" },
     { "phase": "Phase 16", "title": "Capability-Derived Doctrines, 20-Class Target-Domain & Combined-Arms Combat, Sub-Stepped Multi-Speed Live Outcomes", "status": "DONE", "commit_sha": "3f40f22", "ledger": "docs/VALIDATION_LEDGER.md (Phase 16 Checkpoints)", "open_observation_count": 10 },
     { "phase": "Phase 17", "title": "Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition, Reader's Guide & Plain-Language Command Center", "status": "DONE", "commit_sha": "66ca63a" },
-    { "phase": "Phase 18", "title": "Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints", "status": "DONE", "commit_sha": "HEAD", "ledger": "docs/VALIDATION_LEDGER.md (Phase 18 Summary)", "open_observation_count": 8 }
+    { "phase": "Phase 18", "title": "Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints", "status": "DONE", "commit_sha": "b884e34", "ledger": "docs/VALIDATION_LEDGER.md (Phase 18 Summary)", "open_observation_count": 6 },
+    { "phase": "Phase 19", "title": "Pre-Push Hygiene, Sealed Order Gate Hardening, Strict SL-13 Standoff Redaction & Phase 16 Alignment", "status": "DONE", "commit_sha": "HEAD", "ledger": "docs/VALIDATION_LEDGER.md (Phase 19 Summary)", "open_observation_count": 0 }
   ],
   "personas": [
     {

@@ -13,9 +13,9 @@ mod role_tactics_surface;
 pub mod tactical_helpers;
 
 pub use doctrine::{
-    classify_operational_doctrine, compute_formation_power_index, CampaignPhaseKind,
-    ObservedEnemyContact, OperationalDoctrineContext, OperationalDoctrineKind,
-    OwnFormationSnapshot,
+    classify_operational_doctrine, compute_formation_power_index,
+    compute_observed_contact_power_index, CampaignPhaseKind, ObservedEnemyContact,
+    OperationalDoctrineContext, OperationalDoctrineKind, OwnFormationSnapshot,
 };
 pub use planner::{DoctrineDirective, HtnDoctrinePlanner, HtnTask};
 pub use role_tactics::plan_doctrinal_faction_actions;

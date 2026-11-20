@@ -96,33 +96,41 @@ pub struct OperationalDoctrineContext {
     pub enemy_axis_target: Wgs84Coord,
 }
 
+fn equipment_class_power_weight(eq: Option<AggregateEquipmentClass>) -> f64 {
+    use AggregateEquipmentClass as E;
+    match eq {
+        Some(E::AircraftCarrier) => 65.0,
+        Some(E::CruiserDestroyer | E::AttackSubmarineNuclearPowered) => 22.0,
+        Some(E::FrigateCorvette | E::AttackSubmarineDiesel | E::StrikeBomberConventional) => 14.0,
+        Some(E::MultiroleFighter | E::LongRangeSam | E::ConventionalTheaterMissileEw) => 8.5,
+        Some(E::AewAndIsrAircraft | E::TankerTransportAircraft | E::AmphibiousSealiftShip) => 6.0,
+        Some(E::MultipleLaunchRocketSystem | E::ShortMediumRangeSam | E::AttackHelicopter) => 4.2,
+        Some(E::MainBattleTank | E::SelfPropelledArtillery | E::ArmedUcavDroneWing) => 3.0,
+        Some(E::InfantryFightingVehicleApc | E::MotorizedLightInfantry) | None => 1.6,
+    }
+}
+
 /// Computes weighted conventional combat power from a side's live formations.
 pub fn compute_formation_power_index(units: &[OwnFormationSnapshot]) -> f64 {
-    use AggregateEquipmentClass as E;
     let mut sum = 0.0;
     for u in units {
         if u.hull_count == 0 {
             continue;
         }
-        let w = match u.equipment_class {
-            Some(E::AircraftCarrier) => 65.0,
-            Some(E::CruiserDestroyer | E::AttackSubmarineNuclearPowered) => 22.0,
-            Some(E::FrigateCorvette | E::AttackSubmarineDiesel | E::StrikeBomberConventional) => {
-                14.0
-            }
-            Some(E::MultiroleFighter | E::LongRangeSam | E::ConventionalTheaterMissileEw) => 8.5,
-            Some(E::AewAndIsrAircraft | E::TankerTransportAircraft | E::AmphibiousSealiftShip) => {
-                6.0
-            }
-            Some(E::MultipleLaunchRocketSystem | E::ShortMediumRangeSam | E::AttackHelicopter) => {
-                4.2
-            }
-            Some(E::MainBattleTank | E::SelfPropelledArtillery | E::ArmedUcavDroneWing) => 3.0,
-            Some(E::InfantryFightingVehicleApc | E::MotorizedLightInfantry) | None => 1.6,
-        };
+        let w = equipment_class_power_weight(u.equipment_class);
         sum += f64::from(u.hull_count) * w * f64::from(u.readiness_pct.clamp(0.2, 1.0));
     }
     sum.max(1.0)
+}
+
+/// Estimates opposing combat power strictly from `SL-13` perceptual tracks (never raw enemy truth, `OBS-16-7`).
+pub fn compute_observed_contact_power_index(contacts: &[ObservedEnemyContact]) -> f64 {
+    let mut sum = 0.0;
+    for c in contacts {
+        let w = equipment_class_power_weight(c.equipment_class);
+        sum += f64::from(c.estimated_hulls.max(1)) * w * 0.85;
+    }
+    sum
 }
 
 /// Classifies operational doctrine and active campaign phase without referencing country ISO codes.

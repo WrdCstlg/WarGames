@@ -133,8 +133,8 @@ pub fn init_coalition_runtime_meta(
         side_a_in.committed_combat_power.mode,
         side_b_in.committed_combat_power.mode,
     );
-    meta.side_a_is_defending = pb >= pa * 1.6;
-    meta.side_b_is_defending = pa >= pb * 1.6;
+    meta.side_a_is_defending = pb >= pa * 1.8;
+    meta.side_b_is_defending = pa >= pb * 1.8;
     ensure_initial_flot_recorded(world, &mut meta);
     meta
 }
@@ -146,7 +146,7 @@ pub fn execute_campaign_steps(
     params: &StepExecutionParams,
 ) -> StepExecutionOutcome {
     ensure_initial_flot_recorded(world, meta);
-    let steps = params.steps.clamp(1, 240);
+    let steps = params.steps.clamp(1, 2_000);
     let mut last_dt = 30.0_f64;
     let mut total_eng = 0_usize;
 
@@ -164,6 +164,7 @@ pub fn execute_campaign_steps(
         if params.ai_opponent && !params.ai_factions.is_empty() {
             let (meta_snap, facs) = (meta.clone(), params.ai_factions.clone());
             let (mut doc_a, mut doc_b) = (None, None);
+            let mut task_updates: Vec<(u64, &'static str)> = Vec::new();
             world.step_tick_with_substep_hook(eff_dt, |w, sub_idx, _sub_dt| {
                 let sub_tracks =
                     recompute_sensor_fow_tracks_at_substep(w, &meta_snap, sub_idx as u64);
@@ -173,17 +174,21 @@ pub fn execute_campaign_steps(
                     .wrapping_add(sub_idx as u64);
                 let mut batches = Vec::new();
                 for &fac in &facs {
-                    let (doc, phase, mut b) =
+                    let (doc, phase, mut labels, mut b) =
                         plan_single_faction_c2(w, &meta_snap, &sub_tracks, fac, issued);
                     if fac == 1 {
                         doc_a = Some((doc, phase));
                     } else if fac == 2 {
                         doc_b = Some((doc, phase));
                     }
+                    task_updates.append(&mut labels);
                     batches.append(&mut b);
                 }
                 batches
             });
+            for (uid, label) in task_updates {
+                meta.unit_tactical_tasks.insert(uid, label.to_string());
+            }
             if let Some((d, p)) = doc_a {
                 (meta.side_a_doctrine, meta.side_a_phase) = (d, p);
             }

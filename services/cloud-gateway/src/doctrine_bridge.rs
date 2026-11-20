@@ -8,8 +8,8 @@ use crate::{
 };
 use polemos_schemas::AggregateEquipmentClass;
 use sim_ai_c2::{
-    compute_formation_power_index, HtnDoctrinePlanner, ObservedEnemyContact,
-    OperationalDoctrineContext, OwnFormationSnapshot,
+    compute_formation_power_index, compute_observed_contact_power_index, HtnDoctrinePlanner,
+    ObservedEnemyContact, OperationalDoctrineContext, OwnFormationSnapshot,
 };
 use sim_core::{capability_profile, DeterministicWorldEcs, SubstepC2Batch};
 
@@ -84,34 +84,27 @@ pub fn infer_class_from_sidc_or_meta(
     })
 }
 
-fn static_osint_power_for_faction(meta: &TheaterRuntimeState, fac: u16) -> f64 {
-    let zero = sim_geodesy::Wgs84Coord {
-        lat_deg: 0.0,
-        lon_deg: 0.0,
-        alt_m: 0.0,
-    };
-    let snaps: Vec<OwnFormationSnapshot> = meta
-        .unit_meta
-        .values()
-        .filter(|m| m.faction_id == fac && m.initial_hulls > 0)
-        .map(|m| OwnFormationSnapshot {
-            entity_id: m.entity_id,
-            faction_id: fac,
-            equipment_class: infer_class_from_sidc_or_meta(None, Some(m), "", 0.0),
-            sidc_2525e: String::new(),
-            position: zero,
-            hull_count: m.initial_hulls,
-            munition_rounds: 100,
-            fuel_kg: 1_000.0,
-            readiness_pct: 0.90,
-            suppression_pct: 0.0,
-            cooldown_remaining_s: 0.0,
-            primary_sku: m.primary_sku.clone(),
-            secondary_sku: m.secondary_sku.clone(),
-            max_speed_mps: m.max_speed_mps,
-        })
-        .collect();
-    compute_formation_power_index(&snaps)
+fn estimate_hulls_from_track_sidc(sidc: &str, eq: Option<AggregateEquipmentClass>) -> u32 {
+    use AggregateEquipmentClass as E;
+    match eq {
+        Some(E::AircraftCarrier) => return 1,
+        Some(
+            E::CruiserDestroyer
+            | E::AttackSubmarineNuclearPowered
+            | E::AttackSubmarineDiesel
+            | E::AmphibiousSealiftShip,
+        ) => return 3,
+        Some(E::FrigateCorvette | E::AewAndIsrAircraft | E::TankerTransportAircraft) => return 4,
+        _ => {}
+    }
+    match sidc.get(8..10) {
+        Some("18") => 24,
+        Some("17") => 18,
+        Some("16") => 14,
+        Some("15") => 10,
+        Some("14") => 6,
+        _ => 8,
+    }
 }
 
 pub fn plan_single_faction_c2(
@@ -120,7 +113,12 @@ pub fn plan_single_faction_c2(
     tracks: &[PerceptualTrackInput],
     fac: u16,
     issued_tick: u64,
-) -> (String, String, Vec<SubstepC2Batch>) {
+) -> (
+    String,
+    String,
+    Vec<(u64, &'static str)>,
+    Vec<SubstepC2Batch>,
+) {
     let mut own = Vec::new();
     for (&uid, u) in world.iter_units() {
         if u.is_disaggregated_container() || u.faction_id() != fac || u.hull_count() == 0 {
@@ -174,20 +172,22 @@ pub fn plan_single_faction_c2(
     let contacts: Vec<ObservedEnemyContact> = tracks
         .iter()
         .filter(|t| t.observer_faction_id == fac)
-        .map(|t| ObservedEnemyContact {
-            entity_id: t.track_id,
-            equipment_class: infer_class_from_sidc_or_meta(
+        .map(|t| {
+            let eq = infer_class_from_sidc_or_meta(
                 None,
                 None,
                 &t.suspected_sidc_2525e,
                 t.estimated_pos.alt_m,
-            ),
-            sidc_2525e: t.suspected_sidc_2525e.clone(),
-            position: t.estimated_pos,
-            estimated_hulls: 8,
+            );
+            ObservedEnemyContact {
+                entity_id: t.track_id,
+                equipment_class: eq,
+                sidc_2525e: t.suspected_sidc_2525e.clone(),
+                position: t.estimated_pos,
+                estimated_hulls: estimate_hulls_from_track_sidc(&t.suspected_sidc_2525e, eq),
+            }
         })
         .collect();
-    let opp = if fac == 1 { 2 } else { 1 };
     let ctx = OperationalDoctrineContext {
         faction_id: fac,
         posture: meta.posture,
@@ -197,23 +197,22 @@ pub fn plan_single_faction_c2(
             meta.side_b_is_defending
         },
         own_combat_power_index: compute_formation_power_index(&own),
-        estimated_enemy_power_index: static_osint_power_for_faction(meta, opp),
+        estimated_enemy_power_index: compute_observed_contact_power_index(&contacts),
         sim_elapsed_seconds: world.sim_elapsed_seconds(),
         enemy_axis_target: opposing_anchor(meta, fac),
     };
     let (doc, phase, actions) =
         HtnDoctrinePlanner::new().plan_faction_turn(&own, &contacts, &ctx, issued_tick);
-    let batches = actions
-        .into_iter()
-        .map(|a| SubstepC2Batch {
-            entity_id: a.entity_id,
-            tactical_task: a.tactical_task,
-            orders: a.orders,
-        })
-        .collect();
+    let mut labels = Vec::with_capacity(actions.len());
+    let mut batches = Vec::with_capacity(actions.len());
+    for a in actions {
+        labels.push((a.entity_id, a.tactical_task));
+        batches.push(SubstepC2Batch { orders: a.orders });
+    }
     (
         doc.as_label().to_string(),
         phase.as_label().to_string(),
+        labels,
         batches,
     )
 }

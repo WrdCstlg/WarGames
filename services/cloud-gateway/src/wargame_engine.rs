@@ -192,7 +192,7 @@ pub fn enqueue_ai_opponent_orders(
     tracks: &[PerceptualTrackInput],
     ai_faction: u16,
 ) {
-    let (doc, phase, batches) = crate::campaign_stepper::plan_single_faction_c2(
+    let (doc, phase, task_labels, batches) = crate::campaign_stepper::plan_single_faction_c2(
         world,
         meta,
         tracks,
@@ -206,8 +206,10 @@ pub fn enqueue_ai_opponent_orders(
         meta.side_b_doctrine = doc;
         meta.side_b_phase = phase;
     }
+    for (uid, label) in task_labels {
+        meta.unit_tactical_tasks.insert(uid, label.to_string());
+    }
     for b in batches {
-        world.set_unit_tactical_task(b.entity_id, b.tactical_task);
         for vo in &b.orders {
             let _ = world.apply_validated_order(vo);
         }

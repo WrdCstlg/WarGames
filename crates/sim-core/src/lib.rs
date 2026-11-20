@@ -415,12 +415,6 @@ impl DeterministicWorldEcs {
         recommend_adaptive_dt_s(&self.units, !self.pending_salvos.is_empty())
     }
 
-    pub fn set_unit_tactical_task(&mut self, entity_id: u64, task: impl Into<String>) {
-        if let Some(u) = self.units.get_mut(&entity_id) {
-            u.tactical_task = task.into();
-        }
-    }
-
     pub fn rng_hierarchy(&self) -> &DeterministicRngHierarchy {
         &self.rng_hierarchy
     }

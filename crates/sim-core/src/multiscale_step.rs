@@ -14,10 +14,9 @@ use sim_geodesy::{GeodesicSolver, Wgs84GeodesicSolver};
 use sim_invariants::ValidatedOrder;
 
 /// Planned C2 hook batch returned at tactical sub-step boundaries during multi-speed stepping.
+/// Mutates `DeterministicWorldEcs` exclusively through sealed `ValidatedOrder` tokens (`D-042`).
 #[derive(Debug, Clone)]
 pub struct SubstepC2Batch {
-    pub entity_id: u64,
-    pub tactical_task: &'static str,
     pub orders: Vec<ValidatedOrder>,
 }
 
@@ -147,7 +146,6 @@ where
     };
     world.sim_elapsed_seconds += safe_dt;
     for b in c2_hook(world, 0, safe_dt.min(60.0)) {
-        world.set_unit_tactical_task(b.entity_id, b.tactical_task);
         for vo in &b.orders {
             let _ = world.apply_validated_order(vo);
         }
@@ -160,7 +158,6 @@ where
         if sub_idx > 0 && c2_accum_s >= 60.0 {
             c2_accum_s = 0.0;
             for b in c2_hook(world, sub_idx, sub_dt) {
-                world.set_unit_tactical_task(b.entity_id, b.tactical_task);
                 for vo in &b.orders {
                     let _ = world.apply_validated_order(vo);
                 }

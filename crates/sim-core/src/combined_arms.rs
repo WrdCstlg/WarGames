@@ -81,16 +81,17 @@ pub fn is_sam_degraded_by_enemy_ew(
     })
 }
 
-/// Counts combined-arms screening components (`infantry_screen`, `shorad_umbrella`) around an armor unit.
+/// Counts combined-arms screening components (`infantry_screen`, `shorad_umbrella`, `fires_isr_support`) around armor.
 pub fn armor_combined_arms_screen(
     units: &IndexMap<u64, UnitEcsComponent>,
     armor_id: u64,
     faction_id: u16,
     armor_pos: Wgs84Coord,
-) -> (bool, bool) {
+) -> (bool, bool, bool) {
     let solver = Wgs84GeodesicSolver;
     let mut inf_screen = false;
     let mut ad_umbrella = false;
+    let mut fires_isr = false;
     for (&uid, u) in units {
         if uid == armor_id
             || u.is_disaggregated_container()
@@ -109,10 +110,17 @@ pub fn armor_combined_arms_screen(
                 AggregateEquipmentClass::ShortMediumRangeSam
                 | AggregateEquipmentClass::LongRangeSam,
             ) if d <= 68_000.0 => ad_umbrella = true,
+            Some(AggregateEquipmentClass::SelfPropelledArtillery) if d <= 45_000.0 => {
+                fires_isr = true
+            }
+            Some(AggregateEquipmentClass::MultipleLaunchRocketSystem) if d <= 85_000.0 => {
+                fires_isr = true
+            }
+            Some(AggregateEquipmentClass::ArmedUcavDroneWing) if d <= 120_000.0 => fires_isr = true,
             _ => {}
         }
     }
-    (inf_screen, ad_umbrella)
+    (inf_screen, ad_umbrella, fires_isr)
 }
 
 /// Applies AEW/Tanker, ISR sensor-to-shooter, EW SAM suppression, Shoot-and-Scoot, Entrenchment,
@@ -183,9 +191,9 @@ pub fn evaluate_combined_arms_salvo_modifiers(
     }
 
     if sh_eq == Some(AggregateEquipmentClass::MainBattleTank) {
-        let (inf_sc, ad_sc) =
+        let (inf_sc, ad_sc, fires_isr) =
             armor_combined_arms_screen(units, shooter_id, sh_fac, shooter.position());
-        if (inf_sc && ad_sc) || isr_cued || target.suppression_pct() >= 0.15 {
+        if (inf_sc && ad_sc) || fires_isr || isr_cued || target.suppression_pct() >= 0.15 {
             w.base_pk = (w.base_pk * 1.16).clamp(0.05, 0.96);
         } else if !inf_sc && !ad_sc {
             w.base_pk = (w.base_pk * 0.78).clamp(0.05, 0.95);
@@ -193,12 +201,17 @@ pub fn evaluate_combined_arms_salvo_modifiers(
     }
 
     if tg_eq == Some(AggregateEquipmentClass::MainBattleTank) {
-        let (inf_sc, ad_sc) =
+        let (inf_sc, ad_sc, fires_isr) =
             armor_combined_arms_screen(units, target_id, tg_fac, target.position());
-        if inf_sc && ad_sc {
+        if inf_sc && ad_sc && fires_isr {
+            w.base_pk = (w.base_pk * 0.56).clamp(0.04, 0.95);
+            w.defender_intercept_pk = (w.defender_intercept_pk + 0.16).clamp(0.0, 0.85);
+        } else if inf_sc && ad_sc {
             w.base_pk = (w.base_pk * 0.62).clamp(0.04, 0.95);
             w.defender_intercept_pk = (w.defender_intercept_pk + 0.14).clamp(0.0, 0.85);
-        } else if inf_sc || ad_sc {
+        } else if (inf_sc || ad_sc) && fires_isr {
+            w.base_pk = (w.base_pk * 0.76).clamp(0.04, 0.95);
+        } else if inf_sc || ad_sc || fires_isr {
             w.base_pk = (w.base_pk * 0.84).clamp(0.04, 0.95);
         } else {
             w.base_pk = (w.base_pk * 1.48).clamp(0.05, 0.97);
@@ -207,12 +220,12 @@ pub fn evaluate_combined_arms_salvo_modifiers(
     }
 
     if tg_eq == Some(AggregateEquipmentClass::MotorizedLightInfantry)
-        && (target.tactical_task() == "CHOKEPOINT_DEFENSE" || target.ordered_speed_mps() <= 2.5)
+        && target.ordered_speed_mps() <= 2.5
     {
         w.base_pk = (w.base_pk * 0.56).clamp(0.04, 0.95);
     }
     if sh_eq == Some(AggregateEquipmentClass::MotorizedLightInfantry)
-        && (shooter.tactical_task() == "CHOKEPOINT_DEFENSE" || shooter.ordered_speed_mps() <= 2.5)
+        && shooter.ordered_speed_mps() <= 2.5
         && matches!(
             tg_eq,
             Some(
@@ -230,7 +243,7 @@ pub fn evaluate_combined_arms_salvo_modifiers(
             AggregateEquipmentClass::SelfPropelledArtillery
                 | AggregateEquipmentClass::MultipleLaunchRocketSystem
         )
-    ) && (target.tactical_task() == "SHOOT_AND_SCOOT" || target.ordered_speed_mps() >= 3.0)
+    ) && target.ordered_speed_mps() >= 3.0
     {
         w.base_pk = (w.base_pk * 0.58).clamp(0.04, 0.95);
     }

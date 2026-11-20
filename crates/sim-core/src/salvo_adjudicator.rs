@@ -178,7 +178,6 @@ pub(crate) fn compute_world_sha256(world: &DeterministicWorldEcs) -> [u8; 32] {
         hasher.update(unit.munition_rounds.to_le_bytes());
         if world.tick_index > 0 {
             hasher.update(canonical_f32_bits(unit.weapon_cooldown_remaining_s));
-            hasher.update(unit.tactical_task.as_bytes());
         }
     }
     let digest = hasher.finalize();

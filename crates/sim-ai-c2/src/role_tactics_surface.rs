@@ -66,9 +66,9 @@ fn plan_standoff_artillery(
     let cp = capability_profile(eq);
     let (band_min_m, band_opt_m, band_max_m) =
         if eq == AggregateEquipmentClass::SelfPropelledArtillery {
-            (16_000.0, 27_000.0, 38_000.0)
+            (15_000.0, 27_000.0, 40_000.0)
         } else {
-            (38_000.0, 58_000.0, 78_000.0)
+            (35_000.0, 58_000.0, 85_000.0)
         };
     let solver = Wgs84GeodesicSolver;
     let dist_front_m = solver.inverse_geodesic_distance_m(u.position, geom.contact_front);
@@ -99,7 +99,7 @@ fn plan_standoff_artillery(
         }
         return PlannedUnitAction {
             entity_id: u.entity_id,
-            tactical_task: "SHOOT_AND_SCOOT",
+            tactical_task: "ARTILLERY_REPOSITION",
             orders,
         };
     }

@@ -178,6 +178,8 @@ fn redact_enemy_for_fow(s: &mut SideLiveSummaryDto, confirmed_kills: u32) {
     s.flot_progress_km = 0.0;
     s.active_doctrine = "SENSOR_FOW_REDACTED".to_string();
     s.campaign_phase = "SENSOR_FOW_REDACTED".to_string();
+    s.nuclear_backed = false;
+    s.existential_threshold = 0.0;
     s.branches.clear();
 }
 
@@ -198,8 +200,9 @@ pub fn compute_live_outcome_summary(
         }
     };
     let (sh_a, sh_b) = (shadow_of(&side_a), shadow_of(&side_b));
-    let standoff = (side_a.nuclear_backed && side_a.loss_ratio >= side_a.existential_threshold)
-        || (side_b.nuclear_backed && side_b.loss_ratio >= side_b.existential_threshold);
+    let standoff_a = side_a.nuclear_backed && side_a.loss_ratio >= side_a.existential_threshold;
+    let standoff_b = side_b.nuclear_backed && side_b.loss_ratio >= side_b.existential_threshold;
+    let mut standoff = standoff_a || standoff_b;
     let (t, la, lb) = (
         world.sim_elapsed_seconds(),
         side_a.loss_ratio,
@@ -251,6 +254,11 @@ pub fn compute_live_outcome_summary(
             1 => sh_a.min(1.0),
             2 => sh_b.min(1.0),
             _ => 0.0,
+        };
+        standoff = match v {
+            1 => standoff_a,
+            2 => standoff_b,
+            _ => false,
         };
         regime = if standoff {
             SimulatedOutcomeRegime::ExistentialDeterrenceStandoff

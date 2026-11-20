@@ -1,0 +1,28 @@
+# Project Polemos -- Canonical Line-Ending Policy (OBS-18-8 / D-042)
+# Prevents Windows core.autocrlf=true checkouts from rewriting hash-pinned Tier B
+# JSON snapshots or source files to CRLF and failing SHA-256 parity checks.
+
+* text=auto eol=lf
+*.json text eol=lf
+*.rs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.fbs text eol=lf
+*.sql text eol=lf
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.wasm binary
+*.exe binary

@@ -219,7 +219,7 @@ async fn post_step_handler(
         &mut meta,
         &StepExecutionParams {
             dt_s: req.dt_s,
-            steps: req.steps,
+            steps: req.steps.clamp(1, 240),
             ai_opponent: req.ai_opponent,
             auto_adaptive: req.auto_adaptive,
             ai_factions,

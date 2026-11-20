@@ -176,7 +176,6 @@ fn test_role_kinematics_standoff_orbit_and_shoot_and_scoot() {
         enemy_front.lon_deg,
         20,
     ));
-    world.set_unit_tactical_task(103, scoot_act.tactical_task);
     for vo in &scoot_act.orders {
         world
             .apply_validated_order(vo)
@@ -328,7 +327,6 @@ fn test_doctrinal_differentiation_and_combined_arms_synergy() {
             suppression_per_leaker: 0.06,
         });
         w.register_unit(mk_ecs_unit(101, 1, E::MainBattleTank, 54.00, 22.00, 40));
-        w.set_unit_tactical_task(101, "COMBINED_ARMS_ADVANCE");
         if screened {
             w.register_unit(mk_ecs_unit(
                 102,
@@ -356,7 +354,6 @@ fn test_doctrinal_differentiation_and_combined_arms_synergy() {
             22.00,
             30,
         ));
-        w.set_unit_tactical_task(201, "CHOKEPOINT_DEFENSE");
 
         for tick in 0..4_u64 {
             let raw = format!(
