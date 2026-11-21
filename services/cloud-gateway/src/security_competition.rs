@@ -234,12 +234,12 @@ pub fn resolve_dyad_security_competition_and_posture(
 
     let rationale = if is_core {
         format!(
-            "Core Security Competition in {}: direct homeland proximity or primary rivalry corridor (standard Boulding alpha=0.045, full continental ground mobilization, homeland D-019 deterrence active).",
+            "Core Security Competition in {}: direct homeland proximity or primary rivalry corridor. Standard distance decay applies, continental ground forces mobilize in full, and homeland nuclear deterrence thresholds remain active.",
             resolved.name
         )
     } else {
         format!(
-            "Periphery / Expeditionary Conflict in {} (outside primary security competition {}): distant heavy ground armor is capped by strategic airlift/sealift, Boulding LSG steepens (alpha=0.085), expeditionary breakpoints tighten (*0.72), and D-019 homeland deterrence applies only to local states.",
+            "Periphery / Expeditionary Conflict in {} (outside primary security competition {}): distant heavy ground forces are capped by strategic airlift and sealift, distance decay steepens, expeditionary endurance breakpoints tighten, and homeland deterrence applies only to local states.",
             resolved.name, primary.name
         )
     };

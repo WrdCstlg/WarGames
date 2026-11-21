@@ -11,6 +11,7 @@ use crate::{
         RflexAdjudicationOverrideReq, SourcesCatalogResponse, ValidateCoalitionReq,
         ValidateCoalitionResp,
     },
+    run_fow_and_compare::{build_coa_compare_router, redact_run_record_for_role},
     GatewayAppState, SessionRole, WsSessionQuery,
 };
 use axum::{
@@ -30,11 +31,11 @@ fn err_resp(status: StatusCode, code: &str, msg: impl AsRef<str>) -> Response {
 }
 
 fn bad_role() -> Response {
-    err_resp(
-        StatusCode::BAD_REQUEST,
-        "INVALID_ROLE",
-        "Invalid or missing RBAC role",
-    )
+    err_resp(StatusCode::BAD_REQUEST, "INVALID_ROLE", "Invalid role")
+}
+
+fn unproc(code: &str, msg: &str) -> Response {
+    err_resp(StatusCode::UNPROCESSABLE_ENTITY, code, msg)
 }
 
 fn ok_json<T: Serialize>(code: &str, data: T) -> Response {
@@ -64,19 +65,11 @@ async fn get_countries_handler(
     let weights = query.weights();
     let store = state.coalition.read().await;
     let Some(snap) = store.snapshots.get(&year) else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "UNSUPPORTED_YEAR",
-            "Unsupported year",
-        );
+        return unproc("UNSUPPORTED_YEAR", "Unsupported year");
     };
     let profiles: Vec<_> = snap.countries.values().cloned().collect();
     let Ok(balance_rows) = compute_open_composite_index(&profiles, &weights) else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "INVALID_WEIGHTS",
-            "Invalid weights",
-        );
+        return unproc("INVALID_WEIGHTS", "Invalid weights");
     };
     ok_json(
         "COUNTRIES_READY",
@@ -105,22 +98,14 @@ async fn get_country_detail_handler(
     let code = iso3.to_ascii_uppercase();
     let store = state.coalition.read().await;
     let Some(snap) = store.snapshots.get(&year) else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "UNSUPPORTED_YEAR",
-            "Unsupported year",
-        );
+        return unproc("UNSUPPORTED_YEAR", "Unsupported year");
     };
     let Some(profile) = snap.countries.get(&code).cloned() else {
         return err_resp(StatusCode::NOT_FOUND, "UNKNOWN_COUNTRY", "Unknown ISO-3");
     };
     let all_profiles: Vec<_> = snap.countries.values().cloned().collect();
     let Ok(rows) = compute_open_composite_index(&all_profiles, &query.weights()) else {
-        return err_resp(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "INVALID_WEIGHTS",
-            "Invalid weights",
-        );
+        return unproc("INVALID_WEIGHTS", "Invalid weights");
     };
     let balance = rows
         .into_iter()
@@ -183,12 +168,12 @@ async fn get_run_handler(
     Query(query): Query<WsSessionQuery>,
     State(state): State<GatewayAppState>,
 ) -> Response {
-    if parse_role_str(query.role.as_deref()).is_err() {
+    let Ok(role) = parse_role_str(query.role.as_deref()) else {
         return bad_role();
-    }
+    };
     let store = state.coalition.read().await;
     match store.completed_runs.get(&run_id).cloned() {
-        Some(rec) => ok_json("COALITION_RUN_READY", rec),
+        Some(rec) => ok_json("COALITION_RUN_READY", redact_run_record_for_role(rec, role)),
         None => err_resp(StatusCode::NOT_FOUND, "UNKNOWN_RUN", "Unknown run_id"),
     }
 }
@@ -205,11 +190,7 @@ async fn post_validate_coalition_handler(
     let base_snap = {
         let store = state.coalition.read().await;
         let Some(s) = store.snapshots.get(&year) else {
-            return err_resp(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                "UNSUPPORTED_YEAR",
-                "Unsupported year",
-            );
+            return unproc("UNSUPPORTED_YEAR", "Unsupported year");
         };
         s.clone()
     };
@@ -247,7 +228,10 @@ async fn post_launch_coalition_handler(
         );
     }
     match execute_coalition_campaign(&state, req, &format!("{role:?}")).await {
-        Ok(rec) => ok_json("COALITION_CAMPAIGN_COMPLETED", rec),
+        Ok(rec) => ok_json(
+            "COALITION_CAMPAIGN_COMPLETED",
+            redact_run_record_for_role(rec, role),
+        ),
         Err((code, msg)) => err_resp(StatusCode::UNPROCESSABLE_ENTITY, &code, msg),
     }
 }
@@ -292,6 +276,7 @@ pub fn build_coalition_router() -> Router<GatewayAppState> {
             "/api/v1/adjudication/override",
             post(post_adjudication_override_handler),
         )
+        .merge(build_coa_compare_router())
         .merge(crate::replication_api::build_replication_router())
         .merge(crate::tier_a_and_local_api::build_stage2_coalition_router())
 }

@@ -53,6 +53,12 @@ pub struct ReplicationVerifyResp {
     pub bit_identical: bool,
     pub reproduced_final_state_sha256: String,
     pub expected_final_state_sha256: String,
+    #[serde(default)]
+    pub snapshot_sha256_matched: bool,
+    #[serde(default)]
+    pub expected_snapshot_sha256: String,
+    #[serde(default)]
+    pub actual_snapshot_sha256: String,
 }
 
 fn err_resp(status: StatusCode, code: &str, msg: impl AsRef<str>) -> Response {
@@ -234,12 +240,16 @@ async fn post_replicate_run_handler(
         );
     }
     let reproduced = hex32(&world.compute_state_sha256());
+    let snap_matched = pkg.bundled_snapshot_sha256_hex == snap.snapshot_sha256_hex;
     ok_json(
         "REPLICATION_VERIFIED",
         ReplicationVerifyResp {
             bit_identical: reproduced == pkg.expected_final_state_sha256,
             reproduced_final_state_sha256: reproduced,
             expected_final_state_sha256: pkg.expected_final_state_sha256,
+            snapshot_sha256_matched: snap_matched,
+            expected_snapshot_sha256: pkg.bundled_snapshot_sha256_hex,
+            actual_snapshot_sha256: snap.snapshot_sha256_hex,
         },
     )
 }

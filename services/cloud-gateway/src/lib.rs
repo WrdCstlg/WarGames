@@ -35,6 +35,7 @@ pub mod dyad_theater_gen;
 pub mod global_theaters_data;
 pub mod live_outcome;
 pub mod replication_api;
+pub mod run_fow_and_compare;
 pub mod security_competition;
 pub mod theater_catalog;
 pub mod theater_seed;
