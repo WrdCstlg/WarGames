@@ -377,3 +377,11 @@
 {"ts":"2026-11-21T16:38:24.113Z","task_id":"RS-T02","cmd":"node tools/check-license-leaks.mjs","duration_ms":151,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
 {"ts":"2026-11-21T16:38:33.712Z","task_id":"RS-T02","cmd":"cargo test -p data-ingest --test phase20_model_prior_provenance --test phase9_schemas_and_migrations","duration_ms":9448,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
 {"ts":"2026-11-21T16:38:52.572Z","task_id":"RS-T02","cmd":"cargo test -p cloud-gateway --test phase20_model_prior_weapons --test phase18_citation_integrity","duration_ms":18749,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:43:39.105Z","task_id":"RS-T03","cmd":"cargo test -p sim-analytics","duration_ms":13033,"exit_code":0,"dirty_file_count":12,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:44:15.175Z","task_id":"RS-T03","cmd":"cargo test -p cloud-gateway --test phase9_rand_face_validity --test phase15_results_and_losses --test phase16_multiscale_doctrine_and_outcomes --test phase12_command_center_auto_plan","duration_ms":35945,"exit_code":0,"dirty_file_count":13,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:45:34.779Z","task_id":"RS-T03","cmd":"cargo test -p sim-analytics --test phase20_operational_campaign_mc","duration_ms":6171,"exit_code":0,"dirty_file_count":14,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:45:35.078Z","task_id":"RS-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":181,"exit_code":1,"dirty_file_count":14,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:46:23.075Z","task_id":"RS-T03","cmd":"cargo test -p sim-analytics --test phase20_operational_campaign_mc","duration_ms":6057,"exit_code":0,"dirty_file_count":14,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:46:23.381Z","task_id":"RS-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":188,"exit_code":1,"dirty_file_count":14,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:46:48.948Z","task_id":"RS-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":184,"exit_code":1,"dirty_file_count":14,"head_sha":"c922e6e"}
+{"ts":"2026-11-21T16:47:12.207Z","task_id":"RS-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":183,"exit_code":0,"dirty_file_count":14,"head_sha":"c922e6e"}

@@ -235,6 +235,8 @@ pub struct LaunchCoalitionScenarioReq {
     #[serde(default)]
     pub campaign_ticks: Option<u16>,
     #[serde(default)]
+    pub campaign_horizon_hours: Option<f64>,
+    #[serde(default)]
     pub mc_runs: Option<u32>,
     #[serde(default)]
     pub enable_extended_umbrella: Option<bool>,

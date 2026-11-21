@@ -12,8 +12,12 @@ use crate::{
 };
 use data_ingest::FrozenForceSnapshot;
 use indexmap::IndexMap;
-use polemos_schemas::{CoalitionSideSpec, DeterrencePostureKind, TheaterEngagementPosture};
-use sim_analytics::SideAnalyticalInputs;
+use polemos_schemas::{
+    CoalitionSideSpec, DeterrencePostureKind, ServiceBranchKind, TheaterEngagementPosture,
+};
+use sim_analytics::{
+    BranchForceProfile, CountryForceContribution, OperationalCampaignConfig, SideAnalyticalInputs,
+};
 use sim_core::DeterministicWorldEcs;
 use sim_geodesy::{GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver};
 use sim_invariants::AllocatedFrontForce;
@@ -109,6 +113,71 @@ pub fn build_both_analytical_sides(
         )
     };
     (build(0, 1, true), build(1, 0, false))
+}
+
+pub fn build_operational_campaign_config(
+    sides: &[CoalitionSideSpec],
+    allocs: &[AllocatedFrontForce],
+    lsg_by_iso3: &BTreeMap<String, f64>,
+    horizon_hours: f64,
+    theater_id: &str,
+) -> OperationalCampaignConfig {
+    let is_maritime_theater = [
+        "strait",
+        "sea",
+        "gulf",
+        "med",
+        "arctic",
+        "oceania",
+        "caribbean",
+    ]
+    .iter()
+    .any(|k| theater_id.contains(k));
+    let build_side = |side_idx: usize| -> (BranchForceProfile, Vec<CountryForceContribution>) {
+        let side = &sides[side_idx];
+        let mut prof = BranchForceProfile::default();
+        let mut by_iso: BTreeMap<String, ([u32; 4], [f64; 4])> = BTreeMap::new();
+        for al in allocs
+            .iter()
+            .filter(|a| a.faction_id == side.faction_id && a.allocated_units > 0)
+        {
+            let bi = match al.equipment_class.service_branch() {
+                ServiceBranchKind::GroundForces => 0,
+                ServiceBranchKind::AirForce => 1,
+                ServiceBranchKind::NavalForces => 2,
+                ServiceBranchKind::JointEnablers => 3,
+            };
+            let w = crate::coalition_aar::class_combat_weight(al.equipment_class);
+            let lsg = lsg_by_iso3.get(&al.iso3).copied().unwrap_or(0.85);
+            let p = f64::from(al.allocated_units) * w * lsg;
+            prof.hulls_by_branch[bi] = prof.hulls_by_branch[bi].saturating_add(al.allocated_units);
+            prof.power_by_branch[bi] += p;
+            let entry = by_iso.entry(al.iso3.clone()).or_insert(([0; 4], [0.0; 4]));
+            entry.0[bi] = entry.0[bi].saturating_add(al.allocated_units);
+            entry.1[bi] += p;
+        }
+        let countries = by_iso
+            .into_iter()
+            .map(|(iso3, (h, p))| CountryForceContribution {
+                lsg: lsg_by_iso3.get(&iso3).copied().unwrap_or(0.85),
+                iso3,
+                side_index: side_idx as u8,
+                hulls_by_branch: h,
+                power_by_branch: p,
+            })
+            .collect();
+        (prof, countries)
+    };
+    let (side_a_branches, side_a_countries) = build_side(0);
+    let (side_b_branches, side_b_countries) = build_side(1);
+    OperationalCampaignConfig {
+        horizon_hours: horizon_hours.clamp(2.0, 720.0),
+        is_maritime_theater,
+        side_a_branches,
+        side_b_branches,
+        side_a_countries,
+        side_b_countries,
+    }
 }
 
 pub fn init_coalition_runtime_meta(

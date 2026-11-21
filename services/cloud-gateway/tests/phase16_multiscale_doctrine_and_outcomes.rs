@@ -152,6 +152,7 @@ async fn run_dyad_multiscale_sequence(
             historical_comparison_note: None,
             master_seed: seed,
             campaign_ticks: Some(0),
+            campaign_horizon_hours: None,
             mc_runs: Some(48),
             enable_extended_umbrella: Some(true),
             sides: vec![

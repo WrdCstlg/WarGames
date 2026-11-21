@@ -2,8 +2,8 @@
 
 use crate::{
     campaign_stepper::{
-        build_both_analytical_sides, execute_campaign_steps, init_coalition_runtime_meta,
-        StepExecutionParams,
+        build_both_analytical_sides, build_operational_campaign_config, execute_campaign_steps,
+        init_coalition_runtime_meta, StepExecutionParams,
     },
     coalition_aar::build_coalition_aar_markdown,
     coalition_spawn::spawn_coalition_units,
@@ -20,7 +20,7 @@ use crate::{
 };
 use data_ingest::{FrozenForceSnapshot, IngestError};
 use polemos_schemas::{verify_sourced_value_bounds, CoalitionScenario};
-use sim_analytics::run_coalition_analytical_sweep;
+use sim_analytics::run_operational_campaign_sweep;
 use sim_core::DeterministicWorldEcs;
 use sim_invariants::{
     is_prohibited_wmd_identifier, CoalitionInvariantError, CoalitionValidator, InvariantError,
@@ -30,38 +30,37 @@ use sim_invariants::{
 fn hex32(d: &[u8; 32]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
 }
-
 fn cerr(code: &str, msg: impl Into<String>) -> (String, String) {
     (code.to_string(), msg.into())
 }
-
 fn map_coalition_err(err: CoalitionInvariantError) -> (String, String) {
     match err {
         CoalitionInvariantError::ProhibitedWmdPlatform(m) => cerr("WMD_PROHIBITED", m),
         other => cerr("COALITION_INVALID", other.to_string()),
     }
 }
-
 fn map_ingest_err(err: IngestError) -> (String, String) {
     let m = err.to_string();
-    if m.contains("WMD") {
-        cerr("WMD_PROHIBITED", m)
-    } else {
-        cerr("INGEST_INVALID", m)
-    }
+    cerr(
+        if m.contains("WMD") {
+            "WMD_PROHIBITED"
+        } else {
+            "INGEST_INVALID"
+        },
+        m,
+    )
 }
+
+pub type ValidatedCoalitionBundle = (
+    FrozenForceSnapshot,
+    ValidatedCoalition,
+    ValidatedForcePackage,
+);
 
 pub fn validate_coalition_with_snapshot(
     base_snap: &FrozenForceSnapshot,
     req: &ValidateCoalitionReq,
-) -> Result<
-    (
-        FrozenForceSnapshot,
-        ValidatedCoalition,
-        ValidatedForcePackage,
-    ),
-    (String, String),
-> {
+) -> Result<ValidatedCoalitionBundle, (String, String)> {
     let mut snap = base_snap.clone();
     for raw_inv in &req.tier_a_inventories_json {
         snap.apply_tier_a_inventory_json(raw_inv)
@@ -87,18 +86,21 @@ pub async fn execute_coalition_campaign(
     let year = req.as_of_year.unwrap_or(2025);
     let (base_snap, rflex_snapshot) = {
         let store = state.coalition.read().await;
-        let Some(s) = store.snapshots.get(&year) else {
-            return Err(cerr("UNSUPPORTED_YEAR", format!("Unsupported year={year}")));
-        };
+        let s = store
+            .snapshots
+            .get(&year)
+            .ok_or_else(|| cerr("UNSUPPORTED_YEAR", format!("Unsupported year={year}")))?;
         (s.clone(), store.rflex.clone())
     };
-    let val_req = ValidateCoalitionReq {
-        as_of_year: Some(year),
-        sides: req.sides.clone(),
-        neutrals: req.neutrals.clone(),
-        tier_a_inventories_json: req.tier_a_inventories_json.clone(),
-    };
-    let (snap, coalition, raw_pkg) = validate_coalition_with_snapshot(&base_snap, &val_req)?;
+    let (snap, coalition, raw_pkg) = validate_coalition_with_snapshot(
+        &base_snap,
+        &ValidateCoalitionReq {
+            as_of_year: Some(year),
+            sides: req.sides.clone(),
+            neutrals: req.neutrals.clone(),
+            tier_a_inventories_json: req.tier_a_inventories_json.clone(),
+        },
+    )?;
     let resolved_posture = resolve_dyad_security_competition_and_posture(
         &snap,
         &coalition.sides()[0].members,
@@ -111,9 +113,10 @@ pub async fn execute_coalition_campaign(
         &resolved_posture.members,
         coalition.sides(),
     );
-    let desc = resolved_posture.resolved_theater;
-    let lsg_by_iso3 = resolved_posture.boulding_lsg_by_iso3;
-
+    let (desc, lsg_by_iso3) = (
+        resolved_posture.resolved_theater,
+        resolved_posture.boulding_lsg_by_iso3,
+    );
     let run_id = format!(
         "coalition-{}-{}",
         req.scenario_id,
@@ -124,7 +127,6 @@ pub async fn execute_coalition_campaign(
     let unit_meta =
         spawn_coalition_units(&mut world, &desc, &pkg, coalition.neutrals(), &lsg_by_iso3);
     let active_theater_id = desc.id.clone();
-
     let umbrella = req.enable_extended_umbrella.unwrap_or(true);
     let (side_a_in, side_b_in) = build_both_analytical_sides(
         &snap,
@@ -136,6 +138,13 @@ pub async fn execute_coalition_campaign(
         &side_diags,
     );
 
+    let op_cfg = build_operational_campaign_config(
+        coalition.sides(),
+        pkg.allocations(),
+        &lsg_by_iso3,
+        req.campaign_horizon_hours.unwrap_or(168.0),
+        &desc.id,
+    );
     let mut meta = init_coalition_runtime_meta(
         &world,
         desc,
@@ -147,23 +156,20 @@ pub async fn execute_coalition_campaign(
     let mut tracks = recompute_sensor_fow_tracks(&world, &meta);
     let ticks = req.campaign_ticks.unwrap_or(8).min(2_000);
     if ticks > 0 {
-        execute_campaign_steps(
-            &mut world,
-            &mut tracks,
-            &mut meta,
-            &StepExecutionParams {
-                dt_s: 300.0,
-                steps: u32::from(ticks),
-                ai_opponent: true,
-                auto_adaptive: false,
-                ai_factions: vec![1, 2],
-            },
-        );
+        let p = StepExecutionParams {
+            dt_s: 300.0,
+            steps: u32::from(ticks),
+            ai_opponent: true,
+            auto_adaptive: false,
+            ai_factions: vec![1, 2],
+        };
+        execute_campaign_steps(&mut world, &mut tracks, &mut meta, &p);
     }
     let final_sha = hex32(&world.compute_state_sha256());
     let mc_runs = req.mc_runs.unwrap_or(120).clamp(16, 1_000);
-    let sweep = run_coalition_analytical_sweep(&side_a_in, &side_b_in, req.master_seed, mc_runs)
-        .map_err(|e| cerr("SWEEP_ERROR", e.to_string()))?;
+    let sweep =
+        run_operational_campaign_sweep(&side_a_in, &side_b_in, &op_cfg, req.master_seed, mc_runs)
+            .map_err(|e| cerr("SWEEP_ERROR", e.to_string()))?;
 
     let scenario = CoalitionScenario {
         scenario_id: req.scenario_id,
@@ -257,13 +263,11 @@ pub async fn apply_rflex_adjudication_override(
     }
     verify_sourced_value_bounds(&req.override_value)
         .map_err(|e| cerr("INVALID_SOURCED_VALUE", e.to_string()))?;
-
     if let Some(ref raw_cbml) = req.cbml_order_json {
-        let validated = match OrderValidator::validate_json(raw_cbml) {
-            Ok(v) => v,
-            Err(InvariantError::ProhibitedWmdWeapon(w)) => return Err(cerr("WMD_PROHIBITED", w)),
-            Err(e) => return Err(cerr("BAD_CBML", e.to_string())),
-        };
+        let validated = OrderValidator::validate_json(raw_cbml).map_err(|e| match e {
+            InvariantError::ProhibitedWmdWeapon(w) => cerr("WMD_PROHIBITED", w),
+            other => cerr("BAD_CBML", other.to_string()),
+        })?;
         state
             .world
             .write()
@@ -271,17 +275,16 @@ pub async fn apply_rflex_adjudication_override(
             .apply_validated_order(&validated)
             .map_err(|e| cerr("ORDER_CONFLICT", e.to_string()))?;
     }
-
     let mut store = state.coalition.write().await;
     let v = req.override_value.value;
     match req.target_scope.as_str() {
         "SIDE_A_READINESS" => store.rflex.side_a_readiness_mult = v.clamp(0.25, 1.50),
         "SIDE_B_READINESS" => store.rflex.side_b_readiness_mult = v.clamp(0.25, 1.50),
         "SIDE_A_EXISTENTIAL_THRESHOLD" => {
-            store.rflex.side_a_existential_override = Some(req.override_value.clone());
+            store.rflex.side_a_existential_override = Some(req.override_value.clone())
         }
         "SIDE_B_EXISTENTIAL_THRESHOLD" => {
-            store.rflex.side_b_existential_override = Some(req.override_value.clone());
+            store.rflex.side_b_existential_override = Some(req.override_value.clone())
         }
         "CBML_ORDER" => {}
         other => return Err(cerr("UNKNOWN_RFLEX_SCOPE", format!("Unknown `{other}`"))),

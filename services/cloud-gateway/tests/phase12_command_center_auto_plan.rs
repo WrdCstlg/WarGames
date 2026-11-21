@@ -240,6 +240,7 @@ async fn phase12_coherent_auto_plan_and_t0_live_unfolding_work_end_to_end() {
         historical_comparison_note: None,
         master_seed: periph_plan.master_seed,
         campaign_ticks: Some(0),
+        campaign_horizon_hours: None,
         mc_runs: Some(40),
         enable_extended_umbrella: Some(periph_plan.enable_extended_umbrella),
         sides: vec![

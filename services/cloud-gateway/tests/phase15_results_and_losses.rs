@@ -108,6 +108,7 @@ async fn d034_conventional_victory_odds_unmasked_under_d019_and_white_cell_losse
             historical_comparison_note: None,
             master_seed: 2026_1114,
             campaign_ticks: Some(10),
+            campaign_horizon_hours: None,
             mc_runs: Some(120),
             enable_extended_umbrella: Some(true),
             sides: vec![

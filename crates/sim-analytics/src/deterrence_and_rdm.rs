@@ -1,6 +1,11 @@
 //! Existential Nuclear Deterrence War-Termination Factor (`D-019`, an assumption of this tool)
 //! and Deterministic `ChaCha8Rng` Uncertainty Sweep (`GW-T04` / `UC-2`).
 
+use crate::campaign_types::{
+    BranchLossQuantilesDto, CampaignTimelinePointDto, CountryLossQuantilesDto,
+    CulminationSummaryDto,
+};
+pub use crate::campaign_types::{CampaignRegimeOutcome, ExistentialDeterrenceSummary};
 use crate::rdm_sensitivity::{build_rdm_regret_table, build_tornado_bars};
 pub use crate::rdm_sensitivity::{RdmStrategyRow, SensitivityTornadoBar};
 use polemos_schemas::DeterrencePostureKind;
@@ -8,26 +13,6 @@ use rand_core::RngCore;
 use serde::{Deserialize, Serialize};
 use sim_core::{DeterministicRngHierarchy, SimCoreError};
 use std::collections::BTreeMap;
-
-/// Exploratory war-termination & operational regime classification (`D-019`, Guardrail 5).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub enum CampaignRegimeOutcome {
-    SideAConventionalAdvantage,
-    OperationalStalemate,
-    SideBConventionalAdvantage,
-    ExistentialDeterrenceStandoff,
-}
-
-impl CampaignRegimeOutcome {
-    pub const fn key(self) -> &'static str {
-        match self {
-            Self::SideAConventionalAdvantage => "SideAConventionalAdvantage",
-            Self::OperationalStalemate => "OperationalStalemate",
-            Self::SideBConventionalAdvantage => "SideBConventionalAdvantage",
-            Self::ExistentialDeterrenceStandoff => "ExistentialDeterrenceStandoff",
-        }
-    }
-}
 
 /// Triangular uncertainty bounds `[low, mode, high]` aggregated from `SourcedValue` inputs.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -91,18 +76,6 @@ pub struct TrialSideRealization {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct ExistentialDeterrenceSummary {
-    pub side_a_nuclear_backed: bool,
-    pub side_b_nuclear_backed: bool,
-    pub side_a_existential_threshold: f64,
-    pub side_b_existential_threshold: f64,
-    pub existential_standoff_probability: f64,
-    pub mean_escalation_shadow_index: f64,
-    pub p90_escalation_shadow_index: f64,
-    pub deterrence_mechanism_note: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CoalitionAnalyticalSweepReport {
     pub exploratory_notice: String,
     pub run_count: u32,
@@ -110,11 +83,23 @@ pub struct CoalitionAnalyticalSweepReport {
     #[serde(default)]
     pub conventional_outcome_probabilities: BTreeMap<String, f64>,
     #[serde(default)]
+    pub static_baseline_probabilities: BTreeMap<String, f64>,
+    #[serde(default)]
     pub side_a_combat_power_mode: f64,
     #[serde(default)]
     pub side_b_combat_power_mode: f64,
     pub side_a_loss_ratio_p10_p50_p90: [f64; 3],
     pub side_b_loss_ratio_p10_p50_p90: [f64; 3],
+    #[serde(default)]
+    pub side_a_branch_loss_quantiles: Vec<BranchLossQuantilesDto>,
+    #[serde(default)]
+    pub side_b_branch_loss_quantiles: Vec<BranchLossQuantilesDto>,
+    #[serde(default)]
+    pub country_loss_quantiles: Vec<CountryLossQuantilesDto>,
+    #[serde(default)]
+    pub timeline_quantiles: Vec<CampaignTimelinePointDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub culmination_summary: Option<CulminationSummaryDto>,
     pub deterrence_summary: ExistentialDeterrenceSummary,
     pub tornado_bars: Vec<SensitivityTornadoBar>,
     pub rdm_regret_table: Vec<RdmStrategyRow>,
@@ -164,7 +149,6 @@ pub fn evaluate_trial_realization(
         0.0
     };
     let shadow = shadow_a.max(shadow_b);
-
     let existential_triggered = (a.nuclear_backed && loss_a >= a.existential_threshold)
         || (b.nuclear_backed && loss_b >= b.existential_threshold);
     if existential_triggered {
@@ -175,7 +159,6 @@ pub fn evaluate_trial_realization(
             shadow,
         );
     }
-
     let regime = classify_conventional_outcome(a, b, loss_a, loss_b);
     (loss_a, loss_b, regime, shadow)
 }
@@ -277,12 +260,18 @@ pub fn run_coalition_analytical_sweep(
     Ok(CoalitionAnalyticalSweepReport {
         exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar, RAND CB-399; Davis, RAND MR-638-AF/A/OSD): Outputs show outcome distributions conditional on the stated assumptions, some from cited open sources and some this tool's own, never point predictions. Conventional forces only; zero WMD playable.".to_string(),
         run_count: n,
-        regime_probabilities: probs,
+        regime_probabilities: probs.clone(),
         conventional_outcome_probabilities: conv_probs,
+        static_baseline_probabilities: probs,
         side_a_combat_power_mode: mode_effective_power(side_a),
         side_b_combat_power_mode: mode_effective_power(side_b),
         side_a_loss_ratio_p10_p50_p90: [quantile_sorted(&losses_a, 0.10), quantile_sorted(&losses_a, 0.50), quantile_sorted(&losses_a, 0.90)],
         side_b_loss_ratio_p10_p50_p90: [quantile_sorted(&losses_b, 0.10), quantile_sorted(&losses_b, 0.50), quantile_sorted(&losses_b, 0.90)],
+        side_a_branch_loss_quantiles: Vec::new(),
+        side_b_branch_loss_quantiles: Vec::new(),
+        country_loss_quantiles: Vec::new(),
+        timeline_quantiles: Vec::new(),
+        culmination_summary: None,
         deterrence_summary: ExistentialDeterrenceSummary {
             side_a_nuclear_backed: nuc_a,
             side_b_nuclear_backed: nuc_b,

@@ -100,6 +100,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
             historical_comparison_note: None,
             master_seed: 125301,
             campaign_ticks: Some(6),
+            campaign_horizon_hours: None,
             mc_runs: Some(120),
             enable_extended_umbrella: Some(false),
             sides: vec![
@@ -143,6 +144,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
             historical_comparison_note: None,
             master_seed: 125301,
             campaign_ticks: Some(6),
+            campaign_horizon_hours: None,
             mc_runs: Some(120),
             enable_extended_umbrella: Some(true),
             sides: vec![
@@ -216,6 +218,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
             historical_comparison_note: None,
             master_seed: 88801,
             campaign_ticks: Some(6),
+            campaign_horizon_hours: None,
             mc_runs: Some(120),
             enable_extended_umbrella: Some(false),
             sides: vec![
@@ -258,6 +261,7 @@ async fn rand_baltic_rr1253_rr2402_and_taiwan_mg888_directional_face_validity_an
             historical_comparison_note: None,
             master_seed: 88801,
             campaign_ticks: Some(6),
+            campaign_horizon_hours: None,
             mc_runs: Some(120),
             enable_extended_umbrella: Some(true),
             sides: vec![
