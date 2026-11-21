@@ -10,7 +10,10 @@ use crate::tactical_helpers::{
 };
 use crate::HtnDoctrinePlanner;
 use polemos_schemas::AggregateEquipmentClass;
-use sim_core::{capability_profile, normalize_azimuth_deg, GeodesicSolver, Wgs84GeodesicSolver};
+use sim_core::{
+    capability_profile, compute_class_salvo_count, normalize_azimuth_deg, GeodesicSolver,
+    Wgs84GeodesicSolver,
+};
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn plan_surface_or_maritime_unit(
@@ -125,7 +128,7 @@ fn plan_standoff_artillery(
             1,
             tg.entity_id,
             &u.primary_sku,
-            u.hull_count.clamp(2, 12),
+            compute_class_salvo_count(u.equipment_class, u.hull_count, 12),
             cp.max_range_m,
         ) {
             orders.push(vo);
@@ -203,7 +206,7 @@ fn plan_iads_or_ew(
             1,
             tg.entity_id,
             sku,
-            u.hull_count.clamp(2, 10),
+            compute_class_salvo_count(u.equipment_class, u.hull_count, 10),
             cp.max_range_m,
         ) {
             orders.push(vo);

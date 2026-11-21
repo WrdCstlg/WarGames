@@ -237,18 +237,25 @@ pub fn compute_live_outcome_summary(
 
     if !role.is_white_cell() {
         let v = role.viewer_faction_id();
-        let bda_kills = |sh: u16, tg: u16| -> u32 {
-            meta.bda_log
-                .iter()
-                .filter(|e| e.shooter_faction == sh && e.target_faction == tg)
-                .map(|e| e.kills)
-                .sum()
-        };
         if v != 1 {
-            redact_enemy_for_fow(&mut side_a, if v == 2 { bda_kills(2, 1) } else { 0 });
+            redact_enemy_for_fow(
+                &mut side_a,
+                if v == 2 {
+                    meta.cumulative_kills(2, 1)
+                } else {
+                    0
+                },
+            );
         }
         if v != 2 {
-            redact_enemy_for_fow(&mut side_b, if v == 1 { bda_kills(1, 2) } else { 0 });
+            redact_enemy_for_fow(
+                &mut side_b,
+                if v == 1 {
+                    meta.cumulative_kills(1, 2)
+                } else {
+                    0
+                },
+            );
         }
         shadow = match v {
             1 => sh_a.min(1.0),

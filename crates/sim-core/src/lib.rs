@@ -12,6 +12,7 @@ pub mod kinematics;
 pub mod multiscale_step;
 mod salvo_adjudicator;
 pub mod scale;
+pub mod sustainment;
 
 pub use class_capabilities::{
     capability_profile, ClassCapabilityProfile, TargetEngagementBand, MASK_AIR_HIGH, MASK_AIR_LOW,
@@ -37,6 +38,9 @@ pub use multiscale_step::{compute_safe_substeps, recommend_adaptive_dt_s, Subste
 pub use scale::{disaggregate_positions_around_centroid, hull_weighted_wgs84_centroid};
 pub use sim_geodesy::{
     normalize_azimuth_deg, EcefVec3, GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver,
+};
+pub use sustainment::{
+    compute_class_salvo_count, compute_range_pk_multiplier, effective_air_turnaround_s,
 };
 
 use indexmap::IndexMap;
@@ -597,7 +601,12 @@ impl DeterministicWorldEcs {
                 } => {
                     unit.munition_rounds -= *salvo_count;
                     if let Some(eq) = unit.equipment_class {
-                        unit.weapon_cooldown_remaining_s = capability_profile(eq).reload_cooldown_s;
+                        unit.weapon_cooldown_remaining_s =
+                            crate::sustainment::effective_air_turnaround_s(
+                                eq,
+                                self.sim_elapsed_seconds,
+                                unit.readiness_pct,
+                            );
                     }
                     self.total_munitions_expended = self
                         .total_munitions_expended
@@ -621,7 +630,12 @@ impl DeterministicWorldEcs {
                 } => {
                     unit.munition_rounds -= *salvo_count;
                     if let Some(eq) = unit.equipment_class {
-                        unit.weapon_cooldown_remaining_s = capability_profile(eq).reload_cooldown_s;
+                        unit.weapon_cooldown_remaining_s =
+                            crate::sustainment::effective_air_turnaround_s(
+                                eq,
+                                self.sim_elapsed_seconds,
+                                unit.readiness_pct,
+                            );
                     }
                     self.total_munitions_expended = self
                         .total_munitions_expended

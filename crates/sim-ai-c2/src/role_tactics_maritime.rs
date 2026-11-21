@@ -9,7 +9,7 @@ use crate::tactical_helpers::{
 };
 use crate::HtnDoctrinePlanner;
 use polemos_schemas::AggregateEquipmentClass;
-use sim_core::capability_profile;
+use sim_core::{capability_profile, compute_class_salvo_count};
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn plan_ground_maneuver(
@@ -42,7 +42,7 @@ pub(crate) fn plan_ground_maneuver(
             1,
             tg.entity_id,
             &u.primary_sku,
-            u.hull_count.clamp(2, 10),
+            compute_class_salvo_count(u.equipment_class, u.hull_count, 10),
             max_r,
         ) {
             orders.push(vo);
@@ -134,7 +134,7 @@ pub(crate) fn plan_maritime_unit(
             1,
             tg.entity_id,
             &u.primary_sku,
-            u.hull_count.clamp(2, 12),
+            compute_class_salvo_count(u.equipment_class, u.hull_count, 12),
             cp.max_range_m,
         ) {
             orders.push(vo);

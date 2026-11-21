@@ -11,7 +11,7 @@ use crate::tactical_helpers::{
 };
 use crate::HtnDoctrinePlanner;
 use polemos_schemas::AggregateEquipmentClass;
-use sim_core::capability_profile;
+use sim_core::{capability_profile, compute_class_salvo_count};
 
 /// Plans doctrinal C-BML `ValidatedOrder` actions across all living formations of a faction.
 pub fn plan_doctrinal_faction_actions(
@@ -86,7 +86,7 @@ pub fn plan_doctrinal_faction_actions(
                         1,
                         tg.entity_id,
                         &u.primary_sku,
-                        u.hull_count.clamp(1, 6),
+                        compute_class_salvo_count(u.equipment_class, u.hull_count, 6),
                         cp.max_range_m,
                     ) {
                         orders.push(vo);
@@ -162,7 +162,7 @@ fn plan_air_combat_unit(
                 1,
                 sead_tg.entity_id,
                 &u.secondary_sku,
-                u.hull_count.clamp(2, 12),
+                compute_class_salvo_count(u.equipment_class, u.hull_count, 12),
                 cp.max_range_m,
             ) {
                 task = "SEAD_STRIKE";
@@ -193,7 +193,7 @@ fn plan_air_combat_unit(
                 1,
                 tg.entity_id,
                 &u.primary_sku,
-                u.hull_count.clamp(2, 12),
+                compute_class_salvo_count(u.equipment_class, u.hull_count, 12),
                 cp.max_range_m,
             ) {
                 orders.push(vo);

@@ -63,6 +63,7 @@ pub struct TheaterRuntimeState {
     pub side_b_phase: String,
     pub last_step_dt_s: f64,
     pub unit_tactical_tasks: BTreeMap<u64, String>,
+    pub confirmed_kills_by_pair: BTreeMap<(u16, u16), u32>,
 }
 
 impl Default for TheaterRuntimeState {
@@ -104,7 +105,25 @@ impl TheaterRuntimeState {
             side_b_phase: "IsrAndSeadShaping".to_string(),
             last_step_dt_s: 30.0,
             unit_tactical_tasks: BTreeMap::new(),
+            confirmed_kills_by_pair: BTreeMap::new(),
         }
+    }
+
+    /// Monotonic cumulative kills inflicted by `shooter_faction` on `target_faction` (`OBS-17-3`).
+    pub fn cumulative_kills(&self, shooter_faction: u16, target_faction: u16) -> u32 {
+        self.confirmed_kills_by_pair
+            .get(&(shooter_faction, target_faction))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    /// Monotonic cumulative kills across all targets for `shooter_faction` (or all factions if `None`).
+    pub fn total_confirmed_kills_for(&self, shooter_faction: Option<u16>) -> u32 {
+        self.confirmed_kills_by_pair
+            .iter()
+            .filter(|((sh, _), _)| shooter_faction.is_none_or(|f| *sh == f))
+            .map(|(_, &k)| k)
+            .sum()
     }
 }
 

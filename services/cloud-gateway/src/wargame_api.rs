@@ -130,11 +130,8 @@ async fn get_cop_handler(
         .iter()
         .map(|u| u.initial_hulls.saturating_sub(u.hull_count))
         .sum();
-    let confirmed_enemy_kills: u32 = bda_feed
-        .iter()
-        .filter(|e| role.is_white_cell() || e.shooter_faction == viewer)
-        .map(|e| e.kills)
-        .sum();
+    let confirmed_enemy_kills =
+        meta.total_confirmed_kills_for((!role.is_white_cell()).then_some(viewer));
 
     let live_outcome = Some(compute_live_outcome_summary(&world, &meta, role));
 

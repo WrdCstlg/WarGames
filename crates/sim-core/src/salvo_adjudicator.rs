@@ -4,8 +4,9 @@ use crate::{
     canonical_f32_bits, canonical_f64_bits, class_capabilities::capability_profile,
     combined_arms::evaluate_combined_arms_salvo_modifiers,
     domain_eligibility::is_engagement_domain_eligible, resolve_tactical_salvo,
-    DeterministicWorldEcs, EngagementTelemetryRecord, PendingSalvoEvent, SalvoEngagementContext,
-    SalvoWeaponProfile, SimulationScaleTier, SubsystemRngTag,
+    sustainment::compute_range_pk_multiplier, DeterministicWorldEcs, EngagementTelemetryRecord,
+    PendingSalvoEvent, SalvoEngagementContext, SalvoWeaponProfile, SimulationScaleTier,
+    SubsystemRngTag,
 };
 use sha2::{Digest, Sha256};
 use sim_geodesy::{GeodesicSolver, Wgs84GeodesicSolver};
@@ -83,11 +84,14 @@ pub(crate) fn adjudicate_substep_salvos(
         }
 
         let dist_m = solver.inverse_geodesic_distance_m(sh_pos, tg_pos);
-        let min_r = sh_eq
-            .map(|c| capability_profile(c).min_range_m)
-            .unwrap_or(0.0);
-        if dist_m < min_r {
-            continue;
+        if let Some(eq) = sh_eq {
+            let cp = capability_profile(eq);
+            if dist_m < cp.min_range_m {
+                continue;
+            }
+            let r_mult =
+                compute_range_pk_multiplier(dist_m, cp.effective_range_m, weapon.max_range_m);
+            weapon.base_pk = (weapon.base_pk * r_mult).clamp(0.03, 0.97);
         }
         if dist_m > weapon.max_range_m && sub_idx + 1 < total_substeps {
             deferred.push(salvo);

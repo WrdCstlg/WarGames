@@ -229,6 +229,12 @@ where
                 (unit.weapon_cooldown_remaining_s - (sub_dt as f32)).max(0.0);
             let recovery = (0.02 * (sub_dt as f32)).clamp(0.0, 1.0);
             unit.suppression_pct = (unit.suppression_pct - recovery).clamp(0.0, 1.0);
+            let (resup_fuel, _) = crate::sustainment::apply_operational_sustainment_substep(
+                unit,
+                sub_dt,
+                world.sim_elapsed_seconds,
+            );
+            world.total_fuel_resupplied_kg += resup_fuel;
         }
 
         adjudicate_substep_salvos(world, &solver, sub_idx, k);

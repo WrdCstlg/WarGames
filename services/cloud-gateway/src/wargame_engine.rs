@@ -166,6 +166,14 @@ pub fn record_engagements(
             }
         }
 
+        if rec.kills_inflicted > 0 {
+            let entry = meta
+                .confirmed_kills_by_pair
+                .entry((sh_fac, tg_fac))
+                .or_insert(0);
+            *entry = entry.saturating_add(rec.kills_inflicted);
+        }
+
         meta.bda_log.push_front(BdaEventDto {
             tick: rec.tick_index,
             shooter_id: rec.shooter_entity_id,
