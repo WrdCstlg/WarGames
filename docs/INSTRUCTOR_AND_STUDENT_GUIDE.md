@@ -92,3 +92,28 @@ Sections 1 and 3 above were written for an earlier layout and still use its butt
 | Classroom injects, Tier A builder, Tier L verifier | **Injects and own data** |
 
 For the Session 3 assignment, note two things the earlier text does not say. The course-of-action comparison ranks three stylised options for Side A only. And the citations in this guide and in `docs/ACADEMIC_METHODOLOGY.md` were checked against the publisher's catalogue on 2026-11-19 and corrected where they did not match (Sections 8 and 9 of that document list what was found and what changed). Whether each study supports the use made of it was not checked, so cite from the source itself.
+
+## 6. Phase 20 Specialist & Seminar Workflows (`D-043`, `RAND WR-1179` Model-Game-Model)
+
+Phase 20 adds specialist research controls directly inside the unified Command Center and via headless CLI tooling:
+
+1. **Multi-Speed Live Play & Multi-Day Operational Monte Carlo Horizons (`OBS-17-5`):**
+   - Use the live step selector (`30s`, `5m`, `30m`, `Auto`) in the top deck to inspect tactical salvo geometry at 30-second resolution or advance operational phases cleanly with `Auto` adaptive sub-stepping.
+   - Select the analytical Monte Carlo horizon (`H+2h`, `H+12h`, `D+3`, `D+7`, `D+14`, `D+30`) in the **Parameters** panel before launching to generate coupled 4-phase loss trajectories, branch/country `P10/P50/P90` loss quantiles, FLOT envelopes, and PGM culmination estimates.
+
+2. **Pin Baseline & Structured COA Comparison (`POST /api/v1/runs/compare`):**
+   - In the **Results & losses** view (`CampaignEnvelopeAndCoaPanel`), click **Pin baseline** on your reference scenario run.
+   - Modify force posture, coalition membership, or theater horizon, launch a second run, and click **Compare COA** to view exact deltas in conventional advantage odds, `P50` side losses, `P90` escalation shadow, `P50` FLOT displacement, and Lempert minimax-regret strategy shifts.
+   - Switching the role selector (`White Cell`, `Blue Cell`, `Red Cell`, `Green Cell`) automatically clears cached White-Cell run records and re-fetches role-filtered views (`SL-13`).
+
+3. **Auditing Empirical OSINT vs Tool Model Priors (`MODEL_PRIOR`):**
+   - Open **Sources & Provenance** and filter by **All**, **Model priors**, or **Empirical** to separate empirical open-source records (`Tier B` / `Tier L`) from tool assumptions (`MODEL_PRIOR`, Rank 0, `SRC-POLEMOS-MODEL-PRIOR`).
+   - Verify snapshot integrity in the replication panel, which now reports `snapshot_sha256_matched` alongside bit-exact ECS SHA-256 verification.
+
+4. **Publication Tables & Headless Batch Experimentation (`polemos_sweep`):**
+   - Download publication-ready tables for any completed run via `GET /api/v1/runs/:run_id/export?role=WhiteCellAdjudicator&format=csv|parquet|latex|markdown` (LaTeX emits `booktabs` tables with automatic provenance and `MODEL_PRIOR` footnotes).
+   - For seminar sensitivity matrices or journal replication appendices, run the headless batch CLI:
+     ```powershell
+     cargo run -p sim-analytics --bin polemos_sweep -- --matrix path\to\matrix.json --out out\sweep_results
+     ```
+     Each batch directory contains per-case `.csv`, `.parquet`, `.tex`, and `.md` artifacts, `matrix_summary.csv`, and `SHA256SUMS.txt`.

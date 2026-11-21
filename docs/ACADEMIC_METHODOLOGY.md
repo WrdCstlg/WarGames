@@ -127,3 +127,34 @@ Sections 1 to 7 (and the posture line above Section 1) were corrected in place f
 | 7 | Gentile et al. (2023), `RR-A2031-1`: title *Analytical Lessons from Pre-Conflict Force Assessments* | Title *Revisiting RAND's Russia Wargames After the Invasion of Ukraine: Summary and Implications*; full author list added: Gentile, Jackson, Mueller, Barnett, Hvizda, Martin, Ochmanek, Reach and Wilson |
 | 7 | Mazarr et al. (2021): title *Deterrence and Escalation Dynamics in Great-Power Conflict*, `RR-3144` | Title *What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait*, `RR-3144-A`; full author list added: Mazarr, Beauchamp-Mustafaga, Heath and Eaton; listed with no claim about what it supports |
 | 7 | Shlapak et al. (2009), `MG-888-SRF`: DOI `10.7249/MG888` | DOI removed (the catalogue page shows none); full author list added: Shlapak, Orletsky, Reid, Tanner and Wilson |
+
+## 10. Phase 20 Upgrades (`D-043`): Epistemic Provenance, Coupled Operational Campaign MC, Sustainment & Publication Exports
+
+Phase 20 (`RS-T01`..`RS-T09`, `D-043`) closes key modeling, epistemic, and verification gaps identified in Phases 16 through 18:
+
+1. **First-Class `MODEL_PRIOR` Epistemic Tier (`OBS-18-2`, `OBS-18-4`):**
+   - `DataSourceTier::ModelPrior` (`"MODEL_PRIOR"`, `precedence_rank() = 0`) is now a first-class tier across Rust schemas, TypeScript contracts, and Draft 2020-12 JSON Schemas.
+   - All 342 country `existential_threat_threshold` entries in `data/bundled/countries_tier_b.json` (`manifest_version = 2.1.0`) and all 15 conventional weapon `base_pk_sourced` profiles in `services/cloud-gateway/src/weapons_catalog.rs` are tagged with `source_tier = "MODEL_PRIOR"` and `source_id = "SRC-POLEMOS-MODEL-PRIOR"` (`CC0`, `commercial_build_allowed = false`).
+   - Unchecked `RR-2341-A` citations in bundled country doctrine notes and stale `RR-3144-A` entries in `docs/PERMISSION_REQUEST_TEMPLATES.md` were removed.
+   - Any empirical Tier B (`BUNDLED`, rank 1), Tier L (`LOCAL_IMPORT`, rank 2), or analyst-authored (`ANALYST_AUTHORED`, rank 3) value overrides a `MODEL_PRIOR` deterministically under `D-023` precedence.
+
+2. **Coupled 4-Phase Operational Campaign Monte Carlo (`OBS-17-1`, `OBS-17-2`):**
+   - `crates/sim-analytics/src/campaign_trajectory.rs` and `operational_campaign_mc.rs` replace the static scalar square-law ratio with a scale-invariant coupled 4-phase RK4 operational integrator stepping across `H+2h` through `D+30` (`720 h`):
+     - **Phase 1 (Air / IADS / SEAD Shaping):** Counter-air and SEAD attrition weighted by sortie turnaround, air defense density, and range/standoff ratios.
+     - **Phase 2 (Maritime / Sea-Denial):** Naval surface/subsurface and anti-ship attrition gated by theater maritime archetype weight.
+     - **Phase 3 (Combined-Arms Ground & FLOT Maneuver):** Ground attrition shaped by surviving air support, artillery/MLRS fires, and terrain defense multipliers, driving directional FLOT displacement (`km`).
+     - **Phase 4 (PGM Expenditure & Operational Culmination):** Tracks precision-guided munition depletion (`side_a_pgm_remaining_p50`, `side_b_pgm_remaining_p50`) and operational culmination probabilities.
+   - Outputs now include non-uniform `side_a_branch_loss_quantiles`, `side_b_branch_loss_quantiles`, `country_loss_quantiles`, `timeline_quantiles` (`P10/P50/P90` loss and FLOT trajectory), and `culmination_summary`, while retaining `static_baseline_probabilities` side-by-side for methodological comparison.
+
+3. **Ring 1B Sustainment, Range `Pk` Roll-Off, Salvo Density & Cumulative BDA (`OBS-16-9`, `OBS-16-10`, `OBS-17-3`):**
+   - `crates/sim-core/src/sustainment.rs` activates previously unused `effective_range_m` (smooth range-dependent `Pk` roll-off in `salvo_adjudicator.rs`) and `salvo_per_hull` (in `sim-ai-c2` tactics), applies sortie turnaround fatigue penalties (`effective_air_turnaround_s`), and executes bounded multi-hour operational sustainment pulses (fuel/munition trickle and logistics-bounded readiness recovery) during long sub-steps.
+   - `TheaterRuntimeState::confirmed_kills_by_pair` maintains a monotonic counter independent of the 48-entry `bda_log` ring buffer so cumulative confirmed enemy kills never undercount in long campaigns.
+
+4. **Strict `SL-13` Run-Record Filtering, Snapshot Parity & COA Comparison (`OBS-17-6`, `OBS-18-6`):**
+   - `GET /api/v1/runs/:run_id` and `POST /api/v1/scenarios/coalition` filter enemy force allocations, loss quantiles, and private details when invoked under `BlueCommand`, `RedCommand`, or `GreenNeutral` (`SL-13`).
+   - `POST /api/v1/runs/replicate` verifies `bundled_snapshot_sha256_hex` parity against the peer's active `FrozenForceSnapshot` and reports `snapshot_sha256_matched`, `expected_snapshot_sha256`, and `actual_snapshot_sha256`.
+   - `POST /api/v1/runs/compare` computes structured Course-of-Action (COA) deltas across regime odds, conventional victory probabilities, `P50` loss ratios, `P90` escalation shadow, `P50` FLOT displacement, and minimax-regret optimal strategies.
+
+5. **Publication-Ready Research Exports & Headless Batch Sweep CLI (`RS-T07`):**
+   - `GET /api/v1/runs/:run_id/export?role=...&format=csv|parquet|latex|markdown` streams role-filtered research tables (`booktabs` LaTeX, CSV, Markdown, and DuckDB-backed Parquet confined strictly to Ring 2 `sim-analytics`) with automatic `MODEL_PRIOR` epistemic footnotes.
+   - `cargo run -p sim-analytics --bin polemos_sweep -- --matrix <spec.json> --out <dir>` executes deterministic headless multi-scenario experimental matrices and writes per-case CSV/Parquet/LaTeX/Markdown outputs, `matrix_summary.csv`, and `SHA256SUMS.txt`.

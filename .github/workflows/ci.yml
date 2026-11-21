@@ -91,6 +91,15 @@ jobs:
       - name: Enforce D-H13 dynamic code-health & P-5 NFR ratchets
         run: node tools/check-ratchets.mjs
 
+      - name: Run pure UI model & research workflow harnesses (P-9 Gate 8)
+        run: |
+          node tools/test-roster-reducer.mjs
+          node tools/test-staff-brief.mjs
+          node tools/test-research-workflow.mjs
+
+      - name: Enforce Tier L license-leak & bundled SHA-256 parity gate (P-9 Gate 9)
+        run: node tools/check-license-leaks.mjs
+
   rust-determinism-and-verification:
     name: Rust Determinism, Supply Chain, WASM & Multi-Persona Matrix
     runs-on: windows-latest

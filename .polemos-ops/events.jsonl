@@ -425,3 +425,9 @@
 {"ts":"2026-11-21T17:06:22.104Z","task_id":"RS-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":166,"exit_code":1,"dirty_file_count":11,"head_sha":"ce52108"}
 {"ts":"2026-11-21T17:07:19.468Z","task_id":"RS-T07","cmd":"cargo test -p sim-analytics --test phase20_research_exports","duration_ms":8118,"exit_code":0,"dirty_file_count":12,"head_sha":"ce52108"}
 {"ts":"2026-11-21T17:07:19.755Z","task_id":"RS-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":172,"exit_code":0,"dirty_file_count":12,"head_sha":"ce52108"}
+{"ts":"2026-11-21T17:10:12.328Z","task_id":"RS-T08","cmd":"node tools/test-research-workflow.mjs","duration_ms":304,"exit_code":1,"dirty_file_count":5,"head_sha":"dcde6f9"}
+{"ts":"2026-11-21T17:11:30.748Z","task_id":"RS-T08","cmd":"node tools/test-research-workflow.mjs","duration_ms":301,"exit_code":0,"dirty_file_count":6,"head_sha":"dcde6f9"}
+{"ts":"2026-11-21T17:11:31.166Z","task_id":"RS-T08","cmd":"node tools/test-staff-brief.mjs","duration_ms":298,"exit_code":0,"dirty_file_count":6,"head_sha":"dcde6f9"}
+{"ts":"2026-11-21T17:11:31.572Z","task_id":"RS-T08","cmd":"node tools/test-roster-reducer.mjs","duration_ms":285,"exit_code":0,"dirty_file_count":6,"head_sha":"dcde6f9"}
+{"ts":"2026-11-21T17:11:31.812Z","task_id":"RS-T08","cmd":"node tools/check-license-leaks.mjs","duration_ms":128,"exit_code":0,"dirty_file_count":6,"head_sha":"dcde6f9"}
+{"ts":"2026-11-21T17:11:32.099Z","task_id":"RS-T08","cmd":"node tools/check-ratchets.mjs","duration_ms":170,"exit_code":0,"dirty_file_count":6,"head_sha":"dcde6f9"}
