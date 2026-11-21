@@ -57,15 +57,10 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `StaffBriefPanel`: `packages/ui-client/src/StaffBriefPanel.tsx`
 - `ForceStatePanel`: `packages/ui-client/src/ForceStatePanel.tsx`
 - `ReaderGuideDialog`: `packages/ui-client/src/ReaderGuideDialog.tsx`
-- `WargameStudioView`: `packages/ui-client/src/WargameStudioView.tsx`
-- `CoalitionLabView`: `packages/ui-client/src/CoalitionLabView.tsx`
-- `TacticalCopView`: `packages/ui-client/src/TacticalCopView.tsx`
 - `WorldMapViewport`: `packages/ui-client/src/WorldMapViewport.tsx`
 - `MultiDomainMapCatalog`: `packages/ui-client/src/mapCatalog.ts`
 - `MapStrategicOverlays`: `packages/ui-client/src/MapStrategicOverlays.tsx`
 - `MapHudControls`: `packages/ui-client/src/MapHudControls.tsx`
-- `OrbatPanel`: `packages/ui-client/src/OrbatPanel.tsx`
-- `CommandHud`: `packages/ui-client/src/CommandHud.tsx`
 
 ```mermaid
 classDiagram
@@ -269,18 +264,6 @@ classDiagram
         <<Ring 3: packages/ui-client/src/ReaderGuideDialog.tsx>>
         +Loads static public/reader-guide.json (D-036)
     }
-    class WargameStudioView {
-        <<Ring 3: packages/ui-client/src/WargameStudioView.tsx>>
-        +4-Step Actors -> Theater -> 4-Branch Forces -> Map COP
-    }
-    class CoalitionLabView {
-        <<Ring 3: packages/ui-client/src/CoalitionLabView.tsx>>
-        +UC-1..UC-5 Open-Source Coalition & Deterrence Lab
-    }
-    class TacticalCopView {
-        <<Ring 3: packages/ui-client/src/TacticalCopView.tsx>>
-        +Joint Multi-Domain Map COP Workspace
-    }
     class WorldMapViewport {
         <<Ring 3: packages/ui-client/src/WorldMapViewport.tsx>>
         +12-Basemap Retina/Overzoom & Natural Earth Vector COP
@@ -296,14 +279,6 @@ classDiagram
     class MapHudControls {
         <<Ring 3: packages/ui-client/src/MapHudControls.tsx>>
         +12-Map Selector + GIS Popover + Scale Bar + World Mini-Map
-    }
-    class OrbatPanel {
-        <<Ring 3: packages/ui-client/src/OrbatPanel.tsx>>
-        +Air/Navy/Ground ORBAT & Reserve Deployment
-    }
-    class CommandHud {
-        <<Ring 3: packages/ui-client/src/CommandHud.tsx>>
-        +Conventional Launcher, BDA Feed & No-WMD Audit
     }
 
     OrderAndConservationValidators "1" --> "1" PolemosSchemas : validates against
@@ -351,23 +326,16 @@ classDiagram
     WorldMapViewport "1" --> "1" MultiDomainMapCatalog : resolves 12 basemaps & geodesic arcs
     WorldMapViewport "1" *-- "1" MapStrategicOverlays : renders sovereignty, LSG arcs & chokepoints
     WorldMapViewport "1" *-- "1" MapHudControls : renders GIS controls, scale & mini-map
+    WorldMapViewport "1" --> "1" Symbology2525eDecoder : renders 2525E SVG frames
     CommandCenterView "1..*" --> "1" CoalitionGatewayApi : coherent auto-plan & live unfolding REST
-    UiClientShell "1" *-- "0..1" WargameStudioView : 4-step studio module (D-030)
-    WargameStudioView "1" *-- "1" TacticalCopView : Step 4 Live Map COP
-    WargameStudioView "1..*" --> "1" CoalitionGatewayApi : 4-branch forces & Core/Periphery REST
-    TacticalCopView "1" *-- "1" WorldMapViewport : renders geographic COP
-    TacticalCopView "1" *-- "1" OrbatPanel : filters Air/Navy/Ground forces
-    TacticalCopView "1" *-- "1" CommandHud : conventional fires & BDA feed
-    TacticalCopView "1" --> "1" Symbology2525eDecoder : renders 2525E SVG frames
-    CoalitionLabView "1..*" --> "1" CoalitionGatewayApi : UC-1..UC-4 REST calls
-    CoalitionLabView "1..*" --> "1" ReplicationPackageApi : UC-5 bit-exact replay
+    CommandCenterView "1..*" --> "1" ReplicationPackageApi : UC-5 bit-exact replay
 ```
 
 ## 4. Coalition Validation, `D-019` Deterrence Shadow, `NoWmdInvariant` & Bit-Exact Replication Sequence (`SE-3`)
 
 ```mermaid
 sequenceDiagram
-    participant LabUI as "CoalitionLabView (packages/ui-client/src/CoalitionLabView.tsx)"
+    participant LabUI as "CommandCenterView (packages/ui-client/src/CommandCenterView.tsx)"
     participant CoalApi as "CoalitionGatewayApi (services/cloud-gateway/src/coalition_api.rs)"
     participant ReplApi as "ReplicationPackageApi (services/cloud-gateway/src/replication_api.rs)"
     participant Snap as "FrozenForceSnapshotStore (crates/data-ingest/src/snapshot.rs)"
