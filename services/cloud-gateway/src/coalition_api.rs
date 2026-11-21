@@ -277,6 +277,7 @@ pub fn build_coalition_router() -> Router<GatewayAppState> {
             post(post_adjudication_override_handler),
         )
         .merge(build_coa_compare_router())
+        .merge(crate::export_api::build_export_router())
         .merge(crate::replication_api::build_replication_router())
         .merge(crate::tier_a_and_local_api::build_stage2_coalition_router())
 }

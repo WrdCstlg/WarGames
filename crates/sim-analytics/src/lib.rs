@@ -12,6 +12,7 @@ pub mod deterrence_and_rdm;
 pub mod export_olap;
 pub mod operational_campaign_mc;
 pub mod rdm_sensitivity;
+pub mod research_export;
 
 pub use analytics::{MonteCarloSweepSummary, RunLethalitySummary};
 pub use campaign_trajectory::{
@@ -29,6 +30,10 @@ pub use deterrence_and_rdm::{
 };
 pub use export_olap::export_country_balance_csv_and_parquet;
 pub use operational_campaign_mc::run_operational_campaign_sweep;
+pub use research_export::{
+    export_sweep_research_parquet, export_sweep_research_parquet_bytes, format_sweep_research_csv,
+    format_sweep_research_latex, format_sweep_research_markdown, ResearchExportMetadata,
+};
 
 use duckdb::{params, Connection};
 use serde::{Deserialize, Serialize};

@@ -32,6 +32,7 @@ pub mod config;
 pub mod cors;
 pub mod doctrine_bridge;
 pub mod dyad_theater_gen;
+pub mod export_api;
 pub mod global_theaters_data;
 pub mod live_outcome;
 pub mod replication_api;

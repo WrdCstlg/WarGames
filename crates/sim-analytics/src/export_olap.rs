@@ -117,3 +117,66 @@ pub fn export_country_balance_csv_and_parquet(
     .map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
     Ok(rows.len())
 }
+
+/// Exports structured research results to columnar Parquet via DuckDB (`SL-14` Ring 2 boundary).
+pub fn export_sweep_research_parquet(
+    meta: &crate::research_export::ResearchExportMetadata,
+    sw: &crate::CoalitionAnalyticalSweepReport,
+    out_path: &Path,
+) -> Result<usize, SimCoreError> {
+    let rows = crate::research_export::collect_export_rows(meta, sw);
+    let conn =
+        Connection::open_in_memory().map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
+    conn.execute_batch(
+        "CREATE TABLE research_export (
+            run_id VARCHAR NOT NULL, section VARCHAR NOT NULL, metric_key VARCHAR NOT NULL,
+            p10 DOUBLE NOT NULL, p50 DOUBLE NOT NULL, p90 DOUBLE NOT NULL,
+            unit VARCHAR NOT NULL, note VARCHAR NOT NULL
+        );",
+    )
+    .map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
+    for r in &rows {
+        conn.execute(
+            "INSERT INTO research_export VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            params![
+                meta.run_id,
+                r.section,
+                r.key,
+                r.p10,
+                r.p50,
+                r.p90,
+                r.unit,
+                r.note
+            ],
+        )
+        .map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
+    }
+    let quoted = sql_quote_path(out_path)?;
+    conn.execute_batch(&format!(
+        "COPY (SELECT * FROM research_export ORDER BY section ASC, metric_key ASC) TO '{quoted}' (FORMAT PARQUET);"
+    ))
+    .map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
+    Ok(rows.len())
+}
+
+/// Produces in-memory Parquet file bytes (`PAR1`) using DuckDB without leaking `duckdb` to Ring 3.
+pub fn export_sweep_research_parquet_bytes(
+    meta: &crate::research_export::ResearchExportMetadata,
+    sw: &crate::CoalitionAnalyticalSweepReport,
+) -> Result<Vec<u8>, SimCoreError> {
+    let safe_id: String = meta
+        .run_id
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect();
+    let tmp = std::env::temp_dir().join(format!(
+        "polemos_export_{}_{}_{}.parquet",
+        safe_id,
+        meta.master_seed,
+        std::process::id()
+    ));
+    export_sweep_research_parquet(meta, sw, &tmp)?;
+    let bytes = std::fs::read(&tmp).map_err(|e| SimCoreError::PersistenceError(e.to_string()))?;
+    let _ = std::fs::remove_file(&tmp);
+    Ok(bytes)
+}
