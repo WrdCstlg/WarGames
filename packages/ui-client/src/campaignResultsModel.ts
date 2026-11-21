@@ -65,9 +65,10 @@ export function buildCampaignResultsSummary(
       loss: { label: `Side ${side} (${name})`, committed: allocs.reduce((s, a) => s + a.allocated_units, 0), q },
       rows: members.map((iso): CountryLossRow => {
         const committed = allocs.filter((x) => x.iso3 === iso).reduce((s, x) => s + x.allocated_units, 0);
+        const cq = sw.country_loss_quantiles?.find((c) => c.iso3 === iso && c.side_index === idx);
         return {
           iso3: iso, name: byIso.get(iso) ?? iso, side, lsg: run.boulding_lsg_by_iso3[iso] ?? 1,
-          committed, lostMid: Math.round(committed * q[1]),
+          committed, lostMid: cq ? cq.lost_hulls_p10_p50_p90[1] : Math.round(committed * q[1]),
         };
       }),
     };

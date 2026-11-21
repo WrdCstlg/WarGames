@@ -36,6 +36,7 @@ export interface CommandSetupRailProps {
   readonly autoRunParams: boolean;
   readonly rationaleBullets: readonly string[];
   readonly horizonTicks: number;
+  readonly horizonHours: number;
   readonly mcRuns: number;
   readonly masterSeed: number;
   readonly extendedUmbrella: boolean;
@@ -51,6 +52,7 @@ export interface CommandSetupRailProps {
   readonly onOpenForcesModal: () => void;
   readonly onToggleAutoRunParams: () => void;
   readonly onHorizonTicksChange: (n: number) => void;
+  readonly onHorizonHoursChange: (h: number) => void;
   readonly onMcRunsChange: (n: number) => void;
   readonly onMasterSeedChange: (n: number) => void;
   readonly onExtendedUmbrellaChange: (b: boolean) => void;
@@ -135,12 +137,12 @@ export function CommandSetupRail(p: CommandSetupRailProps): React.JSX.Element {
         sideA={p.roster.sideA} sideB={p.roster.sideB} detailsByIso3={p.detailsByIso3}
         sideAShares={p.sideAShares} sideBShares={p.sideBShares} autoBranches={p.autoBranches}
         autoRunParams={p.autoRunParams} rationaleBullets={p.rationaleBullets}
-        horizonTicks={p.horizonTicks} mcRuns={p.mcRuns} masterSeed={p.masterSeed}
+        horizonTicks={p.horizonTicks} horizonHours={p.horizonHours} mcRuns={p.mcRuns} masterSeed={p.masterSeed}
         extendedUmbrella={p.extendedUmbrella} purpose={p.purpose}
         onToggleBranchAuto={p.onToggleBranchAuto} onSetBranchShare={p.onSetBranchShare}
         onApplyDoctrine={p.onApplyDoctrine} onOpenForcesModal={p.onOpenForcesModal}
         onToggleAutoRunParams={p.onToggleAutoRunParams} onHorizonTicksChange={p.onHorizonTicksChange}
-        onMcRunsChange={p.onMcRunsChange} onMasterSeedChange={p.onMasterSeedChange}
+        onHorizonHoursChange={p.onHorizonHoursChange} onMcRunsChange={p.onMcRunsChange} onMasterSeedChange={p.onMasterSeedChange}
         onExtendedUmbrellaChange={p.onExtendedUmbrellaChange} onPurposeChange={p.onPurposeChange}
       />
     </aside>

@@ -76,28 +76,20 @@ export function StepForcesPanel(p: StepForcesProps): React.JSX.Element {
   const activeSum = branchSummary(activeDesc.id);
 
   return (
-    <section className="wg-studio-page" aria-label="Step 3 Ground Air Navy and Enablers Force Selection">
+    <section className="wg-studio-page" aria-label="Force commitment by branch and equipment class">
       <div className="wg-step-banner">
-        <div>
-          <strong>STEP 3 OF 4 // SELECT GROUND FORCES, AIR FORCE, NAVY &amp; JOINT ENABLERS</strong>
-          <div className="wg-muted">
-            Configure committed shares across all 4 military service branches ({p.sideA.join("+")} vs {p.sideB.join("+")}). Use 1-click doctrine presets, branch master sliders, or fine-grained unit sliders.
-          </div>
-        </div>
+        <strong>Forces ({p.sideA.join("+")} vs {p.sideB.join("+")})</strong>
         <div className="wg-controls">
-          <button type="button" className="wg-btn" onClick={p.onPrevStep}>&lt;- Back: Theater</button>
-          <button type="button" className="wg-btn" disabled={p.busy} onClick={p.onValidate}>Validate Force Conservation</button>
+          <button type="button" className="wg-btn" disabled={p.busy} onClick={p.onValidate}>Check force accounting</button>
           <button type="button" className="wg-btn wg-btn-fire" disabled={p.busy || p.sideA.length === 0 || p.sideB.length === 0} onClick={p.onLaunchCampaign}>
-            {p.busy ? "RUNNING CAMPAIGN..." : "LAUNCH WARGAME & LIVE MAP ->"}
+            {p.busy ? "Deploying..." : "Launch simulation"}
           </button>
         </div>
       </div>
 
       {isPeriph && (
         <div className="wg-posture-card wg-posture-periph">
-          <strong>PERIPHERY EXPEDITIONARY LIFT RULE ACTIVE ({p.resolvedPosture?.resolved_theater.name}):</strong>{" "}
-          Heavy continental Ground Forces (MBTs, IFVs, SP-Artillery, MLRS) from distant states are constrained by committed{" "}
-          <strong>Aerial Refueling &amp; Strategic Airlift</strong> (Air Force) and <strong>Amphibious &amp; Sealift Ships</strong> (Naval Forces). Light Infantry, UCAVs, Fighters, and Fleets deploy without heavy-armor bottlenecks.
+          <strong>Periphery lift cap ({p.resolvedPosture?.resolved_theater.name}):</strong> Distant heavy ground armor is capped by airlift and sealift.
         </div>
       )}
 
@@ -147,39 +139,33 @@ export function StepForcesPanel(p: StepForcesProps): React.JSX.Element {
             <span>{activeDesc.title.toUpperCase()} -- {activeDesc.subtitle}</span>
           </div>
           <div className="wg-two-col">
-            <label className="wg-lbl">
-              <span style={{ color: "#7dd3fc" }}><strong>Side A Master {activeDesc.shortTitle} Commitment: {Math.round(activeSum.avgA * 100)}%</strong></span>
-              <input type="range" min={0} max={1} step={0.05} value={activeSum.avgA} onChange={(e) => p.onSetBranchShare("A", activeDesc.id, Number(e.target.value))} />
-            </label>
-            <label className="wg-lbl">
-              <span style={{ color: "#fca5a5" }}><strong>Side B Master {activeDesc.shortTitle} Commitment: {Math.round(activeSum.avgB * 100)}%</strong></span>
-              <input type="range" min={0} max={1} step={0.05} value={activeSum.avgB} onChange={(e) => p.onSetBranchShare("B", activeDesc.id, Number(e.target.value))} />
-            </label>
+            {([["A", "#7dd3fc", activeSum.avgA], ["B", "#fca5a5", activeSum.avgB]] as const).map(([s, col, v]) => (
+              <label key={s} className="wg-lbl">
+                <span style={{ color: col }}><strong>Side {s} {activeDesc.shortTitle}: {Math.round(v * 100)}%</strong></span>
+                <input type="range" min={0} max={1} step={0.05} value={v} onChange={(e) => p.onSetBranchShare(s, activeDesc.id, Number(e.target.value))} />
+              </label>
+            ))}
           </div>
 
           <div className="wg-scroll" style={{ maxHeight: 305 }}>
             {activeDesc.classes.map((cl) => {
-              const sA = p.sideAShares[cl.id];
-              const sB = p.sideBShares[cl.id];
-              const rA = readyStats.calc(p.sideA, cl.id, sA);
-              const rB = readyStats.calc(p.sideB, cl.id, sB);
+              const sA = p.sideAShares[cl.id], sB = p.sideBShares[cl.id];
+              const rA = readyStats.calc(p.sideA, cl.id, sA), rB = readyStats.calc(p.sideB, cl.id, sB);
               return (
                 <div key={cl.id} className="wg-unit-slider-card">
                   <div className="wg-ucard-top">
                     <div>
                       <strong>{cl.label}</strong> <span className="wg-tag">{cl.roleTag}</span>
-                      {isPeriph && cl.heavyContinentalGround && <span className="wg-badge-periph" style={{ marginLeft: 6 }}>SEALIFT/AIRLIFT GATED</span>}
+                      {isPeriph && cl.heavyContinentalGround && <span className="wg-badge-periph" style={{ marginLeft: 6 }}>LIFT GATED</span>}
                     </div>
                   </div>
                   <div className="wg-two-col" style={{ marginTop: 4 }}>
-                    <label className="wg-lbl">
-                      <span>Side A: <strong>{rA.committed.toLocaleString()}</strong> / {rA.ready.toLocaleString()} ready ({Math.round(sA * 100)}%) {rA.sample ? `-- ${rA.sample}` : ""}</span>
-                      <input aria-label={`Side A ${cl.label}`} type="range" min={0} max={1} step={0.05} value={sA} onChange={(e) => p.onSetClassShare("A", cl.id, Number(e.target.value))} />
-                    </label>
-                    <label className="wg-lbl">
-                      <span>Side B: <strong>{rB.committed.toLocaleString()}</strong> / {rB.ready.toLocaleString()} ready ({Math.round(sB * 100)}%) {rB.sample ? `-- ${rB.sample}` : ""}</span>
-                      <input aria-label={`Side B ${cl.label}`} type="range" min={0} max={1} step={0.05} value={sB} onChange={(e) => p.onSetClassShare("B", cl.id, Number(e.target.value))} />
-                    </label>
+                    {([["A", sA, rA], ["B", sB, rB]] as const).map(([s, sh, r]) => (
+                      <label key={s} className="wg-lbl">
+                        <span>{s}: <strong>{r.committed.toLocaleString()}</strong>/{r.ready.toLocaleString()} ({Math.round(sh * 100)}%) {r.sample ? `-- ${r.sample}` : ""}</span>
+                        <input aria-label={`Side ${s} ${cl.label}`} type="range" min={0} max={1} step={0.05} value={sh} onChange={(e) => p.onSetClassShare(s, cl.id, Number(e.target.value))} />
+                      </label>
+                    ))}
                   </div>
                 </div>
               );
@@ -188,33 +174,26 @@ export function StepForcesPanel(p: StepForcesProps): React.JSX.Element {
         </div>
 
         <div className="wg-box">
-          <div className="wg-sec-hdr"><span>CAMPAIGN &amp; MONTE CARLO PARAMETERS</span></div>
+          <div className="wg-sec-hdr"><span>Run parameters</span></div>
           <label className="wg-lbl">
-            <span>Analytical Purpose (RAND Bartels RGSD-437)</span>
+            <span>Purpose</span>
             <select className="wg-select" value={p.purpose} onChange={(e) => p.onPurposeChange(e.target.value as SessionPurposeKindName)}>
               {SESSION_PURPOSES.map((sp) => <option key={sp} value={sp}>{sp}</option>)}
             </select>
           </label>
           <label className="wg-lbl">
-            <span>Monte Carlo Realizations: <strong>{p.mcRuns}</strong></span>
+            <span>Runs: <strong>{p.mcRuns}</strong></span>
             <input type="range" min={16} max={400} step={16} value={p.mcRuns} onChange={(e) => p.onMcRunsChange(Number(e.target.value))} />
           </label>
           <label className="wg-lbl">
-            <span>Deterministic ChaCha8Rng Master Seed</span>
+            <span>Seed</span>
             <input type="number" className="wg-select" value={p.masterSeed} onChange={(e) => p.onMasterSeedChange(Number(e.target.value) || 1)} />
           </label>
           <label className="wg-chk">
             <input type="checkbox" checked={p.extendedUmbrella} onChange={(e) => p.onExtendedUmbrellaChange(e.target.checked)} />
-            <span>Treat allies under an extended nuclear umbrella as nuclear-backed (homeland states only in periphery wars)</span>
+            <span>Extended nuclear umbrella</span>
           </label>
-          {p.validation && (
-            <div className="wg-range-ok">
-              Ring 1A Conservation Verified: <strong>{p.validation.total_allocated_units.toLocaleString()}</strong> ready units across {p.validation.allocated_forces.length} allocations.
-            </div>
-          )}
-          <button type="button" className="wg-btn wg-btn-fire wg-w100" disabled={p.busy} onClick={p.onLaunchCampaign}>
-            {p.busy ? "ADJUDICATING CAMPAIGN..." : "EXECUTE CAMPAIGN & OPEN TACTICAL MAP"}
-          </button>
+          {p.validation && <div className="wg-range-ok">{p.validation.total_allocated_units.toLocaleString()} ready units accounted for.</div>}
         </div>
       </div>
     </section>

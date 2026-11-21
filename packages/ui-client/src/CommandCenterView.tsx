@@ -60,7 +60,7 @@ export function CommandCenterView({ role, guideOpen, onGuideOpenChange, onScenar
           theaterRef={c.theaterRef} theaterArchetype={c.theaterArchetype} resolvedPosture={c.resolvedPosture}
           sideAShares={c.sideAShares} sideBShares={c.sideBShares}
           autoTheater={c.autoTheater} autoBranches={c.autoBranches} autoRunParams={c.autoRunParams}
-          rationaleBullets={c.rationaleBullets} horizonTicks={c.horizonTicks} mcRuns={c.mcRuns}
+          rationaleBullets={c.rationaleBullets} horizonTicks={c.horizonTicks} horizonHours={c.horizonHours} mcRuns={c.mcRuns}
           masterSeed={c.masterSeed} extendedUmbrella={c.extendedUmbrella} purpose={c.purpose}
           onAutoSolveAll={() => { c.dispatchRoster({ type: "REQUEST_AUTO_SOLVE_ALL" }); c.setAutoTheater(true); c.setAutoBranches(ALL_BRANCHES_AUTO); c.setAutoRunParams(true); c.setSolveNonce((n) => n + 1); }}
           onYearChange={c.setAsOfYear}
@@ -73,6 +73,7 @@ export function CommandCenterView({ role, guideOpen, onGuideOpenChange, onScenar
           onOpenForcesModal={() => c.setActiveModal("FORCES")}
           onToggleAutoRunParams={() => c.setAutoRunParams((v) => !v)}
           onHorizonTicksChange={(n) => { c.setAutoRunParams(false); c.setHorizonTicks(n); }}
+          onHorizonHoursChange={(h) => { c.setAutoRunParams(false); c.setHorizonHours(h); }}
           onMcRunsChange={(n) => { c.setAutoRunParams(false); c.setMcRuns(n); }}
           onMasterSeedChange={(n) => { c.setAutoRunParams(false); c.setMasterSeed(n); }}
           onExtendedUmbrellaChange={(b) => { c.setAutoRunParams(false); c.setExtendedUmbrella(b); }}
@@ -82,7 +83,7 @@ export function CommandCenterView({ role, guideOpen, onGuideOpenChange, onScenar
         <CommandLaunchAndMapDeck
           role={role} hasLaunchedInSession={c.hasLaunchedInSession} stageTab={c.stageTab}
           {...(c.standbyNotice ? { standbyNotice: c.standbyNotice } : {})}
-          launchBlockedReason={launchBlockedReason} run={c.run} resultsSummary={resultsSummary}
+          launchBlockedReason={launchBlockedReason} run={c.run} pinnedRun={c.pinnedRun} coaDiff={c.coaDiff} resultsSummary={resultsSummary}
           cop={c.cop} catalog={c.catalog} landPolys={c.landPolys}
           coalition={{
             sideA: c.sideA,
@@ -93,14 +94,15 @@ export function CommandCenterView({ role, guideOpen, onGuideOpenChange, onScenar
             isPeriphery: c.resolvedPosture?.posture === "PeripheryExpeditionary",
           }}
           plws={c.plws} busy={c.busy}
-          unfoldPhase={c.unfoldPhase} horizonTicks={c.horizonTicks} speed={c.speed} aiOpfor={c.aiOpfor}
+          unfoldPhase={c.unfoldPhase} horizonTicks={c.horizonTicks} speed={c.speed} stepDtS={c.stepDtS} aiOpfor={c.aiOpfor}
           basemap={c.basemap} mapMode={c.mapMode} selectedUnitId={c.selUnitId} selectedTrackId={c.selTrkId}
           selectedSku={c.sku} salvoCount={c.salvo} deployTplId={c.deployTpl} auditMsg={c.auditMsg}
           onStageTabChange={c.setStageTab}
           onLaunchAndUnfold={() => void c.executeLaunch(false)} onFastForward={() => void c.executeLaunch(true)}
           onTogglePlayPause={() => c.setUnfoldPhase((p) => (p === "UNFOLDING_LIVE" ? "PAUSED" : "UNFOLDING_LIVE"))}
-          onStepOneTick={() => void c.postStep(c.gw, role, STEP_SECONDS, 1, c.aiOpfor).then(() => c.refreshCop(false))}
-          onSpeedChange={c.setSpeed} onToggleAiOpfor={() => c.setAiOpfor((v) => !v)}
+          onStepOneTick={() => void c.postStep(c.gw, role, c.stepDtS || STEP_SECONDS, 1, c.aiOpfor, c.stepDtS === 0).then(() => c.refreshCop(false))}
+          onSpeedChange={c.setSpeed} onStepDtChange={c.setStepDtS} onToggleAiOpfor={() => c.setAiOpfor((v) => !v)}
+          onPinBaseline={c.pinBaselineRun} onComparePinned={c.compareWithPinned}
           onBasemapChange={c.setBasemap} onModeChange={c.setMapMode} onSelectUnit={c.setSelUnitId} onSelectTrack={c.setSelTrkId}
           onSkuChange={c.setSku} onSalvoChange={c.setSalvo} onDeployTplChange={c.setDeployTpl}
           onFireSalvo={() => { if (!c.selUnit || !c.selTrkId) return; const wpn = c.catalog?.weapons.find((w) => w.sku === c.sku); void c.sendOrd("ENG", "EngageOrder", { target_track_or_node_id: c.selTrkId, munition_sku_id: c.sku, salvo_count: c.salvo, max_range_m: wpn?.max_range_m ?? 180000 }).then(() => c.refreshCop(false)); }}

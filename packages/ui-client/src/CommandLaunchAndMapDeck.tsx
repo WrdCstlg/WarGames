@@ -1,7 +1,7 @@
 import React from "react";
 import { CampaignResultsBoard } from "./CampaignResultsBoard.js";
 import type { CampaignResultsSummary } from "./campaignResultsModel.js";
-import type { CoalitionRunRecordDto } from "./coalitionApi.js";
+import { STEP_DT_PRESETS, type CoaCompareRespDto, type CoalitionRunRecordDto } from "./coalitionApi.js";
 import { shortCallsign } from "./commandCenterUtils.js";
 import type { MapCoalitionContext } from "./mapCatalog.js";
 import { fmtHPlus, plainLabel } from "./staffBriefModel.js";
@@ -20,17 +20,19 @@ const PHASE_LABELS: Readonly<Record<UnfoldPhase, string>> = {
 export interface CommandLaunchAndMapDeckProps {
   readonly role: SessionRoleName; readonly hasLaunchedInSession: boolean; readonly stageTab: "MAP" | "RESULTS";
   readonly standbyNotice?: string; readonly launchBlockedReason: string | null;
-  readonly run: CoalitionRunRecordDto | null; readonly resultsSummary: CampaignResultsSummary | null;
+  readonly run: CoalitionRunRecordDto | null; readonly pinnedRun: CoalitionRunRecordDto | null; readonly coaDiff: CoaCompareRespDto | null;
+  readonly resultsSummary: CampaignResultsSummary | null;
   readonly cop: CopResponseData | null; readonly catalog: CatalogResponseData | null; readonly landPolys: readonly LandPoly[];
   readonly coalition?: MapCoalitionContext; readonly plws: PlwsFrameSummary | null; readonly busy: boolean;
-  readonly unfoldPhase: UnfoldPhase; readonly horizonTicks: number; readonly speed: number; readonly aiOpfor: boolean;
+  readonly unfoldPhase: UnfoldPhase; readonly horizonTicks: number; readonly speed: number; readonly stepDtS: number; readonly aiOpfor: boolean;
   readonly basemap: BasemapStyle; readonly mapMode: MapMode;
   readonly selectedUnitId: number | null; readonly selectedTrackId: number | null;
   readonly selectedSku: string; readonly salvoCount: number; readonly deployTplId: string; readonly auditMsg: string;
   readonly onStageTabChange: (tab: "MAP" | "RESULTS") => void;
   readonly onLaunchAndUnfold: () => void; readonly onFastForward: () => void;
   readonly onTogglePlayPause: () => void; readonly onStepOneTick: () => void;
-  readonly onSpeedChange: (spd: number) => void; readonly onToggleAiOpfor: () => void;
+  readonly onSpeedChange: (spd: number) => void; readonly onStepDtChange: (dt: number) => void; readonly onToggleAiOpfor: () => void;
+  readonly onPinBaseline: () => void; readonly onComparePinned: () => void;
   readonly onBasemapChange: (bm: BasemapStyle) => void; readonly onModeChange: (m: MapMode) => void;
   readonly onSelectUnit: (id: number) => void; readonly onSelectTrack: (id: number) => void;
   readonly onSkuChange: (sku: string) => void; readonly onSalvoChange: (n: number) => void; readonly onDeployTplChange: (tpl: string) => void;
@@ -107,11 +109,14 @@ export function CommandLaunchAndMapDeck(p: CommandLaunchAndMapDeckProps): React.
           </div>
 
           <div className="wg-controls">
+            <div className="wg-btn-strip" style={{ marginTop: 0 }} role="group" aria-label="Simulation step size">
+              {STEP_DT_PRESETS.map(([dt, lbl]) => (
+                <button key={dt} type="button" aria-pressed={p.stepDtS === dt} className={p.stepDtS === dt ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onStepDtChange(dt)}>{lbl}</button>
+              ))}
+            </div>
             <div className="wg-btn-strip" style={{ marginTop: 0 }} role="group" aria-label="Playback speed">
               {[1, 2, 4].map((spd) => (
-                <button key={spd} type="button" aria-pressed={p.speed === spd} className={p.speed === spd ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onSpeedChange(spd)}>
-                  {spd}x
-                </button>
+                <button key={spd} type="button" aria-pressed={p.speed === spd} className={p.speed === spd ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onSpeedChange(spd)}>{spd}x</button>
               ))}
             </div>
             <button
@@ -138,7 +143,7 @@ export function CommandLaunchAndMapDeck(p: CommandLaunchAndMapDeckProps): React.
               </span>
               <span className="wg-controls">
                 <span className="wg-muted" title={p.plws ? `Fog-of-war data link: ${p.plws.bytes} bytes (${p.plws.mode})` : undefined}>
-                  Platforms lost: {(p.cop?.own_losses ?? 0).toLocaleString()} | Destroyed in the last 48 engagements: {(p.cop?.confirmed_enemy_kills ?? 0).toLocaleString()}
+                  Platforms lost: {(p.cop?.own_losses ?? 0).toLocaleString()} | Confirmed enemy kills: {(p.cop?.confirmed_enemy_kills ?? 0).toLocaleString()}
                 </span>
                 {p.stageTab === "MAP" && p.unfoldPhase === "HORIZON_COMPLETE" && (
                   <button type="button" className="wg-btn-xs wg-chip-on" onClick={() => p.onStageTabChange("RESULTS")}>
@@ -156,7 +161,8 @@ export function CommandLaunchAndMapDeck(p: CommandLaunchAndMapDeckProps): React.
 
       {p.stageTab === "RESULTS" && p.hasLaunchedInSession ? (
         <CampaignResultsBoard
-          run={p.run} summary={p.resultsSummary}
+          run={p.run} pinnedRun={p.pinnedRun} coaDiff={p.coaDiff} summary={p.resultsSummary}
+          onPinBaseline={p.onPinBaseline} onComparePinned={p.onComparePinned}
           onSwitchToMap={() => p.onStageTabChange("MAP")}
           onOpenRdmModal={p.onOpenRdmModal} onExportAar={p.onExportAar}
           onOpenGuide={p.onOpenGuide} onToast={p.onToast}

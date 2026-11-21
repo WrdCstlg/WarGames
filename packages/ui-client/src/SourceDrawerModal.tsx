@@ -68,7 +68,11 @@ export function SourceDrawerModal({ item, onClose }: SourceDrawerModalProps): Re
             <tr>
               <td>Data Tier &amp; Confidence</td>
               <td>
-                <span className="wg-tag">[{v.tier}]</span> Confidence: <strong>{v.confidence}</strong>
+                <span className={v.tier === "MODEL_PRIOR" ? "wg-pill-warn" : "wg-tag"}>
+                  {v.tier === "MODEL_PRIOR" ? "[MODEL PRIOR -- Tool Assumption, Rank 0]" : `[${v.tier}]`}
+                </span>{" "}
+                Confidence: <strong>{v.confidence}</strong>
+                {v.tier === "MODEL_PRIOR" ? " (superseded automatically by any empirical observation)" : ""}
               </td>
             </tr>
             <tr>

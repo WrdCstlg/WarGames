@@ -398,3 +398,22 @@
 {"ts":"2026-11-21T16:54:18.192Z","task_id":"RS-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":207,"exit_code":1,"dirty_file_count":7,"head_sha":"881b83f"}
 {"ts":"2026-11-21T16:54:50.349Z","task_id":"RS-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":216,"exit_code":1,"dirty_file_count":7,"head_sha":"881b83f"}
 {"ts":"2026-11-21T16:55:13.913Z","task_id":"RS-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":172,"exit_code":0,"dirty_file_count":7,"head_sha":"881b83f"}
+{"ts":"2026-11-21T17:00:21.909Z","task_id":"RS-T06","cmd":"pnpm lint:boundaries","duration_ms":1769,"exit_code":0,"dirty_file_count":16,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:00:24.838Z","task_id":"RS-T06","cmd":"pnpm -r typecheck","duration_ms":2803,"exit_code":0,"dirty_file_count":17,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:00:29.366Z","task_id":"RS-T06","cmd":"pnpm -r build","duration_ms":4398,"exit_code":0,"dirty_file_count":17,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:00:29.675Z","task_id":"RS-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":185,"exit_code":1,"dirty_file_count":17,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:01:37.666Z","task_id":"RS-T06","cmd":"pnpm lint:boundaries","duration_ms":1751,"exit_code":1,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:01:52.897Z","task_id":"RS-T06","cmd":"pnpm lint:boundaries","duration_ms":1669,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:01:55.631Z","task_id":"RS-T06","cmd":"pnpm -r typecheck","duration_ms":2612,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:01:59.451Z","task_id":"RS-T06","cmd":"pnpm -r build","duration_ms":3706,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:01:59.733Z","task_id":"RS-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":168,"exit_code":1,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:02:42.488Z","task_id":"RS-T06","cmd":"pnpm lint:boundaries","duration_ms":1648,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:02:45.343Z","task_id":"RS-T06","cmd":"pnpm -r typecheck","duration_ms":2733,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:02:49.252Z","task_id":"RS-T06","cmd":"pnpm -r build","duration_ms":3793,"exit_code":0,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:02:49.544Z","task_id":"RS-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":176,"exit_code":1,"dirty_file_count":18,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:13.446Z","task_id":"RS-T06","cmd":"pnpm lint:boundaries","duration_ms":1591,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:16.230Z","task_id":"RS-T06","cmd":"pnpm -r typecheck","duration_ms":2651,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:20.091Z","task_id":"RS-T06","cmd":"pnpm -r build","duration_ms":3737,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:20.379Z","task_id":"RS-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":173,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:20.790Z","task_id":"RS-T06","cmd":"node tools/test-roster-reducer.mjs","duration_ms":289,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}
+{"ts":"2026-11-21T17:03:21.230Z","task_id":"RS-T06","cmd":"node tools/test-staff-brief.mjs","duration_ms":310,"exit_code":0,"dirty_file_count":19,"head_sha":"83d3d80"}

@@ -116,7 +116,7 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
             )}
             <div className="wg-metrics">
               <span>Platforms lost: <strong className="wg-mono">{latest.ownLosses.toLocaleString()}</strong></span>
-              <span title="Counted over the 48 most recent engagements">Recent kills: <strong className="wg-mono">{latest.confirmedKills.toLocaleString()}</strong></span>
+              <span title="Cumulative confirmed kills across the full playthrough">Confirmed kills: <strong className="wg-mono">{latest.confirmedKills.toLocaleString()}</strong></span>
               <span>Readiness: <strong className="wg-mono">{latest.meanReadiness.toFixed(0)}%</strong></span>
             </div>
             {s?.live && [s.live.side_a, s.live.side_b].map((sd, i) => !sideHidden(sd) && (

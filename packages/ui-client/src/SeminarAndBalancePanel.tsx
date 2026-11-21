@@ -46,6 +46,7 @@ const ADJUDICATION_TARGETS = ["SIDE_A_READINESS", "SIDE_B_READINESS", "SIDE_A_EX
 
 export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JSX.Element {
   const [tab, setTab] = useState<RightTab>("BALANCE");
+  const [tierFilter, setTierFilter] = useState<"ALL" | "PRIOR" | "EMPIRICAL">("ALL");
   const [rflexScope, setRflexScope] = useState("SIDE_A_READINESS");
   const [rflexVal, setRflexVal] = useState(0.9);
   const [rflexReason, setRflexReason] = useState("Logistics friction: sealift delay");
@@ -59,7 +60,7 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
         className="wg-src-btn"
         onClick={() => p.onOpenSource({ label, unitHint, value: v, competing: prof?.competing_estimates })}
       >
-        {v.value.toLocaleString()} ({plainLabel(v.tier)})
+        {v.value.toLocaleString()} ({v.tier === "MODEL_PRIOR" ? "Model prior" : plainLabel(v.tier)})
       </button>
     ) : (
       <span>Not available</span>
@@ -129,13 +130,28 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
                   <span>{prof.name} ({prof.as_of_year} data)</span>
                   <span className="wg-tag">{plainLabel(prof.deterrence_posture.posture)}</span>
                 </div>
-                <div className="wg-muted">Select any figure to see its source, date and range.</div>
-                <div className="wg-kv"><span>Population:</span> {srcBtn(`${prof.iso3} Population`, prof.national_resources.population, "persons")}</div>
-                <div className="wg-kv"><span>GDP (USD):</span> {srcBtn(`${prof.iso3} GDP`, prof.national_resources.gdp_usd, "USD")}</div>
-                <div className="wg-kv"><span>Active personnel:</span> {srcBtn(`${prof.iso3} Active Personnel`, prof.military_capability.active_personnel, "troops")}</div>
-                <div className="wg-kv"><span>Defence spending (% of GDP):</span> {srcBtn(`${prof.iso3} MilEx % GDP`, prof.military_capability.military_expenditure_pct_gdp, "%")}</div>
-                <div className="wg-kv"><span>Command and control readiness:</span> {srcBtn(`${prof.iso3} C2 Readiness`, prof.national_performance.c2_readiness_index)}</div>
-                <div className="wg-kv"><span>Existential threshold:</span> {srcBtn(`${prof.iso3} Existential Threshold`, prof.deterrence_posture.existential_threat_threshold, "loss ratio")}</div>
+                <div className="wg-controls" style={{ justifyContent: "space-between" }}>
+                  <span className="wg-muted">Select any figure to see its source, date and range.</span>
+                  <div className="wg-btn-strip" style={{ marginTop: 0 }} role="group" aria-label="Filter by provenance tier">
+                    {(["ALL", "PRIOR", "EMPIRICAL"] as const).map((f) => (
+                      <button key={f} type="button" aria-pressed={tierFilter === f} className={tierFilter === f ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => setTierFilter(f)}>
+                        {f === "ALL" ? "All" : f === "PRIOR" ? "Model priors" : "Empirical"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {tierFilter !== "PRIOR" && (
+                  <>
+                    <div className="wg-kv"><span>Population:</span> {srcBtn(`${prof.iso3} Population`, prof.national_resources.population, "persons")}</div>
+                    <div className="wg-kv"><span>GDP (USD):</span> {srcBtn(`${prof.iso3} GDP`, prof.national_resources.gdp_usd, "USD")}</div>
+                    <div className="wg-kv"><span>Active personnel:</span> {srcBtn(`${prof.iso3} Active Personnel`, prof.military_capability.active_personnel, "troops")}</div>
+                    <div className="wg-kv"><span>Defence spending (% of GDP):</span> {srcBtn(`${prof.iso3} MilEx % GDP`, prof.military_capability.military_expenditure_pct_gdp, "%")}</div>
+                    <div className="wg-kv"><span>Command and control readiness:</span> {srcBtn(`${prof.iso3} C2 Readiness`, prof.national_performance.c2_readiness_index)}</div>
+                  </>
+                )}
+                {tierFilter !== "EMPIRICAL" && (
+                  <div className="wg-kv"><span>Existential threshold:</span> {srcBtn(`${prof.iso3} Existential Threshold`, prof.deterrence_posture.existential_threat_threshold, "loss ratio")}</div>
+                )}
               </div>
 
               <table className="wg-tbl">
@@ -208,6 +224,7 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
             {p.onVerifyReplay && p.repVerify ? (
               <div className={p.repVerify.bit_identical ? "wg-range-ok" : "wg-range-out"}>
                 {p.repVerify.bit_identical ? "Reproduced exactly" : "Did not reproduce"}: fingerprint <code>{p.repVerify.reproduced_final_state_sha256.slice(0, 12)}</code>
+                {p.repVerify.snapshot_sha256_matched !== undefined ? (p.repVerify.snapshot_sha256_matched ? " (snapshot matched)" : " (snapshot differs)") : ""}
               </div>
             ) : null}
           </div>

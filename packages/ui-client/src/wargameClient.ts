@@ -215,8 +215,8 @@ export const fetchGeoPolygons = (): Promise<readonly LandPoly[]> =>
 export const fetchCatalog = (b: string): Promise<CatalogResponseData> => api(`${b}/api/v1/theaters`);
 export const fetchCop = (b: string, r: SessionRoleName): Promise<CopResponseData> => api(`${b}/api/v1/cop?role=${r}`);
 export const postScenario = (b: string, r: SessionRoleName, tid: string): Promise<unknown> => api(`${b}/api/v1/scenario?role=${r}`, { theater_id: tid });
-export const postStep = (b: string, r: SessionRoleName, dt: number, steps: number, ai: boolean): Promise<unknown> =>
-  api(`${b}/api/v1/step?role=${r}`, { dt_s: dt, steps, ai_opponent: ai });
+export const postStep = (b: string, r: SessionRoleName, dt: number, steps: number, ai: boolean, autoAdaptive = false): Promise<unknown> =>
+  api(`${b}/api/v1/step?role=${r}`, { dt_s: dt, steps, ai_opponent: ai, auto_adaptive: autoAdaptive });
 export const postDeploy = (b: string, r: SessionRoleName, tpl: string, lat: number, lon: number): Promise<unknown> =>
   api(`${b}/api/v1/deploy?role=${r}`, { template_id: tpl, lat_deg: lat, lon_deg: lon });
 export const postOrder = (b: string, r: SessionRoleName, ord: unknown): Promise<unknown> => api(`${b}/api/v1/orders?role=${r}`, ord);

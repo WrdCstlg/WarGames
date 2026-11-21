@@ -1,5 +1,6 @@
 import React from "react";
-import type { CoalitionRunRecordDto } from "./coalitionApi.js";
+import { CampaignEnvelopeAndCoaPanel } from "./CampaignEnvelopeAndCoaPanel.js";
+import type { CoaCompareRespDto, CoalitionRunRecordDto } from "./coalitionApi.js";
 import { fmtPct, type CampaignResultsSummary, type SideLossSummary } from "./campaignResultsModel.js";
 import { ForceStatePanel } from "./ForceStatePanel.js";
 import { StaffBriefPanel } from "./StaffBriefPanel.js";
@@ -8,7 +9,11 @@ import type { LiveSideDto } from "./wargameClient.js";
 
 export interface CampaignResultsBoardProps {
   readonly run: CoalitionRunRecordDto | null;
+  readonly pinnedRun: CoalitionRunRecordDto | null;
+  readonly coaDiff: CoaCompareRespDto | null;
   readonly summary: CampaignResultsSummary | null;
+  readonly onPinBaseline: () => void;
+  readonly onComparePinned: () => void;
   readonly onSwitchToMap: () => void;
   readonly onOpenRdmModal: () => void;
   readonly onExportAar: () => void;
@@ -111,13 +116,17 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
 
       {s.live && <ForceStatePanel live={s.live} nameA={s.inputs.nameA} nameB={s.inputs.nameB} runCount={n} />}
 
+      <CampaignEnvelopeAndCoaPanel
+        run={run} pinnedRun={p.pinnedRun} coaDiff={p.coaDiff}
+        onPinBaseline={p.onPinBaseline} onComparePinned={p.onComparePinned}
+      />
+
       <div className="wg-two-col">
         <section className="wg-box">
           <span className="wg-card-title">Coalition contributions</span>
           <table className="wg-tbl">
             <caption>
-              Share of loss is each country's portion of its side's most likely loss, in proportion to platforms committed. The
-              model does not resolve losses by country. Reach is the combat power kept at this distance from home.
+              Expected country losses are attributed from branch-specific operational MC quantiles weighted by each state's force mix and distance reach (LSG).
             </caption>
             <thead>
               <tr>

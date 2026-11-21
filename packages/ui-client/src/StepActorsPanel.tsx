@@ -116,54 +116,35 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
       </div>
 
       <div className="wg-two-col">
-        <div className="wg-side-card wg-side-card-a">
-          <div className="wg-sec-hdr">
-            <span>SIDE A (BLUE COALITION) -- {p.sideA.length} STATES</span>
-            <span className="wg-pill">{fmtTroops(stA.troops)} Active | {fmtUsdB(stA.milex)} Defense | {fmtUsdB(stA.gdp)} GDP</span>
-          </div>
-          <div className="wg-roster-chips">
-            {p.sideA.length === 0 && <span className="wg-muted">Select at least 1 state below for Side A.</span>}
-            {p.sideA.map((iso, idx) => {
-              const c = byIso.get(iso);
-              return (
-                <div key={iso} className="wg-country-pill wg-pill-blue">
-                  <strong>{idx === 0 ? "* " : ""}{iso}</strong>
-                  <span>{c?.name ?? iso} {c ? detBadge(c.deterrence_posture.posture) : ""}</span>
-                  <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(iso); p.onOpenSourcesDrawer(); }}>OSINT</button>
-                  <button type="button" className="wg-btn-xs" aria-label={`Remove ${iso} from Side A`} onClick={() => p.onAssignSide(iso, "NONE")}>x</button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="wg-side-card wg-side-card-b">
-          <div className="wg-sec-hdr">
-            <span>SIDE B (RED COALITION) -- {p.sideB.length} STATES</span>
-            <span className="wg-pill">{fmtTroops(stB.troops)} Active | {fmtUsdB(stB.milex)} Defense | {fmtUsdB(stB.gdp)} GDP</span>
-          </div>
-          <div className="wg-roster-chips">
-            {p.sideB.length === 0 && <span className="wg-muted">Select at least 1 state below for Side B.</span>}
-            {p.sideB.map((iso, idx) => {
-              const c = byIso.get(iso);
-              return (
-                <div key={iso} className="wg-country-pill wg-pill-red">
-                  <strong>{idx === 0 ? "* " : ""}{iso}</strong>
-                  <span>{c?.name ?? iso} {c ? detBadge(c.deterrence_posture.posture) : ""}</span>
-                  <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(iso); p.onOpenSourcesDrawer(); }}>OSINT</button>
-                  <button type="button" className="wg-btn-xs" aria-label={`Remove ${iso} from Side B`} onClick={() => p.onAssignSide(iso, "NONE")}>x</button>
-                </div>
-              );
-            })}
-          </div>
-          {p.neutrals.length > 0 && (
-            <div className="wg-muted">
-              Neutral / Regional Buffer States: {p.neutrals.map((n) => (
-                <button key={n} type="button" className="wg-btn-xs" style={{ marginLeft: 4 }} onClick={() => p.onAssignSide(n, "NONE")}>{n} x</button>
-              ))}
+        {([["A", "BLUE", p.sideA, stA, "wg-side-card-a", "wg-pill-blue"], ["B", "RED", p.sideB, stB, "wg-side-card-b", "wg-pill-red"]] as const).map(([s, lbl, list, st, cCls, pCls]) => (
+          <div key={s} className={`wg-side-card ${cCls}`}>
+            <div className="wg-sec-hdr">
+              <span>SIDE {s} ({lbl}) -- {list.length}</span>
+              <span className="wg-pill">{fmtTroops(st.troops)} | {fmtUsdB(st.milex)} | {fmtUsdB(st.gdp)}</span>
             </div>
-          )}
-        </div>
+            <div className="wg-roster-chips">
+              {list.length === 0 && <span className="wg-muted">Select at least 1 state for Side {s}.</span>}
+              {list.map((iso, idx) => {
+                const c = byIso.get(iso);
+                return (
+                  <div key={iso} className={`wg-country-pill ${pCls}`}>
+                    <strong>{idx === 0 ? "* " : ""}{iso}</strong>
+                    <span>{c?.name ?? iso} {c ? detBadge(c.deterrence_posture.posture) : ""}</span>
+                    <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(iso); p.onOpenSourcesDrawer(); }}>OSINT</button>
+                    <button type="button" className="wg-btn-xs" aria-label={`Remove ${iso} from Side ${s}`} onClick={() => p.onAssignSide(iso, "NONE")}>x</button>
+                  </div>
+                );
+              })}
+            </div>
+            {s === "B" && p.neutrals.length > 0 && (
+              <div className="wg-muted">
+                Neutrals: {p.neutrals.map((n) => (
+                  <button key={n} type="button" className="wg-btn-xs" style={{ marginLeft: 4 }} onClick={() => p.onAssignSide(n, "NONE")}>{n} x</button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
       </div>
 
       <div className="wg-box wg-grow">

@@ -1,9 +1,14 @@
 import type {
   AggregateEquipmentClassName, CoalitionScenarioDto, CoalitionSideSpecDto, CountryProfileDto,
-  DatasetManifestEntryDto, DeterrencePostureKindName, ForceInventoryDto, ServiceBranchKindName,
+  DatasetManifestEntryDto, DeterrencePostureKindName, ForceInventoryDto,
   SessionPurposeKindName, SourcedValueDto, TheaterEngagementPostureName,
 } from "@polemos/schemas";
 import type { SessionRoleName, TheaterDescriptorDto } from "./wargameClient.js";
+import type {
+  BranchLossQuantilesDto, CampaignTimelinePointDto, CoaCompareRespDto, CoherentAutoPlanReqDto,
+  CoherentAutoPlanRespDto, CountryLossQuantilesDto, CulminationSummaryDto,
+} from "./campaignAnalyticsTypes.js";
+export * from "./campaignAnalyticsTypes.js";
 
 export const EQUIPMENT_CLASSES: readonly AggregateEquipmentClassName[] = [
   "MainBattleTank", "InfantryFightingVehicleApc", "MotorizedLightInfantry", "SelfPropelledArtillery", "MultipleLaunchRocketSystem",
@@ -134,9 +139,15 @@ export interface CoalitionSweepReportDto {
   readonly exploratory_notice: string; readonly run_count: number;
   readonly regime_probabilities: Readonly<Record<string, number>>;
   readonly conventional_outcome_probabilities?: Readonly<Record<string, number>>;
+  readonly static_baseline_probabilities?: Readonly<Record<string, number>>;
   readonly side_a_combat_power_mode?: number; readonly side_b_combat_power_mode?: number;
   readonly side_a_loss_ratio_p10_p50_p90: readonly [number, number, number];
   readonly side_b_loss_ratio_p10_p50_p90: readonly [number, number, number];
+  readonly side_a_branch_loss_quantiles?: readonly BranchLossQuantilesDto[];
+  readonly side_b_branch_loss_quantiles?: readonly BranchLossQuantilesDto[];
+  readonly country_loss_quantiles?: readonly CountryLossQuantilesDto[];
+  readonly timeline_quantiles?: readonly CampaignTimelinePointDto[];
+  readonly culmination_summary?: CulminationSummaryDto;
   readonly deterrence_summary: {
     readonly side_a_nuclear_backed: boolean; readonly side_b_nuclear_backed: boolean;
     readonly side_a_existential_threshold: number; readonly side_b_existential_threshold: number;
@@ -173,29 +184,7 @@ export interface ReplicationPackageDto {
 
 export interface ReplicationVerifyRespDto {
   readonly bit_identical: boolean; readonly reproduced_final_state_sha256: string; readonly expected_final_state_sha256: string;
-}
-
-export interface CoherentAutoPlanReqDto {
-  readonly as_of_year: number; readonly focus_iso3: string;
-  readonly auto_belligerents: boolean; readonly complete_allies?: boolean;
-  readonly current_side_a: readonly string[];
-  readonly current_side_b: readonly string[]; readonly current_neutrals: readonly string[];
-  readonly auto_theater: boolean; readonly current_theater_ref: string;
-  readonly auto_force_branches: readonly ServiceBranchKindName[]; readonly auto_run_params: boolean;
-}
-
-export interface CoherentAutoPlanRespDto {
-  readonly as_of_year: number; readonly focus_iso3: string;
-  readonly side_a_iso3: readonly string[]; readonly side_b_iso3: readonly string[]; readonly neutrals_iso3: readonly string[];
-  readonly theater_ref: string; readonly resolved_posture: ResolvedTheaterPostureRespDto;
-  readonly theater_domain_archetype: string;
-  readonly side_a_class_shares: Readonly<Record<AggregateEquipmentClassName, number>>;
-  readonly side_b_class_shares: Readonly<Record<AggregateEquipmentClassName, number>>;
-  readonly side_a_branch_shares: Readonly<Record<ServiceBranchKindName, number>>;
-  readonly side_b_branch_shares: Readonly<Record<ServiceBranchKindName, number>>;
-  readonly enable_extended_umbrella: boolean; readonly campaign_horizon_ticks: number;
-  readonly mc_runs: number; readonly master_seed: number; readonly session_purpose: SessionPurposeKindName;
-  readonly rationale_bullets: readonly string[];
+  readonly snapshot_sha256_matched?: boolean;
 }
 
 export class GatewayApiError extends Error {
@@ -239,3 +228,7 @@ export const postReplicateRun = (gw: string, role: SessionRoleName, pkg: Replica
   postJson<ReplicationVerifyRespDto>(`${gw}/api/v1/runs/replicate?role=${role}`, pkg);
 export const postCoherentAutoPlan = (gw: string, role: SessionRoleName, body: CoherentAutoPlanReqDto) =>
   postJson<CoherentAutoPlanRespDto>(`${gw}/api/v1/coalitions/auto-plan?role=${role}`, body);
+export const fetchRunById = (gw: string, role: SessionRoleName, runId: string) =>
+  reqJson<CoalitionRunRecordDto>(`${gw}/api/v1/runs/${encodeURIComponent(runId)}?role=${role}`);
+export const postCompareRuns = (gw: string, role: SessionRoleName, baseline_run_id: string, candidate_run_id: string) =>
+  postJson<CoaCompareRespDto>(`${gw}/api/v1/runs/compare?role=${role}`, { baseline_run_id, candidate_run_id });

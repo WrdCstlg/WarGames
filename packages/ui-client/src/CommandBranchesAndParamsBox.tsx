@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { ServiceBranchKindName, SessionPurposeKindName } from "@polemos/schemas";
-import { SESSION_PURPOSES, type CountryDetailRespDto } from "./coalitionApi.js";
+import { HORIZON_HOUR_PRESETS, SESSION_PURPOSES, type CountryDetailRespDto } from "./coalitionApi.js";
 import type { BranchAutoLocks } from "./CommandSetupRail.js";
 import { DOCTRINE_PRESETS, SERVICE_BRANCH_CATALOG, type DoctrinePreset } from "./forceBranchCatalog.js";
 import { fmtHPlus } from "./staffBriefModel.js";
@@ -17,6 +17,7 @@ export interface CommandBranchesAndParamsProps {
   readonly autoRunParams: boolean;
   readonly rationaleBullets: readonly string[];
   readonly horizonTicks: number;
+  readonly horizonHours: number;
   readonly mcRuns: number;
   readonly masterSeed: number;
   readonly extendedUmbrella: boolean;
@@ -27,6 +28,7 @@ export interface CommandBranchesAndParamsProps {
   readonly onOpenForcesModal: () => void;
   readonly onToggleAutoRunParams: () => void;
   readonly onHorizonTicksChange: (n: number) => void;
+  readonly onHorizonHoursChange: (h: number) => void;
   readonly onMcRunsChange: (n: number) => void;
   readonly onMasterSeedChange: (n: number) => void;
   readonly onExtendedUmbrellaChange: (b: boolean) => void;
@@ -132,7 +134,14 @@ export function CommandBranchesAndParamsBox(p: CommandBranchesAndParamsProps): R
           </div>
         </div>
         <div className="wg-muted">
-          Engagement window to {windowEnd}, {p.mcRuns} simulation runs, replication number <code className="wg-mono">{p.masterSeed}</code>{p.extendedUmbrella ? ", allies under a nuclear umbrella count as nuclear-backed" : ""}
+          Live window to {windowEnd}, operational MC {p.horizonHours >= 48 ? `D+${Math.round(p.horizonHours / 24)}` : `H+${p.horizonHours}h`}, {p.mcRuns} runs, seed <code className="wg-mono">{p.masterSeed}</code>
+        </div>
+        <div className="wg-btn-strip" role="group" aria-label="Operational campaign MC horizon">
+          {HORIZON_HOUR_PRESETS.map(([hrs, lbl]) => (
+            <button key={hrs} type="button" aria-pressed={p.horizonHours === hrs} className={p.horizonHours === hrs ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => p.onHorizonHoursChange(hrs)}>
+              {lbl}
+            </button>
+          ))}
         </div>
         {paramsOpen && (
           <div className="wg-disclosure-body">
