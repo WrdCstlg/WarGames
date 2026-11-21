@@ -1,5 +1,6 @@
 export type SourceConfidenceName = "Low" | "Likely" | "High";
 export type DataSourceTierName =
+  | "MODEL_PRIOR"
   | "BUNDLED"
   | "ANALYST_AUTHORED"
   | "LOCAL_IMPORT"

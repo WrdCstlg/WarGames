@@ -14,6 +14,7 @@ const BUNDLED_DATASET_FILE_MAP = {
   "SRC-NE-110M": "countries_tier_b.json",
   "SRC-NATO-COMMUNIQUE-2025": "countries_tier_b.json",
   "SRC-FAS-DETERRENCE-CTX": "countries_tier_b.json",
+  "SRC-POLEMOS-MODEL-PRIOR": "countries_tier_b.json",
   "SRC-USGOV-CRS-DOD": "force_inventories_seed.json",
   "SRC-DIA-MILPOWER": "force_inventories_seed.json",
   "SRC-MOD-WHITEPAPERS-2025": "force_inventories_seed.json",
@@ -70,7 +71,11 @@ function main() {
         if (ds.redistribution_allowed !== true) {
           failures.push(`BUNDLED dataset ${ds.dataset_id} must set redistribution_allowed=true`);
         }
-        if (ds.license_tier !== "PUBLIC_DOMAIN" && ds.license_tier !== "CC_BY") {
+        if (
+          ds.license_tier !== "PUBLIC_DOMAIN" &&
+          ds.license_tier !== "CC_BY" &&
+          ds.license_tier !== "CC0"
+        ) {
           failures.push(
             `BUNDLED dataset ${ds.dataset_id} has disallowed license_tier=${ds.license_tier}`
           );

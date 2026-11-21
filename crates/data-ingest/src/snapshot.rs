@@ -142,7 +142,8 @@ impl FrozenForceSnapshot {
                     | "SRC-WDI-MACRO"
                     | "SRC-NE-110M"
                     | "SRC-NATO-COMMUNIQUE-2025"
-                    | "SRC-FAS-DETERRENCE-CTX" => &sha_c,
+                    | "SRC-FAS-DETERRENCE-CTX"
+                    | "SRC-POLEMOS-MODEL-PRIOR" => &sha_c,
                     "SRC-USGOV-CRS-DOD"
                     | "SRC-DIA-MILPOWER"
                     | "SRC-MOD-WHITEPAPERS-2025"

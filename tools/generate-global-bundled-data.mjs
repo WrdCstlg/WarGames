@@ -431,10 +431,10 @@ function buildCountryProfile(row, year) {
     deterrence_posture: {
       posture: postureKind,
       umbrella_guarantor_iso3: umbrella,
-      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-FAS-DETERRENCE-CTX", `${THRESHOLD_LOCATOR}${iso3}`, "Likely", "BUNDLED", year),
+      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-POLEMOS-MODEL-PRIOR", `${THRESHOLD_LOCATOR}${iso3}`, "Likely", "MODEL_PRIOR", year),
       doctrine_note: umbrella
         ? `Extended treaty deterrence guarantee (${umbrella}); conventional defense backed by alliance escalation threshold ${THRESHOLD_NOTE}.`
-        : "Conventional national defense posture; conflict termination governed by conventional attrition and operational will-to-fight (RAND RR-2341-A).",
+        : "Conventional national defense posture; conflict termination governed by conventional attrition and operational will-to-fight (model assumption).",
       source_id: "SRC-FAS-DETERRENCE-CTX",
       locator: `FAS-ALLIANCE-STATUS#${iso3}`,
       retrieved_on: "2026-11-14",
@@ -485,9 +485,13 @@ function stripThresholdAttribution(prof) {
   const posture = prof.deterrence_posture;
   posture.doctrine_note = posture.doctrine_note
     .replace("(RAND RR-3144)", THRESHOLD_NOTE)
-    .replace("(Mazarr et al., RAND RR-3144-A; D-019)", THRESHOLD_NOTE);
+    .replace("(Mazarr et al., RAND RR-3144-A; D-019)", THRESHOLD_NOTE)
+    .replace("(Connable et al., RAND RR-2341-A)", "(model assumption)")
+    .replace("(RAND RR-2341-A)", "(model assumption)");
   const thr = posture.existential_threat_threshold;
   thr.locator = thr.locator.replace("RAND-RR3144-THRESHOLD#", THRESHOLD_LOCATOR);
+  thr.source_id = "SRC-POLEMOS-MODEL-PRIOR";
+  thr.tier = "MODEL_PRIOR";
   return prof;
 }
 
@@ -554,8 +558,8 @@ function main() {
   const shaU = sha256Bytes(ucdpBuf);
 
   const manifest = {
-    manifest_version: "2.0.1",
-    generated_at: "2026-11-19T22:00:00Z",
+    manifest_version: "2.1.0",
+    generated_at: "2026-11-21T16:35:00Z",
     selection_rule: "TierPrecedenceMostRecent",
     datasets: [
       {
@@ -617,6 +621,18 @@ function main() {
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
         attribution_notice: "Read-only strategic deterrence context per D-019, a model assumption of this tool; zero WMD systems playable.",
+      },
+      {
+        dataset_id: "SRC-POLEMOS-MODEL-PRIOR",
+        source_name: "Project Polemos Explicit Model Priors (Existential Thresholds & Exploratory Weapon Pk Assumptions)",
+        source_version: "2026.11-prior",
+        source_uri: "https://polemos.local/methodology/model-priors",
+        license_tier: "CC0",
+        commercial_build_allowed: false,
+        redistribution_allowed: true,
+        storage_scope: "BUNDLED",
+        sha256_hex: shaC,
+        attribution_notice: "Explicit Polemos model assumptions (tier MODEL_PRIOR, precedence rank 0). Not external empirical observations; superseded automatically by any Bundled, Analyst-Authored, or Imported observation.",
       },
       {
         dataset_id: "SRC-USGOV-CRS-DOD",

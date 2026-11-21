@@ -79,19 +79,18 @@ fn parse_weapon_row(entry: &ProvenancedCatalogRow) -> ConventionalWeaponDto {
             value: pk64,
             low: (pk64 - 0.14).max(0.15),
             high: (pk64 + 0.10).min(0.95),
-            source_id: "SRC-RAND-MG888".to_string(),
+            source_id: "SRC-POLEMOS-MODEL-PRIOR".to_string(),
             locator: format!(
-                "{} (weapon reference); Pk from this tool's weapons table",
+                "{} (weapon reference); Pk is a Polemos MODEL_PRIOR assumption",
                 entry.source_ref
             ),
-            retrieved_on: "2026-11-12".to_string(),
+            retrieved_on: "2026-11-21".to_string(),
             confidence: SourceConfidence::Likely,
-            tier: DataSourceTier::Bundled,
+            tier: DataSourceTier::ModelPrior,
             as_of_year: Some(2025),
-            // D-039: the table row carries one reference per weapon and none for its Pk; the source
-            // id above is carried over from Phase 9 and nobody has checked the report for these values.
+            // D-039 / D-043: explicit MODEL_PRIOR tier (precedence rank 0); not an external empirical citation.
             notes: Some(
-                "Exploratory single-shot Pk. The point value comes from this tool's weapons table, which records no source for it. The low and high bounds are fixed offsets from it (0.14 below, 0.10 above, clamped to 0.15 and 0.95). The RAND MG-888-SRF attribution has not been checked against the source."
+                "Model prior single-shot Pk (tier MODEL_PRIOR). The point value comes from this tool's weapons table with fixed uncertainty bounds (0.14 below, 0.10 above, clamped to 0.15 and 0.95) and has not been checked against an external empirical source."
                     .to_string(),
             ),
         },

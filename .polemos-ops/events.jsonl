@@ -370,3 +370,10 @@
 {"ts":"2026-11-21T16:33:53.164Z","task_id":"RS-T01","cmd":"node tools/test-roster-reducer.mjs","duration_ms":281,"exit_code":0,"dirty_file_count":10,"head_sha":"5f391aa"}
 {"ts":"2026-11-21T16:33:53.578Z","task_id":"RS-T01","cmd":"node tools/test-staff-brief.mjs","duration_ms":298,"exit_code":0,"dirty_file_count":10,"head_sha":"5f391aa"}
 {"ts":"2026-11-21T16:33:53.832Z","task_id":"RS-T01","cmd":"node tools/check-license-leaks.mjs","duration_ms":144,"exit_code":0,"dirty_file_count":10,"head_sha":"5f391aa"}
+{"ts":"2026-11-21T16:37:31.787Z","task_id":"RS-T02","cmd":"node tools/generate-global-bundled-data.mjs","duration_ms":219,"exit_code":0,"dirty_file_count":15,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:37:32.054Z","task_id":"RS-T02","cmd":"node tools/check-license-leaks.mjs","duration_ms":132,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:37:56.171Z","task_id":"RS-T02","cmd":"cargo test -p polemos-schemas -p data-ingest --test phase20_model_prior_provenance","duration_ms":17589,"exit_code":101,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:38:23.829Z","task_id":"RS-T02","cmd":"node tools/generate-global-bundled-data.mjs","duration_ms":157,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:38:24.113Z","task_id":"RS-T02","cmd":"node tools/check-license-leaks.mjs","duration_ms":151,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:38:33.712Z","task_id":"RS-T02","cmd":"cargo test -p data-ingest --test phase20_model_prior_provenance --test phase9_schemas_and_migrations","duration_ms":9448,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}
+{"ts":"2026-11-21T16:38:52.572Z","task_id":"RS-T02","cmd":"cargo test -p cloud-gateway --test phase20_model_prior_weapons --test phase18_citation_integrity","duration_ms":18749,"exit_code":0,"dirty_file_count":16,"head_sha":"3e9777b"}

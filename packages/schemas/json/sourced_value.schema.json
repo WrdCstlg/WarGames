@@ -31,7 +31,7 @@
     },
     "tier": {
       "type": "string",
-      "enum": ["BUNDLED", "LOCAL_IMPORT", "INSTITUTION_IMPORT", "ANALYST_AUTHORED"]
+      "enum": ["MODEL_PRIOR", "BUNDLED", "LOCAL_IMPORT", "INSTITUTION_IMPORT", "ANALYST_AUTHORED"]
     },
     "as_of_year": {
       "type": "integer",

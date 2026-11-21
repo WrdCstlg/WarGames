@@ -11,9 +11,11 @@ pub enum SourceConfidence {
     High,
 }
 
-/// Three-tier data storage and authorship taxonomy (`D-017`).
+/// Five-tier data storage and epistemic provenance taxonomy (`D-017` / `D-043`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum DataSourceTier {
+    #[serde(rename = "MODEL_PRIOR")]
+    ModelPrior,
     #[serde(rename = "BUNDLED")]
     Bundled,
     #[serde(rename = "ANALYST_AUTHORED")]
@@ -25,9 +27,11 @@ pub enum DataSourceTier {
 }
 
 impl DataSourceTier {
-    /// Deterministic precedence rank (`D-023`: `INSTITUTION_IMPORT > LOCAL_IMPORT > ANALYST_AUTHORED > BUNDLED`).
+    /// Deterministic precedence rank (`D-023` / `D-043`:
+    /// `INSTITUTION_IMPORT > LOCAL_IMPORT > ANALYST_AUTHORED > BUNDLED > MODEL_PRIOR`).
     pub const fn precedence_rank(self) -> u8 {
         match self {
+            Self::ModelPrior => 0,
             Self::Bundled => 1,
             Self::AnalystAuthored => 2,
             Self::LocalImport => 3,

@@ -64,7 +64,7 @@ Sincerely,
 
 ## 4. RAND Corporation -- Permission Request for Scorecard Benchmark Tables
 - **To:** RAND Permissions (`permissions@rand.org`)
-- **Subject:** Non-Commercial Educational Permission Request -- Selected Benchmark Tables (`RR-392-AF`, `RR-1253-A`, `RR-2402`, `RR-3144-A`)
+- **Subject:** Non-Commercial Educational Permission Request -- Selected Benchmark Tables (`RR-392-AF`, `RR-1253-A`, `RR-2402`)
 
 Dear RAND Permissions Team,
 
@@ -72,7 +72,6 @@ I am writing to request non-commercial academic permission to include structured
 - Heginbotham et al. (2015), *The U.S.-China Military Scorecard*, `RR-392-AF`
 - Shlapak and Johnson (2016), *Reinforcing Deterrence on NATO's Eastern Flank*, `RR-1253-A`
 - Boston et al. (2018), *Assessing the Conventional Force Imbalance in Europe*, `RR-2402`
-- Mazarr et al. (2021), *What Deters and Why*, `RR-3144-A`
 
 Currently, Polemos links directly to RAND's official HTML product landing pages without bundling any RAND PDFs or reproducing copyrighted tables. Full RAND citations and report DOIs (`10.7249/*`) are displayed throughout.
 
