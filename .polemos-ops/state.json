@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 20: BLOCKED, STOP (RSS-2 / SL-13) after independent audit (D-044); not locked, not pushed",
-  "active_task": "RS-T09",
-  "resumption_checkpoint": "Phase 19 (D-042, GW-T28..GW-T30) locked on 2026-11-19: added root .gitattributes (eol=lf on hash-pinned JSON/sources, closing OBS-18-8); updated tools/generate-global-bundled-data.mjs to load base Tier B seeds from immutable commit 60b09c1 with SHA-256 checks and zero personal paths (closing OBS-18-1); removed pub fn set_unit_tactical_task from DeterministicWorldEcs and derived combat modifiers purely from sealed ValidatedOrder physics while moving UI display task labels to Ring 3 TheaterRuntimeState (closing OBS-16-6); implemented strict SL-13 redaction of enemy nuclear_backed, existential_threshold, and adversary standoff state for non-White-Cell roles with R-MUTATION-PROOF (closing OBS-16-8); aligned campaign_stepper (2,000-tick cap vs 240 HTTP step cap, 1.8:1 defending ratio), artillery 15-40/35-85 km bands & ARTILLERY_REPOSITION label, ISR/artillery incoming MBT screen, and SL-13 perceptual-only enemy power estimation (closing OBS-16-1..OBS-16-5 and OBS-16-7). All P-9 gates 1..9 pass (95 Rust tests). Ready for Personal WrdCstlg Private remote push pre-flight (G-SHIP-GATE).",
-  "updated_at": "2026-11-22T19:55:00-05:00",
+  "active_phase": "Phase 21: Full Remediation Locked Locally (D-045, RM-T01..RM-T06); Ready for G-SHIP-GATE Pre-Flight",
+  "active_task": "RM-T06",
+  "resumption_checkpoint": "Phase 21 (D-045, RM-T01..RM-T06) locked locally on 2026-11-22 resolving Phase 20 Independent Audit findings (D-044, OBS-20-1..OBS-20-18): RM-T01 (9ae9424) restricted /replication-package to WhiteCellAdjudicator (403), added fow_guard.rs opaque sensor track IDs (9M..99M), coarse SIDCs, independent orientation draws, noisy velocities, role-filtered /ledger, /runs, /compare, /export (all 4 formats), sanitized order errors, redacted BDA/salvos, track-only adaptive dt_s, full LaTeX escaping, and real SHA-256 digests in polemos_sweep; RM-T02 (106ebe1) added Ring 1A spawn_gate.rs (ValidatedUnitSpawn), collision-safe reserve spawns (>= 10000), ResupplyOrder <= 1M kg cap, and dt-invariant conserved munition sustainment; RM-T03 (91f474a) enforced continuous 20-min RK4 horizon monotonicity (H+2h..D+30), force-ratio PGM culmination, platform-consistent side/branch/country hull losses, operational tornado/RDM tables, and H+2h live-vs-MC alignment; RM-T04 (9e43678) set Low confidence on MODEL_PRIOR items, retagged formula capability fields to MODEL_PRIOR (manifest 2.1.1), restored full map credits and Conventional labels within 399,200 / 400,000 B JS, scrubbed COP/pinnedRun/ledger immediately on role change, and synced reader-guide.json and docs; RM-T05 (664e8cd) moved cargo-deny-action to ubuntu-latest and added time-bounded RUSTSEC-2026-0543 (2027-06-01). All 9 P-9 gates pass (114 Rust tests). Ready for Private Personal WrdCstlg/WarGames G-SHIP-GATE push approval.",
+  "updated_at": "2026-11-22T21:25:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -539,7 +539,7 @@
       "id": "RS-T03",
       "phase": "Phase 20",
       "title": "BC Coupled 4-Phase RK4 Operational Campaign Monte Carlo, Non-Uniform Branch/Country Quantiles & Culmination Summary (OBS-17-1, OBS-17-2, D-043)",
-      "status": "REOPENED",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "3bffbe4",
       "verify": [
         "cargo test -p sim-analytics --test phase20_operational_campaign_mc",
@@ -551,7 +551,7 @@
       "id": "RS-T04",
       "phase": "Phase 20",
       "title": "BC Ring 1B Sustainment, effective_range_m Pk Roll-Off, salvo_per_hull, Sortie Turnaround & Cumulative BDA (OBS-16-9, OBS-16-10, OBS-17-3, D-043)",
-      "status": "REOPENED",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "881b83f",
       "verify": [
         "cargo test -p sim-core --test phase20_sustainment_and_envelopes",
@@ -563,7 +563,7 @@
       "id": "RS-T05",
       "phase": "Phase 20",
       "title": "BC Strict SL-13 Run-Record Filtering, Snapshot-Verified Replication, Plain Posture & COA Compare API (OBS-17-6, OBS-17-9, OBS-18-6, D-043)",
-      "status": "REOPENED",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "83d3d80",
       "verify": [
         "cargo test -p cloud-gateway --test phase20_fow_replication_and_compare",
@@ -575,7 +575,7 @@
       "id": "RS-T06",
       "phase": "Phase 20",
       "title": "BC Specialist Research UI: Multi-Speed Steppers, Multi-Day Horizons, SVG P10..P90 Envelope, Prior Inspector, Role Scrub & COA Diff (OBS-17-5, OBS-17-6, D-043)",
-      "status": "DONE",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "ce52108",
       "verify": [
         "pnpm -r build",
@@ -588,7 +588,7 @@
       "id": "RS-T07",
       "phase": "Phase 20",
       "title": "BC CSV/Parquet/LaTeX/Markdown Research Exports, SL-13 Export API & Headless polemos_sweep Batch CLI (D-043)",
-      "status": "REOPENED",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "dcde6f9",
       "verify": [
         "cargo test -p sim-analytics --test phase20_research_exports",
@@ -601,7 +601,7 @@
       "id": "RS-T08",
       "phase": "Phase 20",
       "title": "BC CI Pipeline Sync (P-9 Gates 8 & 9), Pure Research Workflow Harness & Phase 20 Methodology/Instructor Docs (D-043)",
-      "status": "REOPENED",
+      "status": "SUPERSEDED_BY_PHASE_21",
       "commit_sha": "942aeda",
       "verify": [
         "node tools/test-research-workflow.mjs",
@@ -615,14 +615,83 @@
       "id": "RS-T09",
       "phase": "Phase 20",
       "title": "Full P-9 Gate Lock, Phase 20 Closure Records (D-043, PROGRESS_LOG, VALIDATION_LEDGER, AGENTS.md) & G-SHIP-GATE Pre-Flight",
-      "status": "BLOCKED",
-      "stop": "RSS-2 / SL-13 (D-044); gates pass, push withheld",
+      "status": "SUPERSEDED_BY_PHASE_21",
+      "stop": "RSS-2 / SL-13 (D-044); remediated by Phase 21 (D-045)",
       "open_observations": ["OBS-20-18"],
       "commit_sha": "d721f99",
       "verify": [
         "cargo test --workspace",
         "node tools/check-ratchets.mjs",
         "node tools/test-research-workflow.mjs",
+        "node tools/check-license-leaks.mjs"
+      ]
+    },
+    {
+      "id": "RM-T01",
+      "phase": "Phase 21",
+      "title": "BC Strict SL-13 Fog-of-War: White-Cell-Only Replication Package, Opaque Sensor Tracks, Role-Scoped Ledger/Runs/Compare/Export & Real CLI Digests (OBS-20-1..OBS-20-7, OBS-20-13, D-045)",
+      "status": "DONE",
+      "commit_sha": "9ae9424",
+      "verify": [
+        "cargo test -p cloud-gateway --test phase21_strict_sl13_remediation",
+        "node -e \"const fs=require('fs'); if(fs.readFileSync('services/cloud-gateway/src/wargame_engine.rs','utf8').includes('track_id: tgt_id') || !fs.readFileSync('services/cloud-gateway/src/replication_api.rs','utf8').includes('WHITE_CELL_ONLY')) process.exit(1);\""
+      ]
+    },
+    {
+      "id": "RM-T02",
+      "phase": "Phase 21",
+      "title": "BC Ring 1A Sealed ValidatedUnitSpawn Gate, Collision-Safe Reserve Deployment & dt-Invariant Conserved Sustainment (OBS-20-8, OBS-20-9, D-045)",
+      "status": "DONE",
+      "commit_sha": "106ebe1",
+      "verify": [
+        "cargo test -p sim-core --test phase21_conservation_and_sealed_spawn",
+        "node -e \"const fs=require('fs'); if(!fs.existsSync('crates/sim-invariants/src/spawn_gate.rs') || fs.readFileSync('crates/sim-core/src/multiscale_step.rs','utf8').includes('let (resup_fuel, _)')) process.exit(1);\""
+      ]
+    },
+    {
+      "id": "RM-T03",
+      "phase": "Phase 21",
+      "title": "BC Continuous 20-Min Campaign Horizon Monotonicity, Force-Ratio PGM Burn, Hull-Consistent Losses & Live-vs-MC Alignment (OBS-20-10, OBS-20-11, OBS-17-1, OBS-17-2, D-045)",
+      "status": "DONE",
+      "commit_sha": "91f474a",
+      "verify": [
+        "cargo test -p sim-analytics --test phase21_campaign_consistency",
+        "cargo test -p cloud-gateway --test phase21_live_vs_mc_alignment"
+      ]
+    },
+    {
+      "id": "RM-T04",
+      "phase": "Phase 21",
+      "title": "BC Low-Confidence MODEL_PRIOR Provenance, Restored Map/Conventional Labels Under 400KB, Immediate Role Scrub & Reader's Guide/Docs Sync (OBS-20-12, OBS-20-14..OBS-20-16, OBS-20-18, D-045)",
+      "status": "DONE",
+      "commit_sha": "9e43678",
+      "verify": [
+        "node -e \"const fs=require('fs'); const m=JSON.parse(fs.readFileSync('data/bundled/manifest.json','utf8')); const mc=fs.readFileSync('packages/ui-client/src/mapCatalog.ts','utf8'); if(m.manifest_version<'2.1.1' || !mc.includes('Earthstar Geographics')) process.exit(1);\"",
+        "node tools/test-research-workflow.mjs",
+        "node tools/check-ratchets.mjs",
+        "node tools/check-license-leaks.mjs"
+      ]
+    },
+    {
+      "id": "RM-T05",
+      "phase": "Phase 21",
+      "title": "BC Move cargo-deny-action to ubuntu-latest & Add Time-Bounded RUSTSEC-2026-0543 Exemption (OBS-20-17, D-045)",
+      "status": "DONE",
+      "commit_sha": "664e8cd",
+      "verify": [
+        "node -e \"const fs=require('fs'); const [l,w]=fs.readFileSync('.github/workflows/ci.yml','utf8').split('rust-determinism-and-verification:'); const o=fs.readFileSync('.osv-scanner.toml','utf8'); if(!l.includes('cargo-deny-action') || w.includes('cargo-deny-action') || !o.includes('RUSTSEC-2026-0543')) process.exit(1);\""
+      ]
+    },
+    {
+      "id": "RM-T06",
+      "phase": "Phase 21",
+      "title": "Phase 21 Closure Records (D-045, PROGRESS_LOG, VALIDATION_LEDGER, AGENTS.md, state.json), Full P-9 Gates 1..9 & G-SHIP-GATE Pre-Flight",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "node -e \"const fs=require('fs'); if(!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-045 / ADR-0045') || !fs.readFileSync('AGENTS.md','utf8').includes('D-045')) process.exit(1);\"",
+        "cargo test --workspace",
+        "node tools/check-ratchets.mjs",
         "node tools/check-license-leaks.mjs"
       ]
     }
@@ -648,7 +717,8 @@
     { "phase": "Phase 17", "title": "Staff-Estimate Results, H-Hour Time Base, Observed Branch Attrition, Reader's Guide & Plain-Language Command Center", "status": "DONE", "commit_sha": "66ca63a" },
     { "phase": "Phase 18", "title": "Citation Integrity in Engine Output, After-Action Report & Bundled Data, with Phase 16 Verifiable Checkpoints", "status": "DONE", "commit_sha": "b884e34", "ledger": "docs/VALIDATION_LEDGER.md (Phase 18 Summary)", "open_observation_count": 6 },
     { "phase": "Phase 19", "title": "Pre-Push Hygiene, Sealed Order Gate Hardening, Strict SL-13 Standoff Redaction & Phase 16 Alignment", "status": "DONE", "commit_sha": "5f391aa", "ledger": "docs/VALIDATION_LEDGER.md (Phase 19 Summary)", "open_observation_count": 0 },
-    { "phase": "Phase 20", "title": "Research-Grade Operational Campaign Engine, ModelPrior Provenance, Sustainment, Strict SL-13 Run Filtering, Publication Exports & Specialist UI", "status": "BLOCKED", "commit_sha": "HEAD", "ledger": "docs/VALIDATION_LEDGER.md (Phase 20 Summary)", "open_observation_count": 6 }
+    { "phase": "Phase 20", "title": "Research-Grade Operational Campaign Engine, ModelPrior Provenance, Sustainment, Strict SL-13 Run Filtering, Publication Exports & Specialist UI", "status": "SUPERSEDED_BY_PHASE_21", "commit_sha": "d721f99", "ledger": "docs/VALIDATION_LEDGER.md (Phase 20 Independent Audit)", "open_observation_count": 18 },
+    { "phase": "Phase 21", "title": "Full Remediation of Phase 20 Audit Findings: Strict SL-13 FoW, Sealed ValidatedUnitSpawn, dt-Invariant Sustainment, Campaign Consistency, UI Credits & Linux cargo-deny CI", "status": "DONE", "commit_sha": "HEAD", "ledger": "docs/VALIDATION_LEDGER.md (Phase 21 Summary)", "open_observation_count": 0 }
   ],
   "personas": [
     {

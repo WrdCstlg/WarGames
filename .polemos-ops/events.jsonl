@@ -484,3 +484,15 @@
 {"ts":"2026-11-23T02:23:01.044Z","task_id":"RM-T04","cmd":"node tools/check-ratchets.mjs","duration_ms":142,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
 {"ts":"2026-11-23T02:23:56.752Z","task_id":"RM-T05","cmd":"node tools/test-research-workflow.mjs","duration_ms":296,"exit_code":0,"dirty_file_count":4,"head_sha":"9e43678"}
 {"ts":"2026-11-23T02:23:57.010Z","task_id":"RM-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":146,"exit_code":0,"dirty_file_count":5,"head_sha":"9e43678"}
+{"ts":"2026-11-23T02:27:41.698Z","task_id":"RM-T06","cmd":"pnpm lint:boundaries","duration_ms":1396,"exit_code":0,"dirty_file_count":5,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:27:44.125Z","task_id":"RM-T06","cmd":"pnpm -r typecheck","duration_ms":2324,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:27:44.559Z","task_id":"RM-T06","cmd":"cargo fmt --all -- --check","duration_ms":337,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:27:53.144Z","task_id":"RM-T06","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":8475,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:27:53.498Z","task_id":"RM-T06","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":248,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:54.600Z","task_id":"RM-T06","cmd":"cargo test --workspace","duration_ms":121000,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:58.297Z","task_id":"RM-T06","cmd":"pnpm -r build","duration_ms":3582,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:58.577Z","task_id":"RM-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":168,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:58.956Z","task_id":"RM-T06","cmd":"node tools/test-roster-reducer.mjs","duration_ms":271,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:59.340Z","task_id":"RM-T06","cmd":"node tools/test-staff-brief.mjs","duration_ms":275,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:59.744Z","task_id":"RM-T06","cmd":"node tools/test-research-workflow.mjs","duration_ms":299,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
+{"ts":"2026-11-23T02:29:59.982Z","task_id":"RM-T06","cmd":"node tools/check-license-leaks.mjs","duration_ms":128,"exit_code":0,"dirty_file_count":6,"head_sha":"664e8cd"}
