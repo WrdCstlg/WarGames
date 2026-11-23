@@ -139,7 +139,7 @@ async fn replication_package_reproduces_exact_sha256_blocks_tier_l_leaks_and_run
     let (pkg_code, pkg_body) = http_req(
         addr1,
         &format!(
-            "GET /api/v1/runs/{}/replication-package?role=GreenNeutral",
+            "GET /api/v1/runs/{}/replication-package?role=WhiteCellAdjudicator",
             run_25.data.run_id
         ),
         "",

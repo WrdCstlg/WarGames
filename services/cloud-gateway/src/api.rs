@@ -117,8 +117,13 @@ async fn post_orders_handler(
         return err_json(StatusCode::FORBIDDEN, "FACTION_MISMATCH", "Wrong faction");
     }
     let mut world = state.world.write().await;
-    if let Err(e) = world.apply_validated_order(&validated) {
-        return err_json(StatusCode::CONFLICT, "ORDER_CONFLICT", e.to_string());
+    {
+        let tracks = state.tracks.read().await;
+        if let Err(msg) =
+            crate::fow_guard::apply_role_scoped_order(&mut world, &tracks, role, validated)
+        {
+            return err_json(StatusCode::CONFLICT, "ORDER_CONFLICT", msg);
+        }
     }
     let digest = world.step_tick_with_dt(1.0);
     let drained = world.drain_engagement_telemetry();

@@ -166,7 +166,7 @@ async fn stage2_auto_dyad_theaters_launch_and_replicate_bit_for_bit() {
     let (st_pkg, raw_pkg) = http_req(
         host_a,
         &format!(
-            "GET /api/v1/runs/{}/replication-package?role=BlueCommand",
+            "GET /api/v1/runs/{}/replication-package?role=WhiteCellAdjudicator",
             run_env.data.run_id
         ),
         "",

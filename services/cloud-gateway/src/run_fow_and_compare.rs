@@ -25,6 +25,10 @@ pub fn redact_run_record_for_role(
         return rec;
     }
     let viewer = role.viewer_faction_id();
+    rec.scenario.master_seed = 0;
+    rec.tier_a_overrides_json.clear();
+    rec.assumption_ledger_snapshot =
+        crate::fow_guard::filter_ledger_for_role(&rec.assumption_ledger_snapshot, role);
     rec.allocated_forces.retain(|a| a.faction_id == viewer);
     rec.side_posture_diagnostics
         .retain(|d| d.faction_id == viewer);
@@ -33,36 +37,55 @@ pub fn redact_run_record_for_role(
             side.commitments.clear();
         }
     }
-    match viewer {
-        1 => {
-            rec.sweep_report.side_b_branch_loss_quantiles.clear();
-            rec.sweep_report
-                .country_loss_quantiles
-                .retain(|c| c.side_index == 0);
-            rec.sweep_report
-                .deterrence_summary
-                .side_b_existential_threshold = 0.0;
+    let sw = &mut rec.sweep_report;
+    sw.regime_probabilities
+        .remove("ExistentialDeterrenceStandoff");
+    sw.deterrence_summary.existential_standoff_probability = 0.0;
+    sw.deterrence_summary.mean_escalation_shadow_index = 0.0;
+    sw.deterrence_summary.p90_escalation_shadow_index = 0.0;
+    let hide_a = viewer != 1;
+    let hide_b = viewer != 2;
+    if hide_a {
+        rec.rflex_modifiers.side_a_readiness_mult = 1.0;
+        rec.rflex_modifiers.side_a_existential_override = None;
+        sw.side_a_loss_ratio_p10_p50_p90 = [0.0, 0.0, 0.0];
+        sw.side_a_combat_power_mode = 0.0;
+        sw.side_a_branch_loss_quantiles.clear();
+        sw.country_loss_quantiles.retain(|c| c.side_index != 0);
+        sw.deterrence_summary.side_a_nuclear_backed = false;
+        sw.deterrence_summary.side_a_existential_threshold = 0.0;
+        for pt in &mut sw.timeline_quantiles {
+            pt.side_a_loss_p10_p50_p90 = [0.0, 0.0, 0.0];
+            pt.side_a_pgm_remaining_p50 = 0.0;
+            pt.escalation_shadow_p50 = 0.0;
         }
-        2 => {
-            rec.sweep_report.side_a_branch_loss_quantiles.clear();
-            rec.sweep_report
-                .country_loss_quantiles
-                .retain(|c| c.side_index == 1);
-            rec.sweep_report
-                .deterrence_summary
-                .side_a_existential_threshold = 0.0;
+        if let Some(c) = &mut sw.culmination_summary {
+            c.side_a_culmination_probability = 0.0;
+            c.side_a_pgm_exhaustion_hour_p50 = None;
         }
-        _ => {
-            rec.sweep_report.side_a_branch_loss_quantiles.clear();
-            rec.sweep_report.side_b_branch_loss_quantiles.clear();
-            rec.sweep_report.country_loss_quantiles.clear();
-            rec.sweep_report
-                .deterrence_summary
-                .side_a_existential_threshold = 0.0;
-            rec.sweep_report
-                .deterrence_summary
-                .side_b_existential_threshold = 0.0;
+    }
+    if hide_b {
+        rec.rflex_modifiers.side_b_readiness_mult = 1.0;
+        rec.rflex_modifiers.side_b_existential_override = None;
+        sw.side_b_loss_ratio_p10_p50_p90 = [0.0, 0.0, 0.0];
+        sw.side_b_combat_power_mode = 0.0;
+        sw.side_b_branch_loss_quantiles.clear();
+        sw.country_loss_quantiles.retain(|c| c.side_index != 1);
+        sw.deterrence_summary.side_b_nuclear_backed = false;
+        sw.deterrence_summary.side_b_existential_threshold = 0.0;
+        for pt in &mut sw.timeline_quantiles {
+            pt.side_b_loss_p10_p50_p90 = [0.0, 0.0, 0.0];
+            pt.side_b_pgm_remaining_p50 = 0.0;
+            pt.escalation_shadow_p50 = 0.0;
         }
+        if let Some(c) = &mut sw.culmination_summary {
+            c.side_b_culmination_probability = 0.0;
+            c.side_b_pgm_exhaustion_hour_p50 = None;
+        }
+    }
+    if hide_a && hide_b {
+        sw.timeline_quantiles.clear();
+        sw.culmination_summary = None;
     }
     rec.aar_markdown = format!(
         "# Role-Scoped Seminar Summary ({role:?})\n- **Run ID:** `{}` | **Theater:** `{}` | **As-Of Year:** `{}`\n- Opposing force commitments, opposing branch/country losses, and full White-Cell After-Action Report are withheld under perceptual fog-of-war (SL-13). Switch to `WhiteCellAdjudicator` for full seminar adjudication.",
@@ -204,15 +227,24 @@ fn build_coa_compare(
         .copied()
         .unwrap_or(0.0)
         * 100.0;
-    let summary_prose = format!(
-        "Candidate '{}' vs baseline '{}': Side A conventional advantage shifted by {:+.1} percentage points; Side A median loss changed by {:+.1} pp; P90 escalation shadow shifted by {:+.2}; median FLOT changed by {:+.1} km.",
-        cand.scenario.name,
-        base.scenario.name,
-        adv_a_delta_pp,
-        loss_a_d * 100.0,
-        esc_d,
-        flot_d
-    );
+    let summary_prose = match viewer {
+        1 => format!(
+            "Candidate '{}' vs baseline '{}': Side A conventional advantage shifted by {:+.1} percentage points; Side A median loss changed by {:+.1} pp; median FLOT changed by {:+.1} km.",
+            cand.scenario.name, base.scenario.name, adv_a_delta_pp, loss_a_d * 100.0, flot_d
+        ),
+        2 => format!(
+            "Candidate '{}' vs baseline '{}': Side B median loss changed by {:+.1} pp; median FLOT changed by {:+.1} km.",
+            cand.scenario.name, base.scenario.name, loss_b_d * 100.0, flot_d
+        ),
+        0 => format!(
+            "Candidate '{}' vs baseline '{}': Side A conventional advantage shifted by {:+.1} percentage points; Side A median loss changed by {:+.1} pp; Side B median loss changed by {:+.1} pp; P90 escalation shadow shifted by {:+.2}; median FLOT changed by {:+.1} km.",
+            cand.scenario.name, base.scenario.name, adv_a_delta_pp, loss_a_d * 100.0, loss_b_d * 100.0, esc_d, flot_d
+        ),
+        _ => format!(
+            "Candidate '{}' vs baseline '{}': opposing force loss details withheld for observer role (SL-13).",
+            cand.scenario.name, base.scenario.name
+        ),
+    };
 
     let rdm_base = best_rdm_id(&base);
     let rdm_cand = best_rdm_id(&cand);

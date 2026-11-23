@@ -84,11 +84,18 @@ async fn get_replication_package_handler(
     Query(query): Query<WsSessionQuery>,
     State(state): State<GatewayAppState>,
 ) -> Response {
-    if query.parse_role().is_err() {
+    let Ok(role) = query.parse_role() else {
         return err_resp(
             StatusCode::BAD_REQUEST,
             "INVALID_ROLE",
             "Invalid or missing RBAC role",
+        );
+    };
+    if !role.is_white_cell() {
+        return err_resp(
+            StatusCode::FORBIDDEN,
+            "WHITE_CELL_ONLY",
+            "Full unredacted replication packages require WhiteCellAdjudicator role (SL-13)",
         );
     }
     let store = state.coalition.read().await;

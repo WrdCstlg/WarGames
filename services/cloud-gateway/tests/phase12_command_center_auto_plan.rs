@@ -297,7 +297,7 @@ async fn phase12_coherent_auto_plan_and_t0_live_unfolding_work_end_to_end() {
     let rep_pkg: ReplicationPackageDto = call_json(
         host_a,
         &format!(
-            "GET /api/v1/runs/{}/replication-package?role=BlueCommand",
+            "GET /api/v1/runs/{}/replication-package?role=WhiteCellAdjudicator",
             run.run_id
         ),
         None,

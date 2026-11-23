@@ -156,11 +156,14 @@ async fn get_ledger_handler(
     Query(query): Query<WsSessionQuery>,
     State(state): State<GatewayAppState>,
 ) -> Response {
-    if parse_role_str(query.role.as_deref()).is_err() {
+    let Ok(role) = parse_role_str(query.role.as_deref()) else {
         return bad_role();
-    }
+    };
     let store = state.coalition.read().await;
-    ok_json("LEDGER_READY", store.assumption_ledger.clone())
+    ok_json(
+        "LEDGER_READY",
+        crate::fow_guard::filter_ledger_for_role(&store.assumption_ledger, role),
+    )
 }
 
 async fn get_run_handler(

@@ -8,8 +8,8 @@ use crate::{
     theater_catalog::{build_joint_theater, list_global_theaters, list_theaters},
     wargame_engine::{deploy_reserve_unit, recompute_sensor_fow_tracks},
     wargame_types::{
-        map_unit_dto, BdaEventDto, CatalogResponseData, CopResponseData, CopTrackDto, CopUnitDto,
-        DeployReserveReq, SalvoVectorDto, ScenarioSwitchReq, StepSimReq, TheaterRuntimeState,
+        map_unit_dto, CatalogResponseData, CopResponseData, CopTrackDto, CopUnitDto,
+        DeployReserveReq, ScenarioSwitchReq, StepSimReq, TheaterRuntimeState,
     },
     weapons_catalog::{conventional_weapons_catalog, reserve_unit_templates},
     GatewayAppState, SessionRole, WsSessionQuery,
@@ -111,20 +111,11 @@ async fn get_cop_handler(
         })
         .collect();
 
-    let bda_feed: Vec<BdaEventDto> = meta
-        .bda_log
-        .iter()
-        .filter(|e| {
-            role.is_white_cell() || e.shooter_faction == viewer || e.target_faction == viewer
-        })
-        .cloned()
-        .collect();
-    let recent_salvos: Vec<SalvoVectorDto> = meta
-        .recent_salvos
-        .iter()
-        .filter(|s| role.is_white_cell() || s.shooter_faction == viewer)
-        .cloned()
-        .collect();
+    let (bda_feed, recent_salvos) = crate::fow_guard::redact_bda_and_salvos_for_role(
+        meta.bda_log.iter().cloned(),
+        meta.recent_salvos.iter().cloned(),
+        role,
+    );
     let loss_src = truth_units.as_deref().unwrap_or(&own_units);
     let own_losses: u32 = loss_src
         .iter()
@@ -210,15 +201,20 @@ async fn post_step_handler(
     let mut world = state.world.write().await;
     let mut tracks = state.tracks.write().await;
     let mut meta = state.meta.write().await;
+    let eff_req_dt = if req.auto_adaptive && !role.is_white_cell() {
+        crate::fow_guard::recommend_adaptive_dt_for_role(&world, &tracks, role)
+    } else {
+        req.dt_s
+    };
     let outcome = execute_campaign_steps(
         &mut world,
         &mut tracks,
         &mut meta,
         &StepExecutionParams {
-            dt_s: req.dt_s,
+            dt_s: eff_req_dt,
             steps: req.steps.clamp(1, 240),
             ai_opponent: req.ai_opponent,
-            auto_adaptive: req.auto_adaptive,
+            auto_adaptive: req.auto_adaptive && role.is_white_cell(),
             ai_factions,
         },
     );

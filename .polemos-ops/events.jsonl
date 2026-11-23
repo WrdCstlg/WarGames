@@ -443,3 +443,8 @@
 {"ts":"2026-11-21T17:16:16.310Z","task_id":"RS-T09","cmd":"node tools/test-staff-brief.mjs","duration_ms":284,"exit_code":0,"dirty_file_count":6,"head_sha":"942aeda"}
 {"ts":"2026-11-21T17:16:16.724Z","task_id":"RS-T09","cmd":"node tools/test-research-workflow.mjs","duration_ms":306,"exit_code":0,"dirty_file_count":6,"head_sha":"942aeda"}
 {"ts":"2026-11-21T17:16:16.968Z","task_id":"RS-T09","cmd":"node tools/check-license-leaks.mjs","duration_ms":129,"exit_code":0,"dirty_file_count":6,"head_sha":"942aeda"}
+{"ts":"2026-11-23T01:42:50.210Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway --test phase21_strict_sl13_remediation","duration_ms":16772,"exit_code":101,"dirty_file_count":1,"head_sha":"a139b2c"}
+{"ts":"2026-11-23T01:47:14.176Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway -p sim-analytics","duration_ms":17531,"exit_code":101,"dirty_file_count":18,"head_sha":"a139b2c"}
+{"ts":"2026-11-23T01:48:19.913Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway -p sim-analytics","duration_ms":19981,"exit_code":101,"dirty_file_count":18,"head_sha":"a139b2c"}
+{"ts":"2026-11-23T01:51:41.886Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway -p sim-analytics","duration_ms":85185,"exit_code":0,"dirty_file_count":18,"head_sha":"a139b2c"}
+{"ts":"2026-11-23T01:51:42.182Z","task_id":"RM-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":192,"exit_code":0,"dirty_file_count":18,"head_sha":"a139b2c"}

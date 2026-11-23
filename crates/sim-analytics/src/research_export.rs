@@ -73,22 +73,26 @@ pub(crate) fn collect_export_rows(
             "includes D-019 MODEL_PRIOR nuclear threshold".to_string(),
         );
     }
-    push_row(
-        &mut rows,
-        "side_loss",
-        "side_a_loss_ratio".to_string(),
-        sw.side_a_loss_ratio_p10_p50_p90,
-        "ratio",
-        "overall Side A hull loss ratio".to_string(),
-    );
-    push_row(
-        &mut rows,
-        "side_loss",
-        "side_b_loss_ratio".to_string(),
-        sw.side_b_loss_ratio_p10_p50_p90,
-        "ratio",
-        "overall Side B hull loss ratio".to_string(),
-    );
+    if sw.side_a_loss_ratio_p10_p50_p90 != [0.0, 0.0, 0.0] || sw.side_a_combat_power_mode > 0.0 {
+        push_row(
+            &mut rows,
+            "side_loss",
+            "side_a_loss_ratio".to_string(),
+            sw.side_a_loss_ratio_p10_p50_p90,
+            "ratio",
+            "overall Side A hull loss ratio".to_string(),
+        );
+    }
+    if sw.side_b_loss_ratio_p10_p50_p90 != [0.0, 0.0, 0.0] || sw.side_b_combat_power_mode > 0.0 {
+        push_row(
+            &mut rows,
+            "side_loss",
+            "side_b_loss_ratio".to_string(),
+            sw.side_b_loss_ratio_p10_p50_p90,
+            "ratio",
+            "overall Side B hull loss ratio".to_string(),
+        );
+    }
     for (prefix, list) in [
         ("side_a_branch", &sw.side_a_branch_loss_quantiles),
         ("side_b_branch", &sw.side_b_branch_loss_quantiles),
@@ -149,11 +153,23 @@ fn csv_esc(s: &str) -> String {
 }
 
 fn tex_esc(s: &str) -> String {
-    s.replace('\\', "\\textbackslash{}")
-        .replace('_', "\\_")
-        .replace('%', "\\%")
-        .replace('&', "\\&")
-        .replace('#', "\\#")
+    let mut out = String::with_capacity(s.len() + 8);
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\textbackslash{}"),
+            '_' => out.push_str("\\_"),
+            '%' => out.push_str("\\%"),
+            '&' => out.push_str("\\&"),
+            '#' => out.push_str("\\#"),
+            '$' => out.push_str("\\$"),
+            '{' => out.push_str("\\{"),
+            '}' => out.push_str("\\}"),
+            '^' => out.push_str("\\textasciicircum{}"),
+            '~' => out.push_str("\\textasciitilde{}"),
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Formats deterministic machine-readable CSV with provenance and `MODEL_PRIOR` disclosure.
@@ -221,7 +237,7 @@ pub fn format_sweep_research_latex(
     let _ = writeln!(out, "\\end{{tabular}}");
     let _ = writeln!(
         out,
-        "\\par\\smallskip\\footnotesize{{Exploratory modeling only (Dewar, RAND CB-399). Seed: {}. Snapshot SHA-256: {}. Contains {} explicit MODEL\\_PRIOR assumptions (rank 0, superseded by empirical observations).}}",
+        "\\par\\smallskip\\footnotesize{{Exploratory modeling only (Dewar, RAND CB-399). Seed: {}. Snapshot SHA-256: {}. Contains {} explicit MODEL\\_PRIOR assumptions (rank 0 under TierPrecedenceMostRecent).}}",
         meta.master_seed,
         tex_esc(&meta.snapshot_sha256_hex[..meta.snapshot_sha256_hex.len().min(16)]),
         meta.model_prior_count

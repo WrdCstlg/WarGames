@@ -33,13 +33,17 @@ struct ExperimentMatrixSpec {
     cases: Vec<ExperimentCaseSpec>,
 }
 
-fn sha256_file(path: &Path) -> Result<String, String> {
-    let bytes = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+fn sha256_bytes(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(&bytes);
+    hasher.update(bytes);
     let mut out = [0u8; 32];
     out.copy_from_slice(&hasher.finalize());
-    Ok(format_sha256_hex(&out))
+    format_sha256_hex(&out)
+}
+
+fn sha256_file(path: &Path) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    Ok(sha256_bytes(&bytes))
 }
 
 fn parse_args() -> Result<(PathBuf, PathBuf), String> {
@@ -77,6 +81,11 @@ fn parse_args() -> Result<(PathBuf, PathBuf), String> {
 fn run_matrix(matrix_path: &Path, out_dir: &Path) -> Result<usize, String> {
     let raw = std::fs::read_to_string(matrix_path)
         .map_err(|e| format!("read matrix {}: {e}", matrix_path.display()))?;
+    if raw.contains("\"LOCAL_IMPORT\"") || raw.contains("NON_COMMERCIAL_RESTRICTED") {
+        return Err(
+            "Tier L restricted inputs are prohibited in portable sweep matrices".to_string(),
+        );
+    }
     let spec: ExperimentMatrixSpec =
         serde_json::from_str(&raw).map_err(|e| format!("invalid matrix JSON: {e}"))?;
     if spec.cases.is_empty() {
@@ -100,15 +109,31 @@ fn run_matrix(matrix_path: &Path, out_dir: &Path) -> Result<usize, String> {
         )
         .map_err(|e| format!("case {} failed: {e}", c.case_id))?;
 
+        let case_input_sha = sha256_bytes(
+            serde_json::to_string(c)
+                .map_err(|e| format!("serialize case {}: {e}", c.case_id))?
+                .as_bytes(),
+        );
+        let sweep_out_sha = sha256_bytes(
+            serde_json::to_string(&sw)
+                .map_err(|e| format!("serialize sweep {}: {e}", c.case_id))?
+                .as_bytes(),
+        );
+        let prior_count = c
+            .config
+            .side_a_countries
+            .len()
+            .saturating_add(c.config.side_b_countries.len())
+            .saturating_add(15);
         let meta = ResearchExportMetadata {
             run_id: c.case_id.clone(),
             scenario_name: c.scenario_name.clone(),
             theater_ref: c.theater_ref.clone(),
             as_of_year: c.as_of_year,
             master_seed: c.master_seed,
-            snapshot_sha256_hex: "0".repeat(64),
-            final_state_sha256: "0".repeat(64),
-            model_prior_count: 2,
+            snapshot_sha256_hex: case_input_sha,
+            final_state_sha256: sweep_out_sha,
+            model_prior_count: prior_count,
         };
 
         let csv_p = out_dir.join(format!("{}.csv", c.case_id));

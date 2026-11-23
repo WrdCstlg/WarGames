@@ -105,21 +105,37 @@ pub fn recompute_sensor_fow_tracks_at_substep(
                 let seed_key = tgt_id ^ (u64::from(viewer_fac) << 32) ^ (sub_idx << 48);
                 let mut rng = world.rng_hierarchy().stream_for(tick, 2, seed_key);
                 let az_deg = f64::from(rng.next_u32() % 3600) * 0.1;
+                let ellipse_orient_deg = (rng.next_u32() % 1800) as f32 * 0.1;
+                let vel_noise_bits = rng.next_u32();
                 let offset_m = f64::from(cep_m) * 0.62 + 145.0;
                 let mut noisy_pos = solver
                     .direct_geodesic_point(tgt.position(), az_deg, offset_m)
                     .unwrap_or(tgt.position());
                 noisy_pos.alt_m = (tgt.position().alt_m / 25.0).round() * 25.0 + 5.0;
+                let opaque_id = crate::fow_guard::opaque_sensor_track_id(
+                    world.run_id(),
+                    world.rng_hierarchy().master_seed(),
+                    viewer_fac,
+                    tgt_id,
+                );
                 out.push(PerceptualTrackInput {
-                    track_id: tgt_id,
+                    track_id: opaque_id,
                     observer_faction_id: viewer_fac,
-                    suspected_sidc_2525e: tgt.sidc_2525e().to_string(),
+                    suspected_sidc_2525e: crate::fow_guard::coarse_hostile_track_sidc(
+                        tgt.sidc_2525e(),
+                        tgt.position().alt_m,
+                        modality_mask,
+                    ),
                     classification_confidence: (0.94 - (ratio as f32) * 0.36).clamp(0.42, 0.95),
                     estimated_pos: noisy_pos,
                     semi_major_m: cep_m,
                     semi_minor_m: cep_m * 0.58,
-                    orientation_deg: az_deg as f32,
-                    estimated_vel_mps: tgt.velocity_ecef(),
+                    orientation_deg: ellipse_orient_deg,
+                    estimated_vel_mps: crate::fow_guard::noisy_track_velocity(
+                        tgt.velocity_ecef(),
+                        vel_noise_bits,
+                        cep_m,
+                    ),
                     last_detected_tick: tick,
                     sensor_modality_mask: modality_mask,
                 });

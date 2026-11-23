@@ -52,6 +52,7 @@ async fn get_export_run_handler(
             None => return err_json(StatusCode::NOT_FOUND, "UNKNOWN_RUN", "Unknown run_id"),
         }
     };
+    let prior_count = crate::fow_guard::count_run_model_priors(&rec);
     let meta = ResearchExportMetadata {
         run_id: rec.run_id.clone(),
         scenario_name: rec.scenario.name.clone(),
@@ -60,7 +61,7 @@ async fn get_export_run_handler(
         master_seed: rec.scenario.master_seed,
         snapshot_sha256_hex: rec.snapshot_sha256_hex.clone(),
         final_state_sha256: rec.final_state_sha256.clone(),
-        model_prior_count: 2,
+        model_prior_count: prior_count,
     };
     let (content_type, ext, bytes): (&str, &str, Vec<u8>) = match fmt.as_str() {
         "csv" => (

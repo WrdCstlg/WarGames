@@ -33,6 +33,7 @@ pub mod cors;
 pub mod doctrine_bridge;
 pub mod dyad_theater_gen;
 pub mod export_api;
+pub mod fow_guard;
 pub mod global_theaters_data;
 pub mod live_outcome;
 pub mod replication_api;
@@ -93,7 +94,6 @@ pub struct PerceptualTrackInput {
     pub last_detected_tick: u64,
     pub sensor_modality_mask: u32,
 }
-
 /// Serializes a `WorldStateFrame` FlatBuffers binary payload gated by `SessionRole` (`SL-13`).
 pub fn serialize_world_state_frame_for_role(
     world: &DeterministicWorldEcs,

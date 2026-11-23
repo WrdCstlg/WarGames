@@ -271,7 +271,7 @@ async fn phase11_171_countries_20_classes_24_global_theaters_and_periphery_mecha
     let (st_pkg, raw_pkg) = http_req(
         host_a,
         &format!(
-            "GET /api/v1/runs/{}/replication-package?role=BlueCommand",
+            "GET /api/v1/runs/{}/replication-package?role=WhiteCellAdjudicator",
             rec.run_id
         ),
         "",

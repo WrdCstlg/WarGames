@@ -179,8 +179,11 @@ pub fn plan_single_faction_c2(
                 &t.suspected_sidc_2525e,
                 t.estimated_pos.alt_m,
             );
+            let resolved_id =
+                crate::fow_guard::resolve_track_entity_id_in_world(world, fac, t.track_id)
+                    .unwrap_or(t.track_id);
             ObservedEnemyContact {
-                entity_id: t.track_id,
+                entity_id: resolved_id,
                 equipment_class: eq,
                 sidc_2525e: t.suspected_sidc_2525e.clone(),
                 position: t.estimated_pos,
