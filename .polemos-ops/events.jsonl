@@ -448,3 +448,15 @@
 {"ts":"2026-11-23T01:48:19.913Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway -p sim-analytics","duration_ms":19981,"exit_code":101,"dirty_file_count":18,"head_sha":"a139b2c"}
 {"ts":"2026-11-23T01:51:41.886Z","task_id":"RM-T01","cmd":"cargo test -p cloud-gateway -p sim-analytics","duration_ms":85185,"exit_code":0,"dirty_file_count":18,"head_sha":"a139b2c"}
 {"ts":"2026-11-23T01:51:42.182Z","task_id":"RM-T01","cmd":"node tools/check-ratchets.mjs","duration_ms":192,"exit_code":0,"dirty_file_count":18,"head_sha":"a139b2c"}
+{"ts":"2026-11-23T01:55:27.580Z","task_id":"RM-T02","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":1611,"exit_code":101,"dirty_file_count":9,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:55:54.689Z","task_id":"RM-T02","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":602,"exit_code":0,"dirty_file_count":10,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:55:59.614Z","task_id":"RM-T02","cmd":"cargo test -p sim-invariants -p sim-core","duration_ms":4816,"exit_code":101,"dirty_file_count":10,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:57:36.126Z","task_id":"RM-T02","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":378,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:57:38.771Z","task_id":"RM-T02","cmd":"cargo test -p sim-invariants -p sim-core","duration_ms":2532,"exit_code":101,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:58:13.242Z","task_id":"RM-T02","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":176,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:58:14.877Z","task_id":"RM-T02","cmd":"cargo test -p sim-invariants -p sim-core","duration_ms":1530,"exit_code":101,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:59:01.410Z","task_id":"RM-T02","cmd":"cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown","duration_ms":178,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:59:03.442Z","task_id":"RM-T02","cmd":"cargo test -p sim-invariants -p sim-core","duration_ms":1928,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:59:06.841Z","task_id":"RM-T02","cmd":"cargo test -p cloud-gateway --test wargame_campaign_e2e","duration_ms":3303,"exit_code":101,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:59:31.830Z","task_id":"RM-T02","cmd":"cargo test -p cloud-gateway --test wargame_campaign_e2e","duration_ms":10964,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T01:59:32.081Z","task_id":"RM-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":147,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}

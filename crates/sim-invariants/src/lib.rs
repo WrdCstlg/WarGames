@@ -1,17 +1,17 @@
 #![deny(clippy::disallowed_types)]
 #![deny(clippy::float_cmp)]
 
-//! Ring 1A Invariant Gate (`sim-invariants`).
-//! Enforces physical kinematics, C-BML schema validity, and MORS conservation laws.
-//! Only `OrderValidator` inside this crate can mint a `ValidatedOrder` capability token.
+//! Ring 1A Invariant Gate (`sim-invariants`): C-BML schema, kinematics, WMD, and MORS conservation gates.
 
 pub mod coalition_gate;
 pub mod force_package_gate;
+pub mod spawn_gate;
 pub mod wmd_gate;
 pub use coalition_gate::{
     AllocatedFrontForce, CoalitionInvariantError, CoalitionValidator, ValidatedCoalition,
     ValidatedForcePackage,
 };
+pub use spawn_gate::{UnitSpawnSpec, UnitSpawnValidator, ValidatedUnitSpawn};
 pub use wmd_gate::{detect_wmd_violation, is_prohibited_wmd_identifier};
 
 use polemos_schemas::{
@@ -206,7 +206,7 @@ impl OrderValidator {
                 if *source_node_id == 0 || *receiving_unit_id == 0 {
                     return Err(InvariantError::InvalidTargetTrackId);
                 }
-                if !quantity_kg.is_finite() || *quantity_kg <= 0.0 {
+                if !quantity_kg.is_finite() || *quantity_kg <= 0.0 || *quantity_kg > 1_000_000.0 {
                     return Err(InvariantError::InvalidSupplyQuantity(*quantity_kg));
                 }
                 if !speed_limit_mps.is_finite()

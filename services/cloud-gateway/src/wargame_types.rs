@@ -83,7 +83,7 @@ impl TheaterRuntimeState {
         Self {
             descriptor,
             dynamic_sensors_enabled: true,
-            next_dynamic_id: 5000,
+            next_dynamic_id: 10_000,
             ai_seq: 1,
             unit_meta,
             bda_log: VecDeque::new(),

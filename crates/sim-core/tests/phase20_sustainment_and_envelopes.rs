@@ -386,35 +386,64 @@ fn verifies_range_pk_rolloff_salvo_per_hull_and_operational_sustainment() {
         "sustained tempo + low readiness must lengthen sortie turnaround"
     );
 
-    // Multi-hour resting unit receives bounded baseline theater sustainment
+    // Multi-hour resting unit receives bounded baseline theater sustainment up to its initial allocation
     let mut world = DeterministicWorldEcs::new("p20-sustainment", 99);
     let cp_mbt = capability_profile(AggregateEquipmentClass::MainBattleTank);
-    let depleted = UnitEcsComponent::new(UnitInitSpec {
+    let mbt = UnitEcsComponent::new(UnitInitSpec {
         entity_id: 1,
         faction_id: 1,
         sidc_2525e: format!("1003{}", cp_mbt.sidc_suffix),
         position: Wgs84Coord::new(54.0, 23.0, 60.0).expect("coord"),
-        readiness_pct: 0.85,
+        readiness_pct: 0.92,
         cohesion_pct: 0.90,
-        fuel_kg: cp_mbt.fuel_per_hull_kg * 3.0,
+        fuel_kg: cp_mbt.fuel_per_hull_kg * 10.0,
         hull_count: 10,
-        munition_rounds: cp_mbt.rounds_per_hull * 3,
+        munition_rounds: cp_mbt.rounds_per_hull * 10,
     })
     .with_equipment_class(AggregateEquipmentClass::MainBattleTank);
-    let init_fuel = depleted.fuel_kg_exact();
-    let init_ammo = depleted.munition_rounds();
-    world.register_unit(depleted);
+    world.register_unit(mbt);
+    world.register_unit(UnitEcsComponent::new(UnitInitSpec {
+        entity_id: 2,
+        faction_id: 2,
+        sidc_2525e: format!("1006{}", cp_mbt.sidc_suffix),
+        position: Wgs84Coord::new(54.35, 23.0, 60.0).expect("coord"),
+        readiness_pct: 0.90,
+        cohesion_pct: 0.90,
+        fuel_kg: 15_000.0,
+        hull_count: 10,
+        munition_rounds: 200,
+    }));
+    let mv = OrderValidator::validate_json(
+        r#"{"order_id":"M-BURN","issuer_id":"HQ","faction_id":1,"target_unit_ids":[1],"issued_tick":0,"c2_channel":"Satcom","payload_type":"MoveOrder","payload":{"kind":"MoveOrder","domain":"Land","waypoints":[{"lat_deg":54.30,"lon_deg":23.0,"alt_m":60.0}],"speed_limit_mps":14.0}}"#,
+    )
+    .expect("move");
+    let eng = OrderValidator::validate_json(
+        r#"{"order_id":"E-BURN","issuer_id":"HQ","faction_id":1,"target_unit_ids":[1],"issued_tick":0,"c2_channel":"Satcom","payload_type":"EngageOrder","payload":{"kind":"EngageOrder","target_track_or_node_id":2,"munition_sku_id":"SKU-120MM-APFSDS","salvo_count":120,"max_range_m":6000.0}}"#,
+    )
+    .expect("eng");
+    world.apply_validated_order(&mv).expect("apply mv");
+    world.apply_validated_order(&eng).expect("apply eng");
+    world.step_tick_with_dt(3_600.0);
+    let halt = OrderValidator::validate_json(
+        r#"{"order_id":"M-HALT","issuer_id":"HQ","faction_id":1,"target_unit_ids":[1],"issued_tick":1,"c2_channel":"Satcom","payload_type":"MoveOrder","payload":{"kind":"MoveOrder","domain":"Land","waypoints":[{"lat_deg":54.30,"lon_deg":23.0,"alt_m":60.0}],"speed_limit_mps":0.5}}"#,
+    )
+    .expect("halt");
+    world.apply_validated_order(&halt).expect("apply halt");
+    let mid = world.get_unit(1).expect("unit 1 mid");
+    let mid_fuel = mid.fuel_kg_exact();
+    let mid_ammo = mid.munition_rounds();
     for _ in 0..4 {
         world.step_tick_with_dt(1_800.0);
     }
     let after = world.get_unit(1).expect("unit 1");
     assert!(
-        after.fuel_kg_exact() > init_fuel,
+        after.fuel_kg_exact() > mid_fuel,
         "resting unit must receive bounded fuel sustainment after H+1h"
     );
     assert!(
-        after.munition_rounds() > init_ammo,
+        after.munition_rounds() > mid_ammo,
         "resting unit must receive bounded ammo sustainment after H+1h"
     );
     assert!(world.total_fuel_resupplied_kg() > 0.0);
+    assert!(world.total_munitions_resupplied() > 0);
 }

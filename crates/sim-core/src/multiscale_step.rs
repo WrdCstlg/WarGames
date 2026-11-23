@@ -144,6 +144,7 @@ where
     } else {
         1.0
     };
+    let step_start_s = world.sim_elapsed_seconds;
     world.sim_elapsed_seconds += safe_dt;
     for b in c2_hook(world, 0, safe_dt.min(60.0)) {
         for vo in &b.orders {
@@ -155,6 +156,8 @@ where
     let mut c2_accum_s = 0.0_f64;
 
     for sub_idx in 0..k {
+        let sub_start_s = step_start_s + (sub_idx as f64) * sub_dt;
+        let sub_end_s = sub_start_s + sub_dt;
         if sub_idx > 0 && c2_accum_s >= 60.0 {
             c2_accum_s = 0.0;
             for b in c2_hook(world, sub_idx, sub_dt) {
@@ -229,12 +232,15 @@ where
                 (unit.weapon_cooldown_remaining_s - (sub_dt as f32)).max(0.0);
             let recovery = (0.02 * (sub_dt as f32)).clamp(0.0, 1.0);
             unit.suppression_pct = (unit.suppression_pct - recovery).clamp(0.0, 1.0);
-            let (resup_fuel, _) = crate::sustainment::apply_operational_sustainment_substep(
-                unit,
-                sub_dt,
-                world.sim_elapsed_seconds,
-            );
+            let (resup_fuel, resup_ammo) =
+                crate::sustainment::apply_operational_sustainment_substep(
+                    unit,
+                    sub_start_s,
+                    sub_end_s,
+                );
             world.total_fuel_resupplied_kg += resup_fuel;
+            world.total_munitions_resupplied =
+                world.total_munitions_resupplied.saturating_add(resup_ammo);
         }
 
         adjudicate_substep_salvos(world, &solver, sub_idx, k);

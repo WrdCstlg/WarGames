@@ -11,7 +11,6 @@ use polemos_schemas::AggregateEquipmentClass;
 use rand_core::RngCore;
 use sim_core::{
     DeterministicWorldEcs, EngagementTelemetryRecord, SimulationScaleTier, UnitEcsComponent,
-    UnitInitSpec,
 };
 use sim_geodesy::{GeodesicSolver, Wgs84Coord, Wgs84GeodesicSolver};
 
@@ -252,25 +251,30 @@ pub fn deploy_reserve_unit(
         .into_iter()
         .find(|t| t.template_id == template_id)
         .ok_or_else(|| format!("Unknown reserve template `{template_id}`"))?;
-    let adj_pos =
-        Wgs84Coord::new(lat_deg, lon_deg, tpl.default_alt_m).map_err(|e| e.to_string())?;
-    let id = meta.next_dynamic_id;
-    meta.next_dynamic_id = meta.next_dynamic_id.saturating_add(1);
+    let mut id = meta.next_dynamic_id.max(10_000);
+    while world.get_unit(id).is_some() {
+        id = id.saturating_add(1);
+    }
+    meta.next_dynamic_id = id.saturating_add(1);
     let callsign = format!("{}-{}", tpl.callsign_prefix, id % 1000);
-    world.register_unit(
-        UnitEcsComponent::new(UnitInitSpec {
-            entity_id: id,
-            faction_id: tpl.faction_id,
-            sidc_2525e: tpl.sidc_2525e,
-            position: adj_pos,
-            readiness_pct: 0.98,
-            cohesion_pct: 0.96,
-            fuel_kg: tpl.fuel_kg,
-            hull_count: tpl.hull_count,
-            munition_rounds: tpl.munition_rounds,
-        })
-        .with_scale_tier(SimulationScaleTier::Operational),
-    );
+    let token = sim_invariants::UnitSpawnValidator::validate(sim_invariants::UnitSpawnSpec {
+        entity_id: id,
+        faction_id: tpl.faction_id,
+        sidc_2525e: tpl.sidc_2525e.clone(),
+        label: format!("{} {}", tpl.template_id, tpl.platform),
+        lat_deg,
+        lon_deg,
+        alt_m: tpl.default_alt_m,
+        readiness_pct: 0.98,
+        cohesion_pct: 0.96,
+        fuel_kg: tpl.fuel_kg,
+        hull_count: tpl.hull_count,
+        munition_rounds: tpl.munition_rounds,
+    })
+    .map_err(|e| e.to_string())?;
+    world
+        .spawn_validated_unit(&token, SimulationScaleTier::Operational, None)
+        .map_err(|e| e.to_string())?;
     meta.unit_meta.insert(
         id,
         UnitDoctrineMeta {

@@ -4,9 +4,10 @@ use crate::{
     canonical_f32_bits, canonical_f64_bits, class_capabilities::capability_profile,
     combined_arms::evaluate_combined_arms_salvo_modifiers,
     domain_eligibility::is_engagement_domain_eligible, resolve_tactical_salvo,
-    sustainment::compute_range_pk_multiplier, DeterministicWorldEcs, EngagementTelemetryRecord,
-    PendingSalvoEvent, SalvoEngagementContext, SalvoWeaponProfile, SimulationScaleTier,
-    SubsystemRngTag,
+    solve_lanchester_rk4, sustainment::compute_range_pk_multiplier, DeterministicWorldEcs,
+    EngagementTelemetryRecord, LanchesterEngagementInput, LanchesterEngagementResult,
+    LanchesterLaw, PendingSalvoEvent, SalvoEngagementContext, SalvoWeaponProfile, SimCoreError,
+    SimulationScaleTier, SubsystemRngTag,
 };
 use sha2::{Digest, Sha256};
 use sim_geodesy::{GeodesicSolver, Wgs84GeodesicSolver};
@@ -188,4 +189,88 @@ pub(crate) fn compute_world_sha256(world: &DeterministicWorldEcs) -> [u8; 32] {
     let mut out = [0u8; 32];
     out.copy_from_slice(&digest);
     out
+}
+
+pub(crate) fn adjudicate_lanchester_on_world(
+    world: &mut DeterministicWorldEcs,
+    blue_entity_id: u64,
+    red_entity_id: u64,
+    law: LanchesterLaw,
+    blue_attrition_coeff_per_s: f64,
+    red_attrition_coeff_per_s: f64,
+    duration_s: f64,
+) -> Result<LanchesterEngagementResult, SimCoreError> {
+    let b = world
+        .units
+        .get(&blue_entity_id)
+        .ok_or(SimCoreError::EntityNotFound(blue_entity_id))?;
+    let r = world
+        .units
+        .get(&red_entity_id)
+        .ok_or(SimCoreError::EntityNotFound(red_entity_id))?;
+    if b.is_disaggregated_container {
+        return Err(SimCoreError::InactiveDisaggregatedContainer(blue_entity_id));
+    }
+    if r.is_disaggregated_container {
+        return Err(SimCoreError::InactiveDisaggregatedContainer(red_entity_id));
+    }
+    if blue_entity_id == red_entity_id || b.faction_id == r.faction_id {
+        return Err(SimCoreError::SameFactionEngagement {
+            blue_id: blue_entity_id,
+            red_id: red_entity_id,
+        });
+    }
+    let (blue_hulls, blue_pos, blue_coh) = (b.hull_count, b.position, b.cohesion_pct);
+    let (red_hulls, red_pos, red_coh) = (r.hull_count, r.position, r.cohesion_pct);
+    let result = solve_lanchester_rk4(LanchesterEngagementInput {
+        law,
+        blue_initial_hulls: blue_hulls,
+        red_initial_hulls: red_hulls,
+        blue_attrition_coeff_per_s,
+        red_attrition_coeff_per_s,
+        blue_cohesion_pct: blue_coh,
+        red_cohesion_pct: red_coh,
+        duration_s,
+    });
+    world.units.get_mut(&blue_entity_id).unwrap().hull_count = result.blue_surviving_hulls;
+    world.units.get_mut(&red_entity_id).unwrap().hull_count = result.red_surviving_hulls;
+    world.total_hulls_destroyed = world
+        .total_hulls_destroyed
+        .saturating_add(result.blue_hulls_lost)
+        .saturating_add(result.red_hulls_lost);
+    let range_m = Wgs84GeodesicSolver.inverse_geodesic_distance_m(blue_pos, red_pos);
+    let law_sku = match law {
+        LanchesterLaw::AimedSquare => "LANCHESTER-AIMED-SQUARE",
+        LanchesterLaw::AreaLinear => "LANCHESTER-AREA-LINEAR",
+    };
+    for (sh_id, tg_id, lost, init_h) in [
+        (
+            blue_entity_id,
+            red_entity_id,
+            result.red_hulls_lost,
+            red_hulls,
+        ),
+        (
+            red_entity_id,
+            blue_entity_id,
+            result.blue_hulls_lost,
+            blue_hulls,
+        ),
+    ] {
+        world.telemetry_buffer.push(EngagementTelemetryRecord {
+            run_id: world.run_id.clone(),
+            tick_index: world.tick_index,
+            shooter_entity_id: sh_id,
+            target_entity_id: tg_id,
+            munition_sku_id: law_sku.to_string(),
+            geodesic_range_m: range_m,
+            hit_probability: if init_h > 0 {
+                (lost as f32) / (init_h as f32)
+            } else {
+                0.0
+            },
+            kills_inflicted: lost,
+        });
+    }
+    Ok(result)
 }

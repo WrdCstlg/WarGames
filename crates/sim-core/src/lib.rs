@@ -50,7 +50,7 @@ use rand_core::{RngCore, SeedableRng};
 use serde::{Deserialize, Serialize};
 use sim_invariants::{
     ConservationGate, ConservedMassSnapshot, MorsConservationVerifier, ValidatedDisaggregation,
-    ValidatedOrder, ValidatedReaggregation,
+    ValidatedOrder, ValidatedReaggregation, ValidatedUnitSpawn,
 };
 use std::collections::VecDeque;
 use thiserror::Error;
@@ -131,6 +131,8 @@ pub struct UnitEcsComponent {
     pub(crate) equipment_class: Option<AggregateEquipmentClass>,
     pub(crate) initial_hulls: u32,
     pub(crate) initial_munitions: u32,
+    pub(crate) initial_fuel_kg: f64,
+    pub(crate) sustainment_ammo_frac: f64,
     pub(crate) baseline_readiness_pct: f32,
     pub(crate) weapon_cooldown_remaining_s: f32,
     pub(crate) tactical_task: String,
@@ -173,6 +175,8 @@ impl UnitEcsComponent {
             equipment_class: None,
             initial_hulls: spec.hull_count,
             initial_munitions: spec.munition_rounds,
+            initial_fuel_kg: f64::from(spec.fuel_kg),
+            sustainment_ammo_frac: 0.0,
             baseline_readiness_pct: spec.readiness_pct.clamp(0.10, 0.99),
             weapon_cooldown_remaining_s: 0.0,
             tactical_task: "READY".to_string(),
@@ -380,8 +384,10 @@ pub struct DeterministicWorldEcs {
     applied_order_ids: Vec<String>,
     pub(crate) total_hulls_destroyed: u32,
     total_munitions_expended: u64,
+    pub(crate) total_munitions_resupplied: u64,
+    pub(crate) total_munitions_spawned: u64,
     pub(crate) total_fuel_burned_kg: f64,
-    total_fuel_resupplied_kg: f64,
+    pub(crate) total_fuel_resupplied_kg: f64,
 }
 
 impl DeterministicWorldEcs {
@@ -398,6 +404,8 @@ impl DeterministicWorldEcs {
             applied_order_ids: Vec::new(),
             total_hulls_destroyed: 0,
             total_munitions_expended: 0,
+            total_munitions_resupplied: 0,
+            total_munitions_spawned: 0,
             total_fuel_burned_kg: 0.0,
             total_fuel_resupplied_kg: 0.0,
         }
@@ -427,6 +435,16 @@ impl DeterministicWorldEcs {
         self.units.insert(unit.entity_id, unit);
     }
 
+    /// Spawns a unit gated by a Ring 1A `ValidatedUnitSpawn` token without overwriting existing entities (`OBS-20-8`).
+    pub fn spawn_validated_unit(
+        &mut self,
+        token: &ValidatedUnitSpawn,
+        tier: SimulationScaleTier,
+        eq: Option<AggregateEquipmentClass>,
+    ) -> Result<(), SimCoreError> {
+        crate::sustainment::spawn_validated_unit_into_world(self, token, tier, eq)
+    }
+
     pub fn register_weapon_profile(&mut self, profile: SalvoWeaponProfile) {
         self.weapon_profiles
             .insert(profile.munition_sku_id.clone(), profile);
@@ -443,19 +461,21 @@ impl DeterministicWorldEcs {
     pub fn applied_order_ids(&self) -> &[String] {
         &self.applied_order_ids
     }
-
     pub fn total_hulls_destroyed(&self) -> u32 {
         self.total_hulls_destroyed
     }
-
     pub fn total_munitions_expended(&self) -> u64 {
         self.total_munitions_expended
     }
-
+    pub fn total_munitions_resupplied(&self) -> u64 {
+        self.total_munitions_resupplied
+    }
+    pub fn total_munitions_spawned(&self) -> u64 {
+        self.total_munitions_spawned
+    }
     pub fn total_fuel_burned_kg(&self) -> f64 {
         self.total_fuel_burned_kg
     }
-
     pub fn total_fuel_resupplied_kg(&self) -> f64 {
         self.total_fuel_resupplied_kg
     }
@@ -807,6 +827,8 @@ impl DeterministicWorldEcs {
                 equipment_class: eq_class,
                 initial_hulls: snap.hull_count,
                 initial_munitions: child_mun,
+                initial_fuel_kg: snap.total_fuel_kg,
+                sustainment_ammo_frac: 0.0,
                 baseline_readiness_pct: base_readiness,
                 weapon_cooldown_remaining_s: 0.0,
                 tactical_task: "READY".to_string(),
@@ -932,106 +954,15 @@ impl DeterministicWorldEcs {
         red_attrition_coeff_per_s: f64,
         duration_s: f64,
     ) -> Result<LanchesterEngagementResult, SimCoreError> {
-        let (blue_faction, blue_hulls, blue_cohesion, blue_pos, blue_container) = {
-            let b = self
-                .units
-                .get(&blue_entity_id)
-                .ok_or(SimCoreError::EntityNotFound(blue_entity_id))?;
-            (
-                b.faction_id,
-                b.hull_count,
-                b.cohesion_pct,
-                b.position,
-                b.is_disaggregated_container,
-            )
-        };
-        let (red_faction, red_hulls, red_cohesion, red_pos, red_container) = {
-            let r = self
-                .units
-                .get(&red_entity_id)
-                .ok_or(SimCoreError::EntityNotFound(red_entity_id))?;
-            (
-                r.faction_id,
-                r.hull_count,
-                r.cohesion_pct,
-                r.position,
-                r.is_disaggregated_container,
-            )
-        };
-
-        if blue_container {
-            return Err(SimCoreError::InactiveDisaggregatedContainer(blue_entity_id));
-        }
-        if red_container {
-            return Err(SimCoreError::InactiveDisaggregatedContainer(red_entity_id));
-        }
-        if blue_entity_id == red_entity_id || blue_faction == red_faction {
-            return Err(SimCoreError::SameFactionEngagement {
-                blue_id: blue_entity_id,
-                red_id: red_entity_id,
-            });
-        }
-
-        let result = solve_lanchester_rk4(LanchesterEngagementInput {
+        salvo_adjudicator::adjudicate_lanchester_on_world(
+            self,
+            blue_entity_id,
+            red_entity_id,
             law,
-            blue_initial_hulls: blue_hulls,
-            red_initial_hulls: red_hulls,
             blue_attrition_coeff_per_s,
             red_attrition_coeff_per_s,
-            blue_cohesion_pct: blue_cohesion,
-            red_cohesion_pct: red_cohesion,
             duration_s,
-        });
-
-        {
-            let b_mut = self.units.get_mut(&blue_entity_id).unwrap();
-            b_mut.hull_count = result.blue_surviving_hulls;
-        }
-        {
-            let r_mut = self.units.get_mut(&red_entity_id).unwrap();
-            r_mut.hull_count = result.red_surviving_hulls;
-        }
-
-        self.total_hulls_destroyed = self
-            .total_hulls_destroyed
-            .saturating_add(result.blue_hulls_lost)
-            .saturating_add(result.red_hulls_lost);
-
-        let range_m = Wgs84GeodesicSolver.inverse_geodesic_distance_m(blue_pos, red_pos);
-        let law_sku = match law {
-            LanchesterLaw::AimedSquare => "LANCHESTER-AIMED-SQUARE",
-            LanchesterLaw::AreaLinear => "LANCHESTER-AREA-LINEAR",
-        };
-        self.telemetry_buffer.push(EngagementTelemetryRecord {
-            run_id: self.run_id.clone(),
-            tick_index: self.tick_index,
-            shooter_entity_id: blue_entity_id,
-            target_entity_id: red_entity_id,
-            munition_sku_id: law_sku.to_string(),
-            geodesic_range_m: range_m,
-            hit_probability: if red_hulls > 0 {
-                (result.red_hulls_lost as f32) / (red_hulls as f32)
-            } else {
-                0.0
-            },
-            kills_inflicted: result.red_hulls_lost,
-        });
-        self.telemetry_buffer.push(EngagementTelemetryRecord {
-            run_id: self.run_id.clone(),
-            tick_index: self.tick_index,
-            shooter_entity_id: red_entity_id,
-            target_entity_id: blue_entity_id,
-            munition_sku_id: law_sku.to_string(),
-            geodesic_range_m: range_m,
-            hit_probability: if blue_hulls > 0 {
-                (result.blue_hulls_lost as f32) / (blue_hulls as f32)
-            } else {
-                0.0
-            },
-            kills_inflicted: result.blue_hulls_lost,
-        });
-
-        Ok(result)
+        )
     }
 
     /// Advances the simulation clock by one canonical tactical tick (`1.0 s`) and returns the SHA-256 state digest.
