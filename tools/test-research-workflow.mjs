@@ -150,13 +150,20 @@ check("Given mapCatalog and forceBranchCatalog, When checked for OBS-20-16 credi
   }
 });
 
-check("Given CI workflow, When audited, Then P-9 Gate 8 harnesses and Gate 9 license check are wired in ci.yml", () => {
+check("Given CI workflow and advisory configs, When audited, Then P-9 Gates 8-9, Linux-only cargo-deny, and time-bounded RUSTSEC-2026-0543 are wired", () => {
   const ci = readFileSync(resolve(repoRoot, ".github/workflows/ci.yml"), "utf8");
   assert.ok(ci.includes("node tools/test-roster-reducer.mjs"), "ci.yml must run test-roster-reducer.mjs");
   assert.ok(ci.includes("node tools/test-staff-brief.mjs"), "ci.yml must run test-staff-brief.mjs");
   assert.ok(ci.includes("node tools/test-research-workflow.mjs"), "ci.yml must run test-research-workflow.mjs");
   assert.ok(ci.includes("node tools/check-license-leaks.mjs"), "ci.yml must run check-license-leaks.mjs");
   assert.ok(!ci.includes("\u2014"), "ci.yml must contain zero em dashes");
+  const [linuxJob, winJob] = ci.split("rust-determinism-and-verification:");
+  assert.ok(linuxJob && linuxJob.includes("EmbarkStudios/cargo-deny-action@v2"), "cargo-deny-action must run in ubuntu-latest job");
+  assert.ok(winJob && !winJob.includes("cargo-deny-action"), "cargo-deny-action must not run on windows-latest");
+  const osv = readFileSync(resolve(repoRoot, ".osv-scanner.toml"), "utf8");
+  const deny = readFileSync(resolve(repoRoot, "deny.toml"), "utf8");
+  assert.ok(osv.includes("RUSTSEC-2026-0543") && osv.includes("2027-06-01"), ".osv-scanner.toml must carry time-bounded RUSTSEC-2026-0543");
+  assert.ok(deny.includes("RUSTSEC-2026-0543"), "deny.toml must carry RUSTSEC-2026-0543");
 });
 
 console.log(`[RESEARCH-WORKFLOW PASS] ${passed} checks passed`);

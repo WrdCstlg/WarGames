@@ -67,6 +67,9 @@ jobs:
             ghcr.io/google/osv-scanner:v2.7.0 \
             scan source --config=/repo/.osv-scanner.toml -r /repo
 
+      - name: Supply-chain & license gate (cargo-deny on Linux)
+        uses: EmbarkStudios/cargo-deny-action@v2
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
@@ -101,7 +104,7 @@ jobs:
         run: node tools/check-license-leaks.mjs
 
   rust-determinism-and-verification:
-    name: Rust Determinism, Supply Chain, WASM & Multi-Persona Matrix
+    name: Rust Determinism, WASM & Multi-Persona Matrix
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -140,9 +143,6 @@ jobs:
           .\.tools\bin\flatc.exe --rust -I packages/schemas/flatbuffers -o packages/schemas/src/generated packages/schemas/flatbuffers/common.fbs packages/schemas/flatbuffers/state_delta.fbs packages/schemas/flatbuffers/cbml_orders.fbs
           .\.tools\bin\flatc.exe --ts -I packages/schemas/flatbuffers -o packages/schemas/ts/generated packages/schemas/flatbuffers/common.fbs packages/schemas/flatbuffers/state_delta.fbs packages/schemas/flatbuffers/cbml_orders.fbs
           git diff --exit-code packages/schemas/src/generated packages/schemas/ts/generated
-
-      - name: Supply-chain & license gate (cargo-deny)
-        uses: EmbarkStudios/cargo-deny-action@v2
 
       - name: Rust formatting gate
         run: cargo fmt --all -- --check

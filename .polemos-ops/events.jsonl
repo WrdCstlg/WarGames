@@ -482,3 +482,5 @@
 {"ts":"2026-11-23T02:22:51.656Z","task_id":"RM-T04","cmd":"cargo test -p data-ingest --test phase20_model_prior_provenance","duration_ms":8670,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
 {"ts":"2026-11-23T02:23:00.802Z","task_id":"RM-T04","cmd":"cargo test -p cloud-gateway --test phase18_citation_integrity","duration_ms":9042,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
 {"ts":"2026-11-23T02:23:01.044Z","task_id":"RM-T04","cmd":"node tools/check-ratchets.mjs","duration_ms":142,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:23:56.752Z","task_id":"RM-T05","cmd":"node tools/test-research-workflow.mjs","duration_ms":296,"exit_code":0,"dirty_file_count":4,"head_sha":"9e43678"}
+{"ts":"2026-11-23T02:23:57.010Z","task_id":"RM-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":146,"exit_code":0,"dirty_file_count":5,"head_sha":"9e43678"}

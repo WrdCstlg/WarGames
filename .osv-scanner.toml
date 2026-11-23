@@ -12,3 +12,8 @@ reason = "D-009: Upstream Tauri v2 Linux webkit2gtk/glib 0.18 target dependency 
 id = "RUSTSEC-2024-0370"
 ignoreUntil = 2027-06-01
 reason = "D-009: Unmaintained proc-macro-error 1.0.4 pulled by upstream gtk-rs 0.18 macros in Tauri v2."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-06-01
+reason = "D-045: Informational unmaintained notice on chrono 0.4.45 (Fixed: none) pulled transitively by arrow/duckdb; review by 2027-06-01."
