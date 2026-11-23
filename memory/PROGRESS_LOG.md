@@ -370,3 +370,17 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 ### 3. Open items
 - Push of Phase 20 commits (`3e9777b`..`HEAD`) to Personal GitHub repository `https://github.com/WrdCstlg/WarGames.git` (`Private`) awaits explicit owner approval of the 5-line `G-SHIP-GATE` pre-flight (`S-8` / `RSS-8`).
 - Remaining open observations: `OBS-17-8` (older Sections 1/3 labels in instructor guide), `OBS-17-10` (`mean_readiness_pct` naming and string sentinel), `OBS-17-11` (in-repo pure UI harnesses run in CI, while browser DOM automation remains absent), `OBS-18-3` (CI synced in `RS-T08`; raising `workspace_test_pass_floor` from `76` awaits first clean remote CI run), `OBS-18-5` (4 displacement findings outside this repository), and `OBS-18-7` (analyst user-input test fixtures).
+
+## Checkpoint: 2026-11-22T19:55:00-05:00 (Phase 20 independent audit -- `STOP (RSS-2 / SL-13)`, `D-044`)
+
+### 1. Governance & SHA-256 Backups (`R-BACKUP-FIRST`)
+- Backups of `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md` (`SHA-256: 9F654200C4EBEB21FDFC462E5DCEF501DDBD72E39AD94323453989EC3C20F31C`), `docs/VALIDATION_LEDGER.md`, `.polemos-ops/state.json` and `AGENTS.md` taken from `HEAD` at stamp `2026-11-22T19-51-31`, each equal to its blob.
+
+### 2. Result
+- All 9 `P-9` gates pass on a clean checkout of `d721f99` (`107 passed; 0 failed`). The audit found what they do not test: five fog-of-war leaks to faction roles (`OBS-20-1`..`OBS-20-5`), an unauthenticated role (`OBS-20-6`), an unsealed unit-creation path (`OBS-20-8`), unrecorded munitions resupply (`OBS-20-9`), a campaign model and docs that claim more than the code does (`OBS-20-10`..`OBS-20-14`), UI credits trimmed to fit the budget (`OBS-20-16`), and a remote CI that has never passed (`OBS-20-17`).
+- Phase 20 is not locked; the 9 local commits plus this record are not pushed. `AGENTS.md` still lists Phase 20 as locked; it was not edited.
+
+### 3. Open items for the owner
+- Fog-of-war policy: authentication for roles, whether the country catalogue counts as ground truth, and what factions may receive in replication packages, exports and the ledger.
+- CI: move `cargo-deny` to the Linux job, and decide whether to exempt the informational `chrono` notice (`RUSTSEC-2026-0543`) with a review date, as `D-009` did for a similar notice.
+- Whether to correct `AGENTS.md` `P-12` now.
