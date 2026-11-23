@@ -460,3 +460,16 @@
 {"ts":"2026-11-23T01:59:06.841Z","task_id":"RM-T02","cmd":"cargo test -p cloud-gateway --test wargame_campaign_e2e","duration_ms":3303,"exit_code":101,"dirty_file_count":11,"head_sha":"9ae9424"}
 {"ts":"2026-11-23T01:59:31.830Z","task_id":"RM-T02","cmd":"cargo test -p cloud-gateway --test wargame_campaign_e2e","duration_ms":10964,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
 {"ts":"2026-11-23T01:59:32.081Z","task_id":"RM-T02","cmd":"node tools/check-ratchets.mjs","duration_ms":147,"exit_code":0,"dirty_file_count":11,"head_sha":"9ae9424"}
+{"ts":"2026-11-23T02:01:03.753Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics --test phase21_campaign_consistency","duration_ms":8159,"exit_code":101,"dirty_file_count":2,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:03:55.211Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics","duration_ms":853,"exit_code":101,"dirty_file_count":5,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:05:59.409Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics","duration_ms":12113,"exit_code":101,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:11:43.614Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics","duration_ms":12306,"exit_code":101,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:12:41.238Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics","duration_ms":12991,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:13:01.414Z","task_id":"RM-T03","cmd":"cargo test -p cloud-gateway --test phase21_live_vs_mc_alignment --test phase9_rand_face_validity --test phase15_results_and_losses --test phase20_fow_replication_and_compare","duration_ms":20073,"exit_code":101,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:14:53.557Z","task_id":"RM-T03","cmd":"cargo test -p cloud-gateway --test phase21_live_vs_mc_alignment --test phase9_rand_face_validity","duration_ms":7725,"exit_code":101,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:15:41.695Z","task_id":"RM-T03","cmd":"cargo test -p cloud-gateway --test phase21_live_vs_mc_alignment --test phase9_rand_face_validity","duration_ms":13095,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:15:47.750Z","task_id":"RM-T03","cmd":"cargo clippy -p sim-analytics -p cloud-gateway --all-targets -- -D warnings","duration_ms":5952,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:15:47.996Z","task_id":"RM-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":144,"exit_code":1,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:16:53.002Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics --test phase21_campaign_consistency --test phase9_cinc_deterrence_rdm_export","duration_ms":7164,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:16:55.985Z","task_id":"RM-T03","cmd":"cargo clippy -p sim-analytics --all-targets -- -D warnings","duration_ms":2874,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:16:56.233Z","task_id":"RM-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":147,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}

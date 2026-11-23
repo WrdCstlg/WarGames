@@ -122,3 +122,27 @@ pub(crate) struct TrialStepSnapshot {
     pub pgm_a: f64,
     pub pgm_b: f64,
 }
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct OperationalSideDraw {
+    pub trial: crate::deterrence_and_rdm::TrialSideRealization,
+    pub readiness: f64,
+    pub salvo_pk: f64,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct OperationalTrialOutcome {
+    pub loss_a: f64,
+    pub loss_b: f64,
+    pub branch_loss_a: [f64; 4],
+    pub branch_loss_b: [f64; 4],
+    pub conventional_regime: CampaignRegimeOutcome,
+    pub final_regime: CampaignRegimeOutcome,
+    pub max_shadow: f64,
+    pub final_flot_km: f64,
+    pub side_a_culminated: bool,
+    pub side_b_culminated: bool,
+    pub side_a_pgm_exhaustion_hr: Option<f64>,
+    pub side_b_pgm_exhaustion_hr: Option<f64>,
+    pub snapshots: Vec<TrialStepSnapshot>,
+}

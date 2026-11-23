@@ -1,16 +1,17 @@
-//! Coupled Multi-Phase Operational Campaign Monte Carlo Sweep (`RS-T03` / `OBS-17-1` / `OBS-17-2`).
-//! Computes true per-branch and per-country `P10/P50/P90` loss quantiles, time-series campaign envelopes,
-//! and culmination diagnostics while preserving `static_baseline_probabilities` for transparency.
+//! Coupled Multi-Phase Operational Campaign Monte Carlo Sweep (`RS-T03` / `RM-T03`).
+//! Computes platform-consistent per-branch and per-country `P10/P50/P90` loss quantiles,
+//! time-series campaign envelopes, operational tornado/RDM tables, and culmination summaries.
 
 use crate::campaign_trajectory::{
     simulate_operational_campaign_trial, BranchLossQuantilesDto, CampaignTimelinePointDto,
     CountryForceContribution, CountryLossQuantilesDto, CulminationSummaryDto,
-    OperationalCampaignConfig, OperationalTrialOutcome, BRANCH_LABELS,
+    OperationalCampaignConfig, OperationalSideDraw, OperationalTrialOutcome, BRANCH_LABELS,
 };
 use crate::deterrence_and_rdm::{
     run_coalition_analytical_sweep, CampaignRegimeOutcome, CoalitionAnalyticalSweepReport,
     ExistentialDeterrenceSummary, SideAnalyticalInputs, TrialSideRealization,
 };
+use crate::rdm_sensitivity::build_operational_tornado_and_rdm;
 use rand_core::RngCore;
 use sim_core::{DeterministicRngHierarchy, SimCoreError};
 use std::collections::BTreeMap;
@@ -19,20 +20,20 @@ fn u01(rng: &mut impl RngCore) -> f64 {
     (rng.next_u64() as f64) / (u64::MAX as f64)
 }
 
-fn sample_side(
-    s: &SideAnalyticalInputs,
-    nuc: bool,
-    rng: &mut impl RngCore,
-) -> TrialSideRealization {
-    let power = s.committed_combat_power.sample(u01(rng))
-        * s.readiness.sample(u01(rng))
-        * s.salvo_pk.sample(u01(rng))
-        * s.interoperability.sample(u01(rng));
-    TrialSideRealization {
-        power,
-        breakpoint: s.will_to_fight_breakpoint.sample(u01(rng)),
-        existential_threshold: s.existential_threat_threshold.sample(u01(rng)),
-        nuclear_backed: nuc,
+fn sample_side(s: &SideAnalyticalInputs, nuc: bool, rng: &mut impl RngCore) -> OperationalSideDraw {
+    let comm = s.committed_combat_power.sample(u01(rng));
+    let rdy = s.readiness.sample(u01(rng));
+    let pk = s.salvo_pk.sample(u01(rng));
+    let interop = s.interoperability.sample(u01(rng));
+    OperationalSideDraw {
+        trial: TrialSideRealization {
+            power: comm * rdy * pk * interop,
+            breakpoint: s.will_to_fight_breakpoint.sample(u01(rng)),
+            existential_threshold: s.existential_threat_threshold.sample(u01(rng)),
+            nuclear_backed: nuc,
+        },
+        readiness: rdy,
+        salvo_pk: pk,
     }
 }
 
@@ -83,34 +84,53 @@ fn build_branch_quantiles(
 
 fn build_country_quantiles(
     contribs: &[CountryForceContribution],
+    side_hulls: [u32; 4],
     trials: &[OperationalTrialOutcome],
     is_a: bool,
 ) -> Vec<CountryLossQuantilesDto> {
+    if contribs.is_empty() {
+        return Vec::new();
+    }
+    let mut per_country_ratios: Vec<Vec<f64>> =
+        vec![Vec::with_capacity(trials.len()); contribs.len()];
+    for t in trials {
+        let br = if is_a {
+            &t.branch_loss_a
+        } else {
+            &t.branch_loss_b
+        };
+        let side_lost: f64 = (0..4).map(|i| f64::from(side_hulls[i]) * br[i]).sum();
+        let raw_losses: Vec<f64> = contribs
+            .iter()
+            .map(|c| {
+                let exp_mult = (0.72 + 0.36 * c.lsg.clamp(0.25, 1.0)).clamp(0.65, 1.15);
+                (0..4)
+                    .map(|i| f64::from(c.hulls_by_branch[i]) * (br[i] * exp_mult).clamp(0.0, 0.98))
+                    .sum()
+            })
+            .collect();
+        let raw_sum: f64 = raw_losses.iter().sum();
+        let norm = if raw_sum > 1e-6 {
+            side_lost / raw_sum
+        } else {
+            0.0
+        };
+        for (ci, c) in contribs.iter().enumerate() {
+            let init_h: u32 = c.hulls_by_branch.iter().copied().sum();
+            let r = if init_h == 0 {
+                0.0
+            } else {
+                ((raw_losses[ci] * norm) / f64::from(init_h)).clamp(0.0, 0.98)
+            };
+            per_country_ratios[ci].push(r);
+        }
+    }
     contribs
         .iter()
-        .map(|c| {
+        .enumerate()
+        .map(|(ci, c)| {
             let init_hulls: u32 = c.hulls_by_branch.iter().copied().sum();
-            let mut ratios: Vec<f64> = trials
-                .iter()
-                .map(|t| {
-                    if init_hulls == 0 {
-                        return 0.0;
-                    }
-                    let br = if is_a {
-                        &t.branch_loss_a
-                    } else {
-                        &t.branch_loss_b
-                    };
-                    let exp_mult = (0.72 + 0.36 * c.lsg.clamp(0.25, 1.0)).clamp(0.65, 1.15);
-                    let lost: f64 = (0..4)
-                        .map(|i| {
-                            f64::from(c.hulls_by_branch[i]) * (br[i] * exp_mult).clamp(0.0, 0.98)
-                        })
-                        .sum();
-                    (lost / f64::from(init_hulls)).clamp(0.0, 0.98)
-                })
-                .collect();
-            let q = q_sorted(&mut ratios);
+            let q = q_sorted(&mut per_country_ratios[ci]);
             CountryLossQuantilesDto {
                 iso3: c.iso3.clone(),
                 side_index: c.side_index,
@@ -151,7 +171,7 @@ fn build_timeline_quantiles(trials: &[OperationalTrialOutcome]) -> Vec<CampaignT
         .collect()
 }
 
-/// Executes the coupled 4-phase operational campaign Monte Carlo sweep (`RS-T03`).
+/// Executes the coupled 4-phase operational campaign Monte Carlo sweep (`RS-T03` / `RM-T03`).
 pub fn run_operational_campaign_sweep(
     side_a: &SideAnalyticalInputs,
     side_b: &SideAnalyticalInputs,
@@ -163,9 +183,10 @@ pub fn run_operational_campaign_sweep(
     let static_baseline = base.regime_probabilities.clone();
     let n = run_count.clamp(8, 2_000);
     let hierarchy = DeterministicRngHierarchy::new(master_seed);
-    let nuc_a = side_a.has_active_nuclear_deterrent();
-    let nuc_b = side_b.has_active_nuclear_deterrent();
-
+    let (nuc_a, nuc_b) = (
+        side_a.has_active_nuclear_deterrent(),
+        side_b.has_active_nuclear_deterrent(),
+    );
     let mut counts: BTreeMap<String, u32> = [
         CampaignRegimeOutcome::SideAConventionalAdvantage,
         CampaignRegimeOutcome::OperationalStalemate,
@@ -183,13 +204,12 @@ pub fn run_operational_campaign_sweep(
     .into_iter()
     .map(|r| (r.key().to_string(), 0))
     .collect();
-
     let mut trials = Vec::with_capacity(n as usize);
     for run_idx in 0..u64::from(n) {
         let mut rng = hierarchy.stream_for(run_idx, 6, 902);
         let ta = sample_side(side_a, nuc_a, &mut rng);
         let tb = sample_side(side_b, nuc_b, &mut rng);
-        let outcome = simulate_operational_campaign_trial(ta, tb, cfg, &mut rng);
+        let outcome = simulate_operational_campaign_trial(ta, tb, cfg, Some(&mut rng));
         *counts
             .entry(outcome.final_regime.key().to_string())
             .or_insert(0) += 1;
@@ -198,7 +218,6 @@ pub fn run_operational_campaign_sweep(
             .or_insert(0) += 1;
         trials.push(outcome);
     }
-
     let nf = f64::from(n);
     let mut la: Vec<f64> = trials.iter().map(|t| t.loss_a).collect();
     let mut lb: Vec<f64> = trials.iter().map(|t| t.loss_b).collect();
@@ -212,7 +231,6 @@ pub fn run_operational_campaign_sweep(
         .iter()
         .filter_map(|t| t.side_b_pgm_exhaustion_hr)
         .collect();
-
     let probs: BTreeMap<String, f64> = counts
         .into_iter()
         .map(|(k, c)| (k, f64::from(c) / nf))
@@ -229,14 +247,19 @@ pub fn run_operational_campaign_sweep(
     let mean_flot = fl.iter().sum::<f64>() / nf;
     let culm_a = trials.iter().filter(|t| t.side_a_culminated).count() as f64 / nf;
     let culm_b = trials.iter().filter(|t| t.side_b_culminated).count() as f64 / nf;
-
-    let mut countries = build_country_quantiles(&cfg.side_a_countries, &trials, true);
+    let mut countries = build_country_quantiles(
+        &cfg.side_a_countries,
+        cfg.side_a_branches.hulls_by_branch,
+        &trials,
+        true,
+    );
     countries.extend(build_country_quantiles(
         &cfg.side_b_countries,
+        cfg.side_b_branches.hulls_by_branch,
         &trials,
         false,
     ));
-
+    let (bars, rdm) = build_operational_tornado_and_rdm(side_a, side_b, cfg);
     base.regime_probabilities = probs;
     base.conventional_outcome_probabilities = conv_probs;
     base.static_baseline_probabilities = static_baseline;
@@ -254,6 +277,8 @@ pub fn run_operational_campaign_sweep(
         build_branch_quantiles(cfg.side_b_branches.hulls_by_branch, &trials, false);
     base.country_loss_quantiles = countries;
     base.timeline_quantiles = build_timeline_quantiles(&trials);
+    base.tornado_bars = bars;
+    base.rdm_regret_table = rdm;
     base.culmination_summary = Some(CulminationSummaryDto {
         horizon_hours: cfg.horizon_hours.clamp(2.0, 720.0),
         side_a_culmination_probability: culm_a,
