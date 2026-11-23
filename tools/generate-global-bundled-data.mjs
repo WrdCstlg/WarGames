@@ -418,12 +418,12 @@ function buildCountryProfile(row, year) {
       gdp_usd: svInt(gdp, 0.06, "SRC-WDI-MACRO", `NY.GDP.MKTP.CD#${iso3}-${year}`, "High", "BUNDLED", year),
     },
     national_performance: {
-      mobilization_capacity: sv(mobVal, Math.max(0.30, mobVal - 0.09), Math.min(0.96, mobVal + 0.08), "SRC-USGOV-CRS-DOD", `CRS-DEF-ASSESS#${iso3}-${year}`, "Likely", "BUNDLED", year),
-      c2_readiness_index: sv(c2Val, Math.max(0.32, c2Val - 0.09), Math.min(0.97, c2Val + 0.07), NATO_SET.has(iso3) ? "SRC-NATO-COMMUNIQUE-2025" : "SRC-USGOV-CRS-DOD", `OPEN-C4ISR#${iso3}-${year}`, "Likely", "BUNDLED", year),
+      mobilization_capacity: sv(mobVal, Math.max(0.30, mobVal - 0.09), Math.min(0.96, mobVal + 0.08), "SRC-POLEMOS-MODEL-PRIOR", `MODEL-PRIOR-MOBILIZATION#${iso3}-${year}`, "Low", "MODEL_PRIOR", year),
+      c2_readiness_index: sv(c2Val, Math.max(0.32, c2Val - 0.09), Math.min(0.97, c2Val + 0.07), "SRC-POLEMOS-MODEL-PRIOR", `MODEL-PRIOR-C2-READINESS#${iso3}-${year}`, "Low", "MODEL_PRIOR", year),
     },
     military_capability: {
       active_personnel: svInt(active, 0.10, "SRC-CIA-WFB-2026", `countries/${iso3}#Military_personnel`, "Likely", "BUNDLED", year),
-      reserve_personnel: svInt(reserve, 0.15, "SRC-UNROCA-UNODA", `UNODA-FORCE-STRUCT#${iso3}-${year}`, "Low", "BUNDLED", year),
+      reserve_personnel: svInt(reserve, 0.15, "SRC-POLEMOS-MODEL-PRIOR", `MODEL-PRIOR-RESERVES#${iso3}-${year}`, "Low", "MODEL_PRIOR", year),
       military_expenditure_usd: svInt(milexUsd, 0.10, NATO_SET.has(iso3) ? "SRC-NATO-COMMUNIQUE-2025" : "SRC-CIA-WFB-2026", `MILEX-OPEN#${iso3}-${year}`, "Likely", "BUNDLED", year),
       military_expenditure_pct_gdp: sv(pct, Math.max(0.1, pct * 0.9), pct * 1.1, "SRC-CIA-WFB-2026", `countries/${iso3}#Military_expenditures`, "High", "BUNDLED", year),
     },
@@ -431,7 +431,7 @@ function buildCountryProfile(row, year) {
     deterrence_posture: {
       posture: postureKind,
       umbrella_guarantor_iso3: umbrella,
-      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-POLEMOS-MODEL-PRIOR", `${THRESHOLD_LOCATOR}${iso3}`, "Likely", "MODEL_PRIOR", year),
+      existential_threat_threshold: sv(thrVal, thrVal - 0.10, thrVal + 0.10, "SRC-POLEMOS-MODEL-PRIOR", `${THRESHOLD_LOCATOR}${iso3}`, "Low", "MODEL_PRIOR", year),
       doctrine_note: umbrella
         ? `Extended treaty deterrence guarantee (${umbrella}); conventional defense backed by alliance escalation threshold ${THRESHOLD_NOTE}.`
         : "Conventional national defense posture; conflict termination governed by conventional attrition and operational will-to-fight (model assumption).",
@@ -492,6 +492,7 @@ function stripThresholdAttribution(prof) {
   thr.locator = thr.locator.replace("RAND-RR3144-THRESHOLD#", THRESHOLD_LOCATOR);
   thr.source_id = "SRC-POLEMOS-MODEL-PRIOR";
   thr.tier = "MODEL_PRIOR";
+  thr.confidence = "Low";
   return prof;
 }
 
@@ -558,8 +559,8 @@ function main() {
   const shaU = sha256Bytes(ucdpBuf);
 
   const manifest = {
-    manifest_version: "2.1.0",
-    generated_at: "2026-11-21T16:35:00Z",
+    manifest_version: "2.1.1",
+    generated_at: "2026-11-22T21:20:00Z",
     selection_rule: "TierPrecedenceMostRecent",
     datasets: [
       {
@@ -624,7 +625,7 @@ function main() {
       },
       {
         dataset_id: "SRC-POLEMOS-MODEL-PRIOR",
-        source_name: "Project Polemos Explicit Model Priors (Existential Thresholds & Exploratory Weapon Pk Assumptions)",
+        source_name: "Project Polemos Explicit Model Priors (Existential Thresholds, Formula Scaling & Weapon Pk Assumptions)",
         source_version: "2026.11-prior",
         source_uri: "https://polemos.local/methodology/model-priors",
         license_tier: "CC0",
@@ -632,7 +633,7 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Explicit Polemos model assumptions (tier MODEL_PRIOR, precedence rank 0). Not external empirical observations; superseded automatically by any Bundled, Analyst-Authored, or Imported observation.",
+        attribution_notice: "Explicit Polemos model assumptions (tier MODEL_PRIOR, Low confidence, precedence rank 0 under TierPrecedenceMostRecent; envelope-merged under EnvelopeSpanningAllSources). Not external empirical observations.",
       },
       {
         dataset_id: "SRC-USGOV-CRS-DOD",

@@ -85,7 +85,7 @@ fn parse_weapon_row(entry: &ProvenancedCatalogRow) -> ConventionalWeaponDto {
                 entry.source_ref
             ),
             retrieved_on: "2026-11-21".to_string(),
-            confidence: SourceConfidence::Likely,
+            confidence: SourceConfidence::Low,
             tier: DataSourceTier::ModelPrior,
             as_of_year: Some(2025),
             // D-039 / D-043: explicit MODEL_PRIOR tier (precedence rank 0); not an external empirical citation.

@@ -1,8 +1,8 @@
 {
   "title": "Reader's guide",
-  "schema_version": "1.0.0",
-  "decision_ref": "D-036",
-  "updated": "2026-11-19",
+  "schema_version": "1.1.0",
+  "decision_ref": "D-036, D-039, D-045",
+  "updated": "2026-11-22",
   "sections": [
     {
       "title": "What this tool is",
@@ -52,7 +52,7 @@
         },
         {
           "term": "Engagement window",
-          "text": "The span of simulated time the playthrough covers, set under Run settings. It is an opening engagement measured in hours, not a full campaign."
+          "text": "The span of simulated time the playthrough covers, set under Run settings, alongside the operational campaign horizon (from H+2h up to D+30) used by the statistical estimate."
         },
         {
           "term": "Forward line",
@@ -64,11 +64,11 @@
         },
         {
           "term": "Share of loss by country",
-          "text": "A proportional split of the side's most likely loss by platforms committed. The campaign model does not resolve losses by country, so every country on a side carries the same loss rate."
+          "text": "Expected platform losses for each coalition member derived from the operational campaign model's per-branch attrition quantiles, weighted by each country's committed branch mix and distance reach (LSG) and normalized to reconcile with the side platform total."
         },
         {
           "term": "Losses by service branch",
-          "text": "Shown only as observed in the playthrough, where the engine tracks them directly. The statistical estimate produces one loss rate per side and nothing finer."
+          "text": "Shown both as observed directly in the playthrough and as 10th, 50th and 90th percentile platform losses from the four-phase operational campaign Monte Carlo."
         },
         {
           "term": "Reach",
@@ -90,7 +90,7 @@
         },
         {
           "term": "Losses in a run",
-          "text": "Each side's loss share is 0.72 multiplied by the enemy's power squared and divided by the sum of both powers squared, held between 2% and 96%. This is a square-law share of attrition. It has no time, terrain, weather or logistics in it."
+          "text": "The operational campaign model integrates coupled four-phase RK4 attrition (air and air-defense shaping, maritime salvos, combined-arms ground maneuver, and sustainment with precision-munition depletion) in 20-minute steps over the selected H+2h to D+30 horizon, reporting platform-weighted hull loss shares. The earlier static square-law ratio is kept alongside as static_baseline_probabilities."
         },
         {
           "term": "Breakpoint",
@@ -98,7 +98,7 @@
         },
         {
           "term": "Conventional result",
-          "text": "If only one side breaks, the other holds the advantage. Otherwise a side with more than 1.25 times the other's effective combat power holds it. Otherwise the run is a stalemate."
+          "text": "If only one side breaks, the other holds the advantage. Otherwise a side with more than 1.22 times the other's surviving combat power (or an 8 km forward-line gain with 1.15 times lower losses) holds it. Otherwise the run is a stalemate."
         },
         {
           "term": "Nuclear threshold rule",
@@ -106,11 +106,11 @@
         },
         {
           "term": "Sensitivity",
-          "text": "One assumption at a time is moved from the low end to the high end of its range while the others stay at their most likely value. The measure is the balance of effective combat power, (A - B) / (A + B), which runs from -1 (all Side B) to +1 (all Side A). The swing is the distance between the two ends."
+          "text": "One assumption at a time is moved from the low end to the high end of its range while the others stay at their most likely value, evaluating the resulting swing in operational loss-exchange balance (Side B loss share minus Side A loss share, from -1 to +1)."
         },
         {
           "term": "Course-of-action comparison",
-          "text": "Three stylised Side A options scale Side A's combat power (calibrated denial 1.00, defense in depth 0.88, maximal counter-offensive 1.24) and carry escalation penalties (0.12, 0.04, 0.34). Each is scored in four futures: baseline, Side A at low readiness, a Side B surge, and acute escalation risk. A score is the balance of combat power minus the penalty."
+          "text": "Three stylised Side A options scale Side A's combat power (calibrated denial 1.00, defense in depth 0.88, maximal counter-offensive 1.24) and carry escalation penalties (0.12, 0.04, 0.34) augmented by observed escalation shadow across four futures: baseline, Side A at low readiness, a Side B surge, and acute escalation risk."
         },
         {
           "term": "Regret",
@@ -118,7 +118,7 @@
         },
         {
           "term": "The playthrough",
-          "text": "Formations move and fire on the map in steps of five minutes. An automated doctrine planner gives each formation a task when you are not commanding it. Losses, readiness, munitions and forward line are measured directly from the formations."
+          "text": "Formations move and fire on the map in selectable steps of 30 seconds, 5 minutes, 30 minutes, or Auto-adaptive sub-steps. An automated doctrine planner gives each formation a task when you are not commanding it. Losses, readiness, munitions and forward line are measured directly from the formations."
         }
       ]
     },
@@ -128,11 +128,11 @@
       "items": [
         {
           "term": "The campaign model is simple",
-          "text": "It compares two totals of effective combat power. It has no terrain, weather, logistics, command disruption or time. Treat its outcome shares as a structured comparison of forces, not as a forecast of battle."
+          "text": "It integrates stylised four-phase attrition across four aggregate service branches without grid terrain, weather, or map obstacles. Treat its outcome shares as a structured exploratory comparison of forces and horizons, not as a forecast of battle."
         },
         {
           "term": "The window is short",
-          "text": "The playthrough covers hours. Mobilisation, reinforcement and sustainment over days and weeks are not played."
+          "text": "The live playthrough covers tactical and opening operational hours with bounded hourly sustainment trickle; full industrial mobilisation and strategic sealift queues over months are not played."
         },
         {
           "term": "The two engines can disagree",
@@ -158,7 +158,7 @@
       "items": [
         {
           "term": "RAND RR-3144-A",
-          "text": "Mazarr, Beauchamp-Mustafaga, Heath and Eaton (2021), What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait. Earlier exports attributed the nuclear threshold rule and its per-country values to this report. They are assumptions of this tool and were not checked against this or any other study. The notices and the data locators now say so, but Data sources still lists each threshold under an open-source id with a confidence label. Read those as placeholders."
+          "text": "Mazarr, Beauchamp-Mustafaga, Heath and Eaton (2021), What Deters and Why: The State of Deterrence in Korea and the Taiwan Strait. Earlier exports attributed the nuclear threshold rule and its per-country values to this report. They are assumptions of this tool, were not checked against this or any other study, and are now tagged under SRC-POLEMOS-MODEL-PRIOR (tier MODEL_PRIOR, Low confidence, rank 0)."
         },
         {
           "term": "RAND RR-A2031-1",
@@ -194,7 +194,7 @@
         },
         {
           "term": "RAND MG-888-SRF",
-          "text": "Shlapak, Orletsky, Reid, Tanner and Wilson (2009), A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute. The publisher's page shows no DOI for it. The weapons catalogue names it beside each weapon's hit probability; that attribution was not checked, and the low and high bounds are fixed offsets chosen by this tool."
+          "text": "Shlapak, Orletsky, Reid, Tanner and Wilson (2009), A Question of Balance: Political Context and Military Aspects of the China-Taiwan Dispute. The publisher's page shows no DOI for it. Weapon single-shot hit probabilities are tagged under SRC-POLEMOS-MODEL-PRIOR (tier MODEL_PRIOR, Low confidence) with fixed offsets chosen by this tool."
         },
         {
           "term": "RAND WR-1179",
@@ -202,7 +202,7 @@
         },
         {
           "term": "Not checked",
-          "text": "Boulding (1962) on the loss-of-strength gradient, Singer, Bremer and Stuckey (1972) on the composite capability index, the salvo model of Hughes, and RAND RR-2341-A, which the country notes name for will to fight, were not checked against their texts. Whether each study supports the use the tool makes of it was also not checked."
+          "text": "Boulding (1962) on the loss-of-strength gradient, Singer, Bremer and Stuckey (1972) on the composite capability index, and the salvo model of Hughes were not checked against their texts; earlier unchecked RR-2341-A references in bundled country notes were removed. Whether each study supports the use the tool makes of it was also not checked."
         }
       ]
     },
@@ -220,7 +220,7 @@
         },
         {
           "term": "What to keep",
-          "text": "The replication package, which re-runs the game exactly on another machine. The results data file, a CSV that opens in any spreadsheet or statistics package and carries run counts and confidence ranges. The after-action report."
+          "text": "The replication package (exported from White Cell control so opposing orders of battle are never disclosed to faction cells during play), which re-runs the game on another machine and checks snapshot parity. The results data file (CSV) and the after-action report."
         },
         {
           "term": "Verify reproducibility",
@@ -239,8 +239,8 @@
         { "term": "Simulation run", "text": "One pass of the campaign model with one set of drawn inputs. Also called a Monte Carlo trial." },
         { "term": "Replication number", "text": "The number that fixes the sequence of random draws. The same number and the same data always give the same result. Also called the seed." },
         { "term": "Fingerprint", "text": "A short code computed from the data or from a result. If anything changes, the code changes. Two matching fingerprints prove two things are identical. Also called a SHA-256 hash." },
-        { "term": "Replication package", "text": "A file holding everything needed to re-run a game exactly: scenario, settings, assumptions and the expected result fingerprint." },
-        { "term": "Step", "text": "One advance of the playthrough, five minutes of simulated time. Also called a tick." },
+        { "term": "Replication package", "text": "A White-Cell-only archive holding everything needed to re-run a game: scenario, settings, assumptions, bundled snapshot fingerprint and expected final-state fingerprint." },
+        { "term": "Step", "text": "One advance of the playthrough (30 seconds, 5 minutes, 30 minutes, or Auto-adaptive sub-steps of simulated time). Also called a tick." },
         { "term": "White, Blue, Red and Green cells", "text": "White Cell is control and sees ground truth. Blue commands Side A and Red commands Side B, each through its own sensors only. Green observes and cannot give orders." },
         { "term": "Fog of war", "text": "A faction commander is sent only what that side's sensors detect. The opposing side's true strength, doctrine and losses are withheld by the server, not merely hidden on screen." },
         { "term": "Track and CEP", "text": "A track is a detected enemy contact. CEP is the radius, in metres, within which the contact is assessed to lie." },
@@ -251,7 +251,7 @@
         { "term": "Robust decision making", "text": "Choosing the option that holds up acceptably across several possible futures, in place of the option that is best in only one. Abbreviated RDM." },
         { "term": "Doctrine, phase and task", "text": "The doctrine planner assigns each side an operating doctrine and phase of operation, and each formation a tactical task such as SEAD strike or chokepoint defense." },
         { "term": "Inject", "text": "A change White Cell introduces during a game, such as a munitions embargo or a readiness shock, recorded with its reason." },
-        { "term": "Bundled, local and analyst data", "text": "Bundled data ships with the tool and is free to share. Local data is a licensed dataset you add yourself and that never leaves your machine. Analyst data is a number you enter with its own citation and range." },
+        { "term": "Bundled, local and analyst data", "text": "Model prior data (rank 0, Low confidence) marks built-in tool assumptions. Bundled data (rank 1) ships with the tool and is free to share. Analyst data (rank 2) is a number you enter with its own citation and range. Local data (ranks 3 and 4) is a licensed dataset you add locally that never leaves your machine." },
         { "term": "After-action report", "text": "The written record of a run: scenario, assumptions, results and the ledger of every change made during play." }
       ]
     }

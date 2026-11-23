@@ -1,6 +1,6 @@
 {
-  "manifest_version": "2.1.0",
-  "generated_at": "2026-11-21T16:35:00Z",
+  "manifest_version": "2.1.1",
+  "generated_at": "2026-11-22T21:20:00Z",
   "selection_rule": "TierPrecedenceMostRecent",
   "datasets": [
     {
@@ -12,7 +12,7 @@
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
       "attribution_notice": "US Government public domain work (17 U.S.C. 105); CIA Agency seal excluded (50 U.S.C. 403m)."
     },
     {
@@ -24,7 +24,7 @@
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
       "attribution_notice": "World Bank WDI SP.POP.TOTL and NY.GDP.MKTP.CD licensed under CC BY 4.0 (excludes SIPRI/IISS MS.MIL.* series per D-023)."
     },
     {
@@ -36,7 +36,7 @@
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
       "attribution_notice": "Natural Earth public domain geographic reference."
     },
     {
@@ -48,7 +48,7 @@
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
       "attribution_notice": "Official NATO public-release allied defense expenditure and force structure statistics."
     },
     {
@@ -60,20 +60,20 @@
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
       "attribution_notice": "Read-only strategic deterrence context per D-019, a model assumption of this tool; zero WMD systems playable."
     },
     {
       "dataset_id": "SRC-POLEMOS-MODEL-PRIOR",
-      "source_name": "Project Polemos Explicit Model Priors (Existential Thresholds & Exploratory Weapon Pk Assumptions)",
+      "source_name": "Project Polemos Explicit Model Priors (Existential Thresholds, Formula Scaling & Weapon Pk Assumptions)",
       "source_version": "2026.11-prior",
       "source_uri": "https://polemos.local/methodology/model-priors",
       "license_tier": "CC0",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "0f7f06ec5838e6d0364da21dd5183b3d51807c036ef42b3a1223b475b184abd2",
-      "attribution_notice": "Explicit Polemos model assumptions (tier MODEL_PRIOR, precedence rank 0). Not external empirical observations; superseded automatically by any Bundled, Analyst-Authored, or Imported observation."
+      "sha256_hex": "5942034d33cb462ecdf7eec128a1f8fbc3e24a7758b15d396c822407b6c989ea",
+      "attribution_notice": "Explicit Polemos model assumptions (tier MODEL_PRIOR, Low confidence, precedence rank 0 under TierPrecedenceMostRecent; envelope-merged under EnvelopeSpanningAllSources). Not external empirical observations."
     },
     {
       "dataset_id": "SRC-USGOV-CRS-DOD",

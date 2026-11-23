@@ -462,6 +462,11 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .wg-tbl th[scope="row"] { background: none; color: #e6eff8; }
 .wg-tbl th.wg-a { color: #7dd3fc; }
 .wg-tbl th.wg-b { color: #fca5a5; }
+.wg-env-svg { width: 100%; max-height: 170px; }
+.wg-env-svg line { stroke: #2b3a4a; stroke-width: 0.7; }
+.wg-env-svg text { font-size: 9px; fill: #9fb2c7; }
+.wg-env-svg polygon { fill-opacity: 0.18; }
+.wg-env-svg polyline { fill: none; stroke-width: 2; }
 
 /* A printed or saved commander's summary: the results only, black on white. */
 @media print {

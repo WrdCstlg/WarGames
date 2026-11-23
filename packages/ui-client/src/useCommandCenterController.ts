@@ -103,16 +103,13 @@ export function useCommandCenterController(role: SessionRoleName) {
   }, [gw, role, asOfYear, weights]);
 
   const runIdRef = useRef<string | null>(null); runIdRef.current = run?.run_id ?? null;
+  const prevRoleRef = useRef(role);
   useEffect(() => { void fetchGeoPolygons().then(setLandPolys); }, []);
   useEffect(() => {
+    if (prevRoleRef.current !== role) { prevRoleRef.current = role; setCop(null); setPinnedRun(null); setRun(null); setCoaDiff(null); setRepVerify(null); setLedger([]); }
     void refreshCatalog();
     if (hasLaunchedInSession) void refreshCop(false);
-    // OBS-17-6 (SL-13): scrub cached White-Cell run state and refetch role-filtered run on role change.
-    const activeId = runIdRef.current;
-    if (activeId) {
-      setRun(null); setCoaDiff(null);
-      void fetchRunById(gw, role, activeId).then(setRun).catch(() => {});
-    }
+    if (runIdRef.current) void fetchRunById(gw, role, runIdRef.current).then(setRun).catch(() => {});
   }, [refreshCatalog, refreshCop, hasLaunchedInSession, gw, role]);
   useEffect(() => (hasLaunchedInSession && cop ? openPlwsWireProbe(gw, cop.run_id, role, setPlws) : undefined), [hasLaunchedInSession, gw, cop?.run_id, cop?.tick_index, role]);
 

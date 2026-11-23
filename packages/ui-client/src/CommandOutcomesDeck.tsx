@@ -163,10 +163,14 @@ export function CommandOutcomesDeck(p: CommandOutcomesDeckProps): React.JSX.Elem
           <button type="button" className="wg-btn-xs" disabled={p.busy || p.rosterIncomplete} onClick={p.onValidate}>Check force accounting</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportAar}>After-action report</button>
           <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportSweepCsv}>Results data (CSV)</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportRepPkg}>Replication package</button>
-          <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onVerifyReplay}>
-            {p.repVerify ? (p.repVerify.bit_identical ? "Reproduced exactly" : "Did not reproduce") : "Verify reproducibility"}
-          </button>
+          {white && (
+            <>
+              <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onExportRepPkg}>Replication package</button>
+              <button type="button" className="wg-btn-xs" disabled={!p.run} onClick={p.onVerifyReplay}>
+                {p.repVerify ? (p.repVerify.bit_identical ? "Reproduced exactly" : "Did not reproduce") : "Verify reproducibility"}
+              </button>
+            </>
+          )}
         </div>
       </section>
     </aside>

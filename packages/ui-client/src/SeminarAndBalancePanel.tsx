@@ -53,6 +53,18 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
 
   const rowsShown = p.balanceRows.filter((r) => p.selectedIso3Set.size === 0 || p.selectedIso3Set.has(r.iso3)).slice(0, 14);
   const prof = p.detail?.profile ?? null;
+  const white = p.role === "WhiteCellAdjudicator";
+  const showVal = (v: SourcedValueDto | undefined) =>
+    v !== undefined && (tierFilter === "ALL" || (v.tier === "MODEL_PRIOR") === (tierFilter === "PRIOR"));
+  const osintFields: ReadonlyArray<readonly [string, string, SourcedValueDto | undefined, string?]> = prof ? [
+    ["Population:", `${prof.iso3} Population`, prof.national_resources.population, "persons"],
+    ["GDP (USD):", `${prof.iso3} GDP`, prof.national_resources.gdp_usd, "USD"],
+    ["Active personnel:", `${prof.iso3} Active Personnel`, prof.military_capability.active_personnel, "troops"],
+    ["Defence spending (% of GDP):", `${prof.iso3} MilEx % GDP`, prof.military_capability.military_expenditure_pct_gdp, "%"],
+    ["Mobilisation capacity:", `${prof.iso3} Mobilisation`, prof.national_performance.mobilization_capacity],
+    ["Command and control readiness:", `${prof.iso3} C2 Readiness`, prof.national_performance.c2_readiness_index],
+    ["Existential threshold:", `${prof.iso3} Existential Threshold`, prof.deterrence_posture.existential_threat_threshold, "loss ratio"],
+  ] : [];
   const srcBtn = (label: string, v: SourcedValueDto | undefined, unitHint?: string) =>
     v ? (
       <button
@@ -140,18 +152,9 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
                     ))}
                   </div>
                 </div>
-                {tierFilter !== "PRIOR" && (
-                  <>
-                    <div className="wg-kv"><span>Population:</span> {srcBtn(`${prof.iso3} Population`, prof.national_resources.population, "persons")}</div>
-                    <div className="wg-kv"><span>GDP (USD):</span> {srcBtn(`${prof.iso3} GDP`, prof.national_resources.gdp_usd, "USD")}</div>
-                    <div className="wg-kv"><span>Active personnel:</span> {srcBtn(`${prof.iso3} Active Personnel`, prof.military_capability.active_personnel, "troops")}</div>
-                    <div className="wg-kv"><span>Defence spending (% of GDP):</span> {srcBtn(`${prof.iso3} MilEx % GDP`, prof.military_capability.military_expenditure_pct_gdp, "%")}</div>
-                    <div className="wg-kv"><span>Command and control readiness:</span> {srcBtn(`${prof.iso3} C2 Readiness`, prof.national_performance.c2_readiness_index)}</div>
-                  </>
-                )}
-                {tierFilter !== "EMPIRICAL" && (
-                  <div className="wg-kv"><span>Existential threshold:</span> {srcBtn(`${prof.iso3} Existential Threshold`, prof.deterrence_posture.existential_threat_threshold, "loss ratio")}</div>
-                )}
+                {osintFields.filter(([, , v]) => showVal(v)).map(([lbl, key, v, u]) => (
+                  <div key={key} className="wg-kv"><span>{lbl}</span> {srcBtn(key, v, u)}</div>
+                ))}
               </div>
 
               <table className="wg-tbl">
@@ -215,9 +218,9 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
             <button type="button" className="wg-btn" onClick={p.onExportCsv}>Force balance table (CSV)</button>
             <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportAar}>After-action report</button>
             {p.onExportSweepCsv && <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportSweepCsv}>Results data (CSV)</button>}
-            {p.onExportRepPkg && <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportRepPkg}>Replication package</button>}
-            {p.onVerifyReplay && (
-              <button type="button" className="wg-btn wg-btn-pri" disabled={!p.run || p.role === "GreenNeutral"} onClick={p.onVerifyReplay}>
+            {white && p.onExportRepPkg && <button type="button" className="wg-btn" disabled={!p.run} onClick={p.onExportRepPkg}>Replication package</button>}
+            {white && p.onVerifyReplay && (
+              <button type="button" className="wg-btn wg-btn-pri" disabled={!p.run} onClick={p.onVerifyReplay}>
                 Verify reproducibility
               </button>
             )}

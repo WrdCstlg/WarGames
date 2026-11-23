@@ -22,6 +22,8 @@ const briefUrl = loadUiModule("staffBriefModel.ts");
 const briefMod = await import(briefUrl);
 const analyticsMod = await import(loadUiModule("campaignAnalyticsTypes.ts"));
 const resultsMod = await import(loadUiModule("campaignResultsModel.ts", { "./staffBriefModel.js": briefUrl }));
+const mapMod = await import(loadUiModule("mapCatalog.ts"));
+const branchMod = await import(loadUiModule("forceBranchCatalog.ts"));
 
 let passed = 0;
 function check(name, fn) {
@@ -113,20 +115,38 @@ check("Given operational MC country_loss_quantiles, When building results summar
 
 check("Given bundled Tier B manifest & countries, When checked for MODEL_PRIOR provenance, Then all 342 thresholds are MODEL_PRIOR with zero RR-2341-A/RR-3144 leaks", () => {
   const manifest = JSON.parse(readFileSync(resolve(repoRoot, "data/bundled/manifest.json"), "utf8"));
-  assert.ok(manifest.manifest_version >= "2.1.0", `expected manifest_version >= 2.1.0, got ${manifest.manifest_version}`);
+  assert.ok(manifest.manifest_version >= "2.1.1", `expected manifest_version >= 2.1.1, got ${manifest.manifest_version}`);
   const priorSrc = manifest.datasets.find((s) => s.dataset_id === "SRC-POLEMOS-MODEL-PRIOR");
   assert.ok(priorSrc, "SRC-POLEMOS-MODEL-PRIOR must be registered in manifest.json");
   assert.equal(priorSrc.license_tier, "CC0");
   assert.equal(priorSrc.commercial_build_allowed, false);
+  assert.ok(priorSrc.attribution_notice.includes("EnvelopeSpanningAllSources"), "prior notice must agree with envelope rule");
 
   const countries = JSON.parse(readFileSync(resolve(repoRoot, "data/bundled/countries_tier_b.json"), "utf8"));
   assert.equal(countries.length, 342);
   for (const row of countries) {
     const dp = row.deterrence_posture;
     assert.equal(dp.existential_threat_threshold.tier, "MODEL_PRIOR", `${row.iso3} (${row.as_of_year}) must use MODEL_PRIOR`);
+    assert.equal(dp.existential_threat_threshold.confidence, "Low", `${row.iso3} (${row.as_of_year}) MODEL_PRIOR threshold must be Low confidence`);
     assert.equal(dp.existential_threat_threshold.source_id, "SRC-POLEMOS-MODEL-PRIOR");
     assert.ok(!dp.doctrine_note.includes("RR-2341-A"), `${row.iso3} doctrine_note must not cite unchecked RR-2341-A`);
     assert.ok(!dp.doctrine_note.includes("RR-3144"), `${row.iso3} doctrine_note must not cite RR-3144`);
+  }
+  const gtm = countries.find((c) => c.iso3 === "GTM" && c.as_of_year === 2025);
+  assert.equal(gtm.national_performance.c2_readiness_index.tier, "MODEL_PRIOR", "formula-derived C2 readiness must be MODEL_PRIOR");
+  assert.equal(gtm.national_performance.mobilization_capacity.tier, "MODEL_PRIOR", "formula-derived mobilization must be MODEL_PRIOR");
+  assert.equal(gtm.military_capability.reserve_personnel.tier, "MODEL_PRIOR", "formula-derived reserves must be MODEL_PRIOR");
+});
+
+check("Given mapCatalog and forceBranchCatalog, When checked for OBS-20-16 credits and Conventional labels, Then full attributions are preserved", () => {
+  const allAttr = mapMod.BASEMAP_CATALOG.map((b) => b.attribution).join(" | ");
+  for (const credit of ["Garmin", "Earthstar Geographics", "Copernicus", "CC-BY-SA", "NatGeo", "OpenStreetMap contributors"]) {
+    assert.ok(allAttr.includes(credit), `mapCatalog attribution missing ${credit}`);
+  }
+  const allClasses = branchMod.SERVICE_BRANCH_CATALOG.flatMap((b) => b.classes);
+  for (const cid of ["StrikeBomberConventional", "AircraftCarrier", "AttackSubmarineNuclearPowered", "ConventionalTheaterMissileEw"]) {
+    const row = allClasses.find((c) => c.id === cid);
+    assert.ok(row && row.label.includes("Conventional"), `${cid} label must retain Conventional: got ${row?.label}`);
   }
 });
 

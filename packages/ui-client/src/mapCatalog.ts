@@ -8,21 +8,22 @@ export interface BasemapDescriptor {
   readonly tileClass: string; readonly defaultLabelsOn: boolean; readonly attribution: string;
 }
 
-const ARCGIS = "https://services.arcgisonline.com/ArcGIS/rest/services";
+export const ARCGIS = "https://services.arcgisonline.com/ArcGIS/rest/services";
 const SRV = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const EHG = "Esri, HERE, Garmin, OpenStreetMap";
 const RAW_BM: readonly (readonly [BasemapStyle, string, BasemapFamily, number, string, string, boolean, string])[] = [
-  ["VECTOR", "Offline Atlas", "OFFLINE", 16, "#06111c", "wg-tile", false, "Natural Earth 1:110m CC0"],
-  ["DARK", "Dark Gray", "C4ISR", 16, "#0a1118", "wg-tile", true, "Esri, HERE, OSM"],
-  ["DARK_CLEAN", "Dark Clean", "C4ISR", 16, "#091017", "wg-tile", false, "Esri, HERE, OSM"],
-  ["ESRI_SAT", "Satellite", "IMAGERY", 17, "#050d16", "wg-tile wg-tile-sat", true, "Esri, Maxar"],
-  ["EOX_S2", "Sentinel-2", "IMAGERY", 14, "#050d16", "wg-tile wg-tile-sat", true, "EOX Sentinel CC-BY 4.0"],
-  ["OPENTOPO", "Mil Topo", "TOPO", 16, "#0a141e", "wg-tile wg-tile-topo-tac", false, "OpenTopoMap / SRTM"],
-  ["ESRI_TOPO", "Shaded Topo", "TOPO", 17, "#0d1721", "wg-tile wg-tile-day", false, "Esri, USGS, NOAA"],
-  ["USGS_TOPO", "USGS Topo", "TOPO", 16, "#0d1721", "wg-tile wg-tile-day", false, "USGS National Map"],
-  ["ESRI_OCEAN", "Bathymetry", "NAVAL", 13, "#071829", "wg-tile wg-tile-ocean", true, "Esri, GEBCO, NOAA"],
-  ["ESRI_STREET", "Ops Street", "DAYLIGHT", 17, "#0e1b26", "wg-tile wg-tile-day", false, "Esri, HERE, USGS"],
-  ["ESRI_LIGHT", "Light Gray", "DAYLIGHT", 16, "#13202d", "wg-tile wg-tile-day", true, "Esri, HERE, OSM"],
-  ["OSM", "OSM Infra", "DAYLIGHT", 18, "#0b1520", "wg-tile wg-tile-day", false, "OpenStreetMap ODbL"],
+  ["VECTOR", "Offline Atlas", "OFFLINE", 16, "#06111c", "wg-tile", false, "Natural Earth 1:110m (Public Domain CC0)"],
+  ["DARK", "Dark Gray", "C4ISR", 16, "#0a1118", "wg-tile", true, EHG],
+  ["DARK_CLEAN", "Dark Clean", "C4ISR", 16, "#091017", "wg-tile", false, EHG],
+  ["ESRI_SAT", "Satellite", "IMAGERY", 17, "#050d16", "wg-tile wg-tile-sat", true, "Esri, Maxar, Earthstar Geographics"],
+  ["EOX_S2", "Sentinel-2", "IMAGERY", 14, "#050d16", "wg-tile wg-tile-sat", true, "EOX / Copernicus Sentinel CC-BY 4.0"],
+  ["OPENTOPO", "Mil Topo", "TOPO", 16, "#0a141e", "wg-tile wg-tile-topo-tac", false, "OpenTopoMap (CC-BY-SA) / SRTM"],
+  ["ESRI_TOPO", "Shaded Topo", "TOPO", 17, "#0d1721", "wg-tile wg-tile-day", false, "Esri, USGS, NOAA, Garmin"],
+  ["USGS_TOPO", "USGS Topo", "TOPO", 16, "#0d1721", "wg-tile wg-tile-day", false, "USGS The National Map (Public Domain)"],
+  ["ESRI_OCEAN", "Bathymetry", "NAVAL", 13, "#071829", "wg-tile wg-tile-ocean", true, "Esri, GEBCO, NOAA, NatGeo"],
+  ["ESRI_STREET", "Ops Street", "DAYLIGHT", 17, "#0e1b26", "wg-tile wg-tile-day", false, "Esri, HERE, Garmin, USGS"],
+  ["ESRI_LIGHT", "Light Gray", "DAYLIGHT", 16, "#13202d", "wg-tile wg-tile-day", true, EHG],
+  ["OSM", "OSM Infra", "DAYLIGHT", 18, "#0b1520", "wg-tile wg-tile-day", false, "OpenStreetMap contributors (ODbL)"],
 ];
 
 export const BASEMAP_CATALOG: readonly BasemapDescriptor[] = RAW_BM.map(

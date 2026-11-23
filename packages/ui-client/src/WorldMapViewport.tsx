@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MapHudControls } from "./MapHudControls.js";
 import { MapStrategicOverlays } from "./MapStrategicOverlays.js";
 import {
-  DEFAULT_MAP_OVERLAYS, buildBasemapTileUrl, buildLabelOverlayUrl, computeTileGrid, getBasemapMeta,
+  ARCGIS, DEFAULT_MAP_OVERLAYS, buildBasemapTileUrl, buildLabelOverlayUrl, computeTileGrid, getBasemapMeta,
   type MapCoalitionContext, type MapOverlayToggles, type TileSpec,
 } from "./mapCatalog.js";
 import {
@@ -103,7 +103,7 @@ export function WorldMapViewport(p: WorldMapProps): React.JSX.Element {
   const unitClusters = clusterUnits(units, proj, zoom);
 
   const baseTiles = p.basemap === "VECTOR" ? [] : computeTileGrid(cx, cy, sz.w, sz.h, zoom, meta.maxNativeZoom, p.basemap, (tz, wx, ty) => buildBasemapTileUrl(p.basemap, tz, wx, ty));
-  const hillTiles = overlays.hillshade && p.basemap !== "VECTOR" ? computeTileGrid(cx, cy, sz.w, sz.h, zoom, 13, "HILL", (tz, wx, ty) => `https://services.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/${tz}/${ty}/${wx}`) : [];
+  const hillTiles = overlays.hillshade && p.basemap !== "VECTOR" ? computeTileGrid(cx, cy, sz.w, sz.h, zoom, 13, "HILL", (tz, wx, ty) => `${ARCGIS}/Elevation/World_Hillshade/MapServer/tile/${tz}/${ty}/${wx}`) : [];
   const seamarkTiles = overlays.nauticalSeamarks && zoom >= 4 ? computeTileGrid(cx, cy, sz.w, sz.h, zoom, 16, "SEA", (tz, wx, ty) => `https://tiles.openseamap.org/seamark/${tz}/${wx}/${ty}.png`) : [];
   const labelTiles = overlays.hybridLabels ? computeTileGrid(cx, cy, sz.w, sz.h, zoom, 16, "LBL", (tz, wx, ty) => buildLabelOverlayUrl(p.basemap, tz, wx, ty)) : [];
   const tl = unproj(0, 0), br = unproj(sz.w, sz.h);

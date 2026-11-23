@@ -99,6 +99,11 @@ fn bundled_snapshot_tags_all_existential_thresholds_as_model_prior_and_cleans_un
                 "{iso3} ({year}) threshold must be MODEL_PRIOR"
             );
             assert_eq!(
+                thr.confidence,
+                SourceConfidence::Low,
+                "{iso3} ({year}) MODEL_PRIOR threshold must carry Low confidence (OBS-20-15)"
+            );
+            assert_eq!(
                 thr.source_id, "SRC-POLEMOS-MODEL-PRIOR",
                 "{iso3} ({year}) threshold source_id must be SRC-POLEMOS-MODEL-PRIOR"
             );

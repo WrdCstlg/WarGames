@@ -473,3 +473,12 @@
 {"ts":"2026-11-23T02:16:53.002Z","task_id":"RM-T03","cmd":"cargo test -p sim-analytics --test phase21_campaign_consistency --test phase9_cinc_deterrence_rdm_export","duration_ms":7164,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
 {"ts":"2026-11-23T02:16:55.985Z","task_id":"RM-T03","cmd":"cargo clippy -p sim-analytics --all-targets -- -D warnings","duration_ms":2874,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
 {"ts":"2026-11-23T02:16:56.233Z","task_id":"RM-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":147,"exit_code":0,"dirty_file_count":7,"head_sha":"106ebe1"}
+{"ts":"2026-11-23T02:22:35.688Z","task_id":"RM-T04","cmd":"pnpm lint:boundaries","duration_ms":3213,"exit_code":0,"dirty_file_count":19,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:38.226Z","task_id":"RM-T04","cmd":"pnpm -r typecheck","duration_ms":2428,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:41.863Z","task_id":"RM-T04","cmd":"pnpm -r build","duration_ms":3531,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:42.247Z","task_id":"RM-T04","cmd":"node tools/test-staff-brief.mjs","duration_ms":272,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:42.646Z","task_id":"RM-T04","cmd":"node tools/test-research-workflow.mjs","duration_ms":298,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:42.877Z","task_id":"RM-T04","cmd":"node tools/check-license-leaks.mjs","duration_ms":128,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:22:51.656Z","task_id":"RM-T04","cmd":"cargo test -p data-ingest --test phase20_model_prior_provenance","duration_ms":8670,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:23:00.802Z","task_id":"RM-T04","cmd":"cargo test -p cloud-gateway --test phase18_citation_integrity","duration_ms":9042,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}
+{"ts":"2026-11-23T02:23:01.044Z","task_id":"RM-T04","cmd":"node tools/check-ratchets.mjs","duration_ms":142,"exit_code":0,"dirty_file_count":20,"head_sha":"91f474a"}

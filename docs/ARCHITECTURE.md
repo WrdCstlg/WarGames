@@ -21,9 +21,12 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `OrderAndConservationValidators`: `crates/sim-invariants/src/lib.rs`
 - `NoWmdInvariantGate`: `crates/sim-invariants/src/wmd_gate.rs`
 - `CoalitionAndForcePackageGate`: `crates/sim-invariants/src/force_package_gate.rs`
+- `SealedUnitSpawnGate`: `crates/sim-invariants/src/spawn_gate.rs`
 - `DeterministicWorldEcs`: `crates/sim-core/src/lib.rs`
 - `WaypointKinematics`: `crates/sim-core/src/kinematics.rs`
 - `CombatSolvers`: `crates/sim-core/src/combat.rs`
+- `CombinedArmsAndSalvoAdjudicator`: `crates/sim-core/src/salvo_adjudicator.rs`
+- `SustainmentAndRangeEnvelope`: `crates/sim-core/src/sustainment.rs`
 - `ScaleTransitionEngine`: `crates/sim-core/src/scale.rs`
 - `OperationalAndTelemetryStores`: `crates/data-ingest/src/lib.rs`
 - `FrozenForceSnapshotStore`: `crates/data-ingest/src/snapshot.rs`
@@ -31,12 +34,20 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `HtnDoctrinePlanner`: `crates/sim-ai-c2/src/planner.rs`
 - `AfterActionAnalyticsEngine`: `crates/sim-analytics/src/analytics.rs`
 - `CincAndExistentialDeterrenceEngine`: `crates/sim-analytics/src/deterrence_and_rdm.rs`
+- `OperationalCampaignTrajectory`: `crates/sim-analytics/src/campaign_trajectory.rs`
+- `OperationalCampaignMonteCarlo`: `crates/sim-analytics/src/operational_campaign_mc.rs`
+- `RdmAndTornadoSensitivity`: `crates/sim-analytics/src/rdm_sensitivity.rs`
+- `ResearchTableAndParquetExports`: `crates/sim-analytics/src/research_export.rs`
+- `HeadlessBatchSweepCli`: `crates/sim-analytics/src/bin/polemos_sweep.rs`
 - `CloudGatewayService`: `services/cloud-gateway/src/lib.rs`
 - `GatewayRestApiRouter`: `services/cloud-gateway/src/api.rs`
+- `StrictSl13FowGuard`: `services/cloud-gateway/src/fow_guard.rs`
 - `WargameCampaignApi`: `services/cloud-gateway/src/wargame_api.rs`
 - `WargameSimulationEngine`: `services/cloud-gateway/src/wargame_engine.rs`
 - `CoalitionGatewayApi`: `services/cloud-gateway/src/coalition_api.rs`
 - `CoalitionCampaignEngine`: `services/cloud-gateway/src/coalition_engine.rs`
+- `RunFowAndCoaCompare`: `services/cloud-gateway/src/run_fow_and_compare.rs`
+- `ResearchExportApi`: `services/cloud-gateway/src/export_api.rs`
 - `ReplicationPackageApi`: `services/cloud-gateway/src/replication_api.rs`
 - `TheaterSeedBuilder`: `services/cloud-gateway/src/theater_seed.rs`
 - `GlobalTheatersCatalog`: `services/cloud-gateway/src/global_theaters_data.rs`
@@ -51,6 +62,8 @@ Every class box below maps 1:1 to a `Test-Path`-verified workspace path:
 - `CountryCombobox`: `packages/ui-client/src/CountryCombobox.tsx`
 - `RosterReducer`: `packages/ui-client/src/rosterReducer.ts`
 - `CampaignResultsBoard`: `packages/ui-client/src/CampaignResultsBoard.tsx`
+- `CampaignEnvelopeAndCoaPanel`: `packages/ui-client/src/CampaignEnvelopeAndCoaPanel.tsx`
+- `CampaignAnalyticsTypes`: `packages/ui-client/src/campaignAnalyticsTypes.ts`
 - `CampaignResultsModel`: `packages/ui-client/src/campaignResultsModel.ts`
 - `StaffBriefModel`: `packages/ui-client/src/staffBriefModel.ts`
 - `ResultsCsvExport`: `packages/ui-client/src/resultsCsv.ts`
@@ -360,12 +373,12 @@ sequenceDiagram
     end
     deactivate CoalApi
 
-    LabUI->>+ReplApi: GET /api/v1/runs/:run_id/replication-package?role=BlueCommand
-    ReplApi-->>-LabUI: HTTP 200 OK (ReplicationPackageDto: SHA-256 receipts only, zero Tier L rows per GWS-2)
+    LabUI->>+ReplApi: GET /api/v1/runs/:run_id/replication-package?role=WhiteCellAdjudicator
+    ReplApi-->>-LabUI: HTTP 200 OK (White-Cell only per SL-13 / D-045; SHA-256 receipts only, zero Tier L rows per GWS-2)
 
-    LabUI->>+ReplApi: POST /api/v1/runs/replicate?role=BlueCommand (ReplicationPackageDto)
-    ReplApi->>WorldEcs: Replay scenario + master_seed on clean peer state
-    ReplApi-->>-LabUI: HTTP 200 OK (bit_identical = true, reproduced_sha == expected_sha)
+    LabUI->>+ReplApi: POST /api/v1/runs/replicate?role=WhiteCellAdjudicator (ReplicationPackageDto)
+    ReplApi->>WorldEcs: Replay scenario + master_seed on clean peer state + verify bundled_snapshot_sha256_hex
+    ReplApi-->>-LabUI: HTTP 200 OK (bit_identical = true, snapshot_sha256_matched = true)
 ```
 
 ## 5. Six-Persona Structural Safeguards (`D-022`)

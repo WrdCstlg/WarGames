@@ -40,19 +40,19 @@ export function CampaignEnvelopeAndCoaPanel(p: CampaignEnvelopeAndCoaPanelProps)
               </span>
             )}
           </div>
-          <svg viewBox="0 0 500 154" style={{ width: "100%", maxHeight: 170 }} role="img" aria-label="P10 to P90 cumulative loss trajectory over time for Side A and Side B">
+          <svg viewBox="0 0 500 154" className="wg-env-svg" role="img" aria-label="P10 to P90 cumulative loss trajectory over time for Side A and Side B">
             {[0, 0.25, 0.5, 0.75, 1].map((g) => (
               <g key={g}>
-                <line x1={36} x2={476} y1={yAt(g)} y2={yAt(g)} stroke="#2b3a4a" strokeWidth={0.7} />
-                <text x={32} y={yAt(g) + 3} textAnchor="end" fontSize={9} fill="#9fb2c7">{Math.round(g * 100)}%</text>
+                <line x1={36} x2={476} y1={yAt(g)} y2={yAt(g)} />
+                <text x={32} y={yAt(g) + 3} textAnchor="end">{Math.round(g * 100)}%</text>
               </g>
             ))}
-            <polygon points={band((x) => x.side_a_loss_p10_p50_p90[0], (x) => x.side_a_loss_p10_p50_p90[2])} fill="#38bdf8" fillOpacity={0.18} />
-            <polygon points={band((x) => x.side_b_loss_p10_p50_p90[0], (x) => x.side_b_loss_p10_p50_p90[2])} fill="#f87171" fillOpacity={0.18} />
-            <polyline fill="none" stroke="#38bdf8" strokeWidth={2} points={poly((x) => x.side_a_loss_p10_p50_p90[1])} />
-            <polyline fill="none" stroke="#f87171" strokeWidth={2} strokeDasharray="5 3" points={poly((x) => x.side_b_loss_p10_p50_p90[1])} />
+            <polygon points={band((x) => x.side_a_loss_p10_p50_p90[0], (x) => x.side_a_loss_p10_p50_p90[2])} fill="#38bdf8" />
+            <polygon points={band((x) => x.side_b_loss_p10_p50_p90[0], (x) => x.side_b_loss_p10_p50_p90[2])} fill="#f87171" />
+            <polyline stroke="#38bdf8" points={poly((x) => x.side_a_loss_p10_p50_p90[1])} />
+            <polyline stroke="#f87171" strokeDasharray="5 3" points={poly((x) => x.side_b_loss_p10_p50_p90[1])} />
             {pts.map((pt) => (
-              <text key={pt.elapsed_hours} x={xAt(pt.elapsed_hours)} y={146} textAnchor="middle" fontSize={9} fill="#9fb2c7">{fmtHr(pt.elapsed_hours)}</text>
+              <text key={pt.elapsed_hours} x={xAt(pt.elapsed_hours)} y={146} textAnchor="middle">{fmtHr(pt.elapsed_hours)}</text>
             ))}
           </svg>
           <details className="wg-details">
