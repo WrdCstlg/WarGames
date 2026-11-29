@@ -164,9 +164,21 @@ jobs:
         run: |
           $proc = Start-Process -FilePath "target\debug\cloud-gateway.exe" -PassThru -WindowStyle Hidden
           try {
-            Start-Sleep -Seconds 1
-            $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/healthz" -Method Get -TimeoutSec 5
-            if ($health.status -ne "ok") { throw "Unexpected /healthz response" }
+            $health = $null
+            for ($attempt = 1; $attempt -le 30; $attempt++) {
+              if ($proc.HasExited) {
+                throw "cloud-gateway.exe exited prematurely with code $($proc.ExitCode)"
+              }
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/healthz" -Method Get -TimeoutSec 2
+                if ($health.status -eq "ok") { break }
+              } catch {
+                Start-Sleep -Milliseconds 500
+              }
+            }
+            if (-not $health -or $health.status -ne "ok") {
+              throw "Timed out waiting for http://127.0.0.1:8080/healthz readiness"
+            }
 
             foreach ($badUri in @("ws://127.0.0.1:8080/ws/sim/ci-smoke", "ws://127.0.0.1:8080/ws/sim/ci-smoke?role=AdminRoot")) {
               $badWs = New-Object System.Net.WebSockets.ClientWebSocket

@@ -402,3 +402,17 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 ### 3. Open items
 - Push of commits `3e9777b`..`HEAD` to Private Personal GitHub repository `https://github.com/WrdCstlg/WarGames.git` awaits explicit owner affirmative reply to the fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
 - Remaining non-blocking observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11` (browser/DOM tooling), `OBS-18-3` (floor bump after clean remote CI run on `origin`), `OBS-18-5` (outside this repository), and `OBS-18-7` (analyst user-input fixtures). `OBS-20-6` is governed as honest-seminar role selection per `D-045` (`A1`).
+
+## Checkpoint: 2026-11-28T21:40:00-05:00 (Phase 22 Remote CI Supply-Chain Patch, Gateway Readiness Poll & Test-Floor Ratchet -- `D-046`, `CI-T01`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Verified SHA-256 backups of `AGENTS.md` (`00A1EB44...`), `memory/DECISION_LOG.md` (`651EB802...`), `memory/PROGRESS_LOG.md` (`66F91605...`), `docs/VALIDATION_LEDGER.md` (`57C6BBE5...`), `.polemos-ops/state.json` (`FBA55F74...`), `.github/workflows/ci.yml` (`435A2E37...`), and `.quality/thresholds.json` (`C9EAAEED...`) at `C:\Users\SenanSumrein\.claude\backups\WarGames-*.2026-11-28T21-35-30.bak` prior to edits.
+- Appended owner-approved `D-046 / ADR-0046` to `memory/DECISION_LOG.md`.
+
+### 2. Remote Push of Phase 21 (`1f8a6b6`) & Phase 22 Deliverables (`CI-T01`)
+- **Remote CI telemetry from `1f8a6b6` (run `45100987891`, 2026-11-23):** `5f391aa..1f8a6b6` pushed cleanly to Private Personal `WrdCstlg/WarGames`. On GitHub Actions, `gitleaks`, hygiene, `flatc` zero-drift, `cargo fmt`, `cargo clippy`, `wasm32`, `cargo test --workspace` (`114` tests), and `cargo build --workspace` all passed; `osv-scanner` flagged newly published `RUSTSEC-2026-0592` (`url 2.5.8 -> 2.5.9`), and the Windows smoke step hit `ECONNREFUSED` after `Start-Sleep -Seconds 1` while debug `cloud-gateway.exe` was still loading the 342-profile snapshot.
+- **`CI-T01` (`BC`, `D-046`, closes `OBS-18-3`):** Upgraded `url` `2.5.8 -> 2.5.9` (`form_urlencoded` `1.2.2 -> 1.2.3`) in `Cargo.lock`; replaced fixed `Start-Sleep -Seconds 1` in `.github/workflows/ci.yml` with a 30-attempt x `500 ms` `/healthz` readiness poll; tightened `workspace_test_pass_floor` (`76 -> 114`) and `per_file_baselines` (`sim-core/src/lib.rs` `1156 -> 1077`, `sim-invariants/src/lib.rs` `527 -> 524`) in `.quality/thresholds.json`; expanded `tools/test-research-workflow.mjs` with `R-MUTATION-PROOF`; and verified all `P-9` gates plus a live local real-socket `/healthz` + WebSocket `PLWS` smoke run.
+
+### 3. Open items
+- Push of `CI-T01` to Private Personal `WrdCstlg/WarGames` awaits explicit owner affirmative reply to the fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
+- Remaining non-blocking observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11` (browser/DOM tooling), `OBS-18-5` (outside this repository), and `OBS-18-7` (analyst user-input fixtures).

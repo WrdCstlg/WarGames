@@ -641,3 +641,19 @@ Partly tested: naval air defence against aircraft (pure function only); the `+48
 | `CP-21-5` | `RM-T05` | `EmbarkStudios/cargo-deny-action@v2` runs in `hygiene-and-frontend` (`ubuntu-latest`) and not on `windows-latest`; `RUSTSEC-2026-0543` carries `2027-06-01` review deadline in `.osv-scanner.toml` and `deny.toml` (`OBS-20-17`) | `node tools/test-research-workflow.mjs` | `[RESEARCH-WORKFLOW PASS] 6 checks passed`, exit `0` |
 | `CP-21-6` | `RM-T04` / `RM-T06` | Browser DOM rendering of role-switch immediate state scrub and hidden replication button | `UNVERIFIED (no tooling)` for live browser DOM (`OBS-17-11`); verified at source/typecheck/build level in `useCommandCenterController.ts:109` and `CommandOutcomesDeck.tsx:166` | `pnpm -r typecheck` and `pnpm -r build` exit `0` |
 | `CP-21-7` | `RM-T06` | All 9 `P-9` QA gates pass on the locked Phase 21 tree with zero `U+2014` em dashes and zero attribution trailers | `pnpm lint:boundaries`, `pnpm -r typecheck`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo check -p polemos-schemas -p sim-geodesy -p sim-invariants -p sim-core --target wasm32-unknown-unknown`, `cargo test --workspace`, `node tools/check-ratchets.mjs`, `node tools/test-roster-reducer.mjs`, `node tools/test-staff-brief.mjs`, `node tools/test-research-workflow.mjs`, `node tools/check-license-leaks.mjs` | all exit `0`, `114 passed; 0 failed` in `cargo test --workspace`, `em_dash_tracked_files = 0` |
+
+---
+
+# Project Polemos -- Phase 22 Remote CI Supply-Chain Patch, Gateway Readiness Poll & Test-Floor Ratchet Ledger (`D-046`, `CI-T01`)
+
+## Phase 22 Summary (`CI-T01`, `D-046`)
+- **Status:** `PASS` locally on `main`. Halts at `G-SHIP-GATE` (`S-8`) awaiting affirmative owner reply before pushing to `origin/main`.
+- **Closes:** `OBS-18-3` (`workspace_test_pass_floor` raised from `76` to `114` and `per_file_baselines` tightened after `cargo test --workspace` passed on remote Windows CI run `45100987891`), `RUSTSEC-2026-0592` (`url 2.5.8 -> 2.5.9` in `Cargo.lock`), and the cold-start `/healthz` smoke-test race in `.github/workflows/ci.yml`.
+- **Mutation Proof (`R-MUTATION-PROOF`):** Temporarily setting `workspace_test_pass_floor` to `115` (> `114` measured) fails `node tools/check-ratchets.mjs` with exit `1` (`Workspace Rust #[test] count 114 dropped below floor 115`), and running the updated `tools/test-research-workflow.mjs` against `1f8a6b6` (`Start-Sleep -Seconds 1` / floor `76`) fails with exit `1`; restoring `114` and the readiness poll exits `0`.
+
+### Checkpoints any agent can re-run (`CP-22-1`..`CP-22-3`)
+| ID | Task | Claim | Command | Expected |
+|---|---|---|---|---|
+| `CP-22-1` | `CI-T01` | `Cargo.lock` resolves `url` at `2.5.9` (`0` occurrences of `url 2.5.8` for `RUSTSEC-2026-0592`) | `node -e "const s=require('fs').readFileSync('Cargo.lock','utf8'); if(!s.includes('name = \"url\"\nversion = \"2.5.9\"') || s.includes('name = \"url\"\nversion = \"2.5.8\"')) process.exit(1);"` | exit `0` |
+| `CP-22-2` | `CI-T01` | `.github/workflows/ci.yml` polls `/healthz` up to 30 x `500 ms` without fixed `Start-Sleep -Seconds 1`, and `.quality/thresholds.json` enforces `workspace_test_pass_floor = 114` (`OBS-18-3`) | `node tools/test-research-workflow.mjs` and `node tools/check-ratchets.mjs` | `[RESEARCH-WORKFLOW PASS] 6 checks passed` and `[RATCHET PASS]` (`floor=114`), both exit `0` |
+| `CP-22-3` | `CI-T01` | Real-socket `cloud-gateway.exe` startup readiness loop, fail-closed WebSocket rejection, and `PLWS` FlatBuffers magic frame pass locally with the exact CI PowerShell snippet | PowerShell smoke block from `.github/workflows/ci.yml:165-205` against `target\debug\cloud-gateway.exe` | `/healthz` returns `ok`, unauthenticated/`AdminRoot` WS rejected, `BlueCommand` WS frame magic equals `PLWS`, exit `0` |

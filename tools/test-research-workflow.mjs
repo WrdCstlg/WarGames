@@ -160,6 +160,9 @@ check("Given CI workflow and advisory configs, When audited, Then P-9 Gates 8-9,
   const [linuxJob, winJob] = ci.split("rust-determinism-and-verification:");
   assert.ok(linuxJob && linuxJob.includes("EmbarkStudios/cargo-deny-action@v2"), "cargo-deny-action must run in ubuntu-latest job");
   assert.ok(winJob && !winJob.includes("cargo-deny-action"), "cargo-deny-action must not run on windows-latest");
+  assert.ok(winJob.includes("for ($attempt = 1; $attempt -le 30; $attempt++)") && !winJob.includes("Start-Sleep -Seconds 1"), "smoke test must poll /healthz readiness instead of fixed 1s sleep");
+  const thresholds = JSON.parse(readFileSync(resolve(repoRoot, ".quality/thresholds.json"), "utf8"));
+  assert.ok(thresholds.nfr_budgets.workspace_test_pass_floor >= 114, "workspace_test_pass_floor must be ratcheted >= 114");
   const osv = readFileSync(resolve(repoRoot, ".osv-scanner.toml"), "utf8");
   const deny = readFileSync(resolve(repoRoot, "deny.toml"), "utf8");
   assert.ok(osv.includes("RUSTSEC-2026-0543") && osv.includes("2027-06-01"), ".osv-scanner.toml must carry time-bounded RUSTSEC-2026-0543");
