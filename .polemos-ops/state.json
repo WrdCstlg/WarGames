@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 24: Provenance Follow-Up: Run-Derived MODEL_PRIOR Export Count, Residual Source-Claim UI Copy & Hand-Authored Dyad File Relabel (D-049, PV-T05..PV-T08)",
-  "active_task": "PV-T05",
+  "active_task": "PV-T06",
   "resumption_checkpoint": "Windows CI job (ID 141237988550 on 0b37585) passed 100% remotely (flatc, fmt, clippy, wasm32, 114 tests, and /healthz + PLWS smoke test). CI-T02 (D-047) patched cookie 0.18.3 (RUSTSEC-2026-0594), serde_json 1.0.157 (RUSTSEC-2026-0649/0650/0659), minimatch >=11.0.10, and cross-spawn >=7.1.1, verified at UNIGNORED_COUNT=0 across 567 crates + 292 npm packages against live api.osv.dev and MISSING_LICENSES=[] against deny.toml.",
-  "updated_at": "2026-12-22T13:20:00-05:00",
+  "updated_at": "2026-12-22T13:55:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -860,8 +860,8 @@
       "id": "PV-T05",
       "phase": "Phase 24",
       "title": "BC Count the MODEL_PRIOR sourced values a run used in gateway research export footers, replacing the members + 15 heuristic, and answer HTTP 409 SNAPSHOT_CHANGED when the run's snapshot can no longer be rebuilt (D-049)",
-      "status": "IN_PROGRESS",
-      "commit_sha": null,
+      "status": "DONE",
+      "commit_sha": "6e0c932",
       "verify": [
         "cargo test -p cloud-gateway --test phase24_export_prior_count",
         "cargo test -p cloud-gateway --test phase20_export_api",
@@ -872,8 +872,8 @@
       "id": "PV-T06",
       "phase": "Phase 24",
       "title": "BC View: remove the hardcoded 16-source label and OSINT / cited wording left in packages/ui-client/src, and show catalog-reference manifest entries as references, not data in use (D-049)",
-      "status": "TODO",
-      "commit_sha": null,
+      "status": "IN_PROGRESS",
+      "commit_sha": "PENDING",
       "verify": [
         "node -e \"const fs=require('fs');const d='packages/ui-client/src/';const bad=/16 OSINT|Current OSINT|OSINT snapshot|OSINT Year|OSINT Data Year|cited range|cited figures/;for(const f of fs.readdirSync(d)){if(/\\.tsx?$/.test(f)&&bad.test(fs.readFileSync(d+f,'utf8'))){console.error(f);process.exit(1)}}\"",
         "node tools/test-research-workflow.mjs",
@@ -885,7 +885,7 @@
       "phase": "Phase 24",
       "title": "BC Rename the hand-authored dyad file to data/bundled/flashpoint_dyads.json, drop its UCDP dataset ID and journal citation, register it under a Polemos-owned manifest entry, and extend the provenance gate to read it with a mutation proof (D-049)",
       "status": "TODO",
-      "commit_sha": null,
+      "commit_sha": "PENDING",
       "verify": [
         "node -e \"const fs=require('fs');if(fs.existsSync('data/bundled/ucdp_dyad_summary.json')||!fs.existsSync('data/bundled/flashpoint_dyads.json')||/SRC-UCDP|Journal of Peace Research/.test(fs.readFileSync('data/bundled/flashpoint_dyads.json','utf8')))process.exit(1)\"",
         "node tools/check-provenance-integrity.mjs",
@@ -898,7 +898,7 @@
       "phase": "Phase 24",
       "title": "Docs: sync AGENTS.md, README.md, ACADEMIC_METHODOLOGY.md, PROGRESS_LOG.md, VALIDATION_LEDGER.md and state.json to Phase 24 (D-049)",
       "status": "TODO",
-      "commit_sha": null,
+      "commit_sha": "PENDING",
       "verify": [
         "node -e \"const fs=require('fs');if(!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-049 / ADR-0049')||!fs.readFileSync('AGENTS.md','utf8').includes('PV-T08')||!fs.readFileSync('docs/VALIDATION_LEDGER.md','utf8').includes('CP-24-1'))process.exit(1)\""
       ]

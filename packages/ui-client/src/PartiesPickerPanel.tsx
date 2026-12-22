@@ -135,7 +135,7 @@ export function PartiesPickerPanel(p: PartiesPickerPanelProps): React.JSX.Elemen
           <span className={roster.mode === "auto" ? "wg-status-auto" : "wg-status-edited"} title={`Basis: ${roster.basis}`}>
             {roster.mode === "auto" ? "Suggested by auto-select" : "Chosen by you"}
           </span>
-          <select aria-label="OSINT Data Year" className="wg-select-sm" value={p.asOfYear} onChange={(e) => p.onYearChange(Number(e.target.value))}>
+          <select aria-label="Data Year" className="wg-select-sm" value={p.asOfYear} onChange={(e) => p.onYearChange(Number(e.target.value))}>
             {p.availableYears.map((yr) => <option key={yr} value={yr}>{yr === 2021 ? "2021 backcast" : `${yr} data`}</option>)}
           </select>
         </div>

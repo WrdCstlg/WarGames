@@ -527,3 +527,10 @@
 {"ts":"2026-12-22T18:12:34.984Z","task_id":"PV-T05","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":11107,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
 {"ts":"2026-12-22T18:15:26.788Z","task_id":"PV-T05","cmd":"cargo test --workspace","duration_ms":166198,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
 {"ts":"2026-12-22T18:15:27.461Z","task_id":"PV-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":367,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:16:42.695Z","task_id":"PV-T06","cmd":"node tools/test-research-workflow.mjs","duration_ms":676,"exit_code":0,"dirty_file_count":7,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:16:49.431Z","task_id":"PV-T06","cmd":"pnpm -r typecheck","duration_ms":5728,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:17:07.061Z","task_id":"PV-T06","cmd":"pnpm -r build","duration_ms":8482,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:17:07.728Z","task_id":"PV-T06","cmd":"node tools/check-ratchets.mjs","duration_ms":365,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:17:08.685Z","task_id":"PV-T06","cmd":"node tools/test-staff-brief.mjs","duration_ms":678,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:17:09.583Z","task_id":"PV-T06","cmd":"node tools/test-roster-reducer.mjs","duration_ms":627,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:17:15.434Z","task_id":"PV-T06","cmd":"pnpm lint:boundaries","duration_ms":5586,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}

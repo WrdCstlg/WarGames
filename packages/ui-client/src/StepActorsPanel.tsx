@@ -72,19 +72,19 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
         <div>
           <strong>All 171 Sovereign Countries &amp; Force Directory</strong>
           <div className="wg-muted">
-            Browse, filter, and assign any of the {p.countries.length} sovereign governments ({p.asOfYear} OSINT snapshot). Adding a treaty bloc joins members without replacing your existing picks.
+            Browse, filter, and assign any of the {p.countries.length} sovereign governments ({p.asOfYear} model priors). Adding a treaty bloc joins members without replacing your existing picks.
           </div>
         </div>
         <div className="wg-controls">
           <label className="wg-inline-lbl">
-            <span>OSINT Year:</span>
-            <select aria-label="OSINT Vintage Year" className="wg-select-sm" value={p.asOfYear} onChange={(e) => p.onYearChange(Number(e.target.value))}>
+            <span>Data Year:</span>
+            <select aria-label="Data Vintage Year" className="wg-select-sm" value={p.asOfYear} onChange={(e) => p.onYearChange(Number(e.target.value))}>
               {p.availableYears.map((yr) => (
-                <option key={yr} value={yr}>{yr === 2021 ? "2021 Historical Backcast" : `${yr} Current OSINT`}</option>
+                <option key={yr} value={yr}>{yr === 2021 ? "2021 Scaled Backcast" : `${yr} Model Baseline`}</option>
               ))}
             </select>
           </label>
-          <button type="button" className="wg-btn" onClick={p.onOpenSourcesDrawer}>View 16 OSINT &amp; Academic Sources</button>
+          <button type="button" className="wg-btn" onClick={p.onOpenSourcesDrawer}>Data sources and status</button>
           <button type="button" className="wg-btn wg-btn-pri" onClick={p.onNextStep}>
             Done
           </button>
@@ -130,7 +130,7 @@ export function StepActorsPanel(p: StepActorsProps): React.JSX.Element {
                   <div key={iso} className={`wg-country-pill ${pCls}`}>
                     <strong>{idx === 0 ? "* " : ""}{iso}</strong>
                     <span>{c?.name ?? iso} {c ? detBadge(c.deterrence_posture.posture) : ""}</span>
-                    <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(iso); p.onOpenSourcesDrawer(); }}>OSINT</button>
+                    <button type="button" className="wg-src-btn" onClick={() => { p.onInspectCountry(iso); p.onOpenSourcesDrawer(); }}>Sources</button>
                     <button type="button" className="wg-btn-xs" aria-label={`Remove ${iso} from Side ${s}`} onClick={() => p.onAssignSide(iso, "NONE")}>x</button>
                   </div>
                 );

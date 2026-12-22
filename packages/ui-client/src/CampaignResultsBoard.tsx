@@ -155,7 +155,7 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
           <span className="wg-card-title">What drives the result</span>
           <table className="wg-tbl">
             <caption>
-              Each row moves one assumption across its cited range with the rest held at their most likely value. Swing is
+              Each row moves one assumption across its stated range with the rest held at their most likely value. Swing is
               measured on the balance of combat power, a scale from -100 (all Side B) to +100 (all Side A).
             </caption>
             <thead>

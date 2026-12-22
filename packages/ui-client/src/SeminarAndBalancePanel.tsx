@@ -134,7 +134,7 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
       {tab === "OSINT" ? (
         <div className="wg-scroll">
           {!prof || !p.detail ? (
-            <div className="wg-empty">Select a country in the roster to see its cited figures.</div>
+            <div className="wg-empty">Select a country in the roster to see its figures.</div>
           ) : (
             <>
               <div className="wg-box">
@@ -234,7 +234,7 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
 
           <div className="wg-box">
             <div className="wg-sec-hdr">
-              <span>Assumption ledger ({p.ledger.length} entries), {p.sources?.manifest.datasets.length ?? 0} data sources</span>
+              <span>Assumption ledger ({p.ledger.length} entries), {p.sources?.manifest.datasets.length ?? 0} listed sources</span>
             </div>
             {p.ledger.slice(-5).map((e) => (
               <div key={e.entry_id} className="wg-muted">

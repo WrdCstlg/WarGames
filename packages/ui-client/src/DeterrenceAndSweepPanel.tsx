@@ -94,7 +94,7 @@ export function DeterrenceAndSweepPanel({ validation, run }: DeterrenceAndSweepP
             <span className="wg-card-title">Sensitivity: which assumption moves the result most</span>
             <table className="wg-tbl">
               <caption>
-                Each row moves one assumption from the low end to the high end of its cited range and holds the rest at their most likely value.
+                Each row moves one assumption from the low end to the high end of its stated range and holds the rest at their most likely value.
                 The measure is the balance of effective combat power, (A - B) / (A + B): +1.00 is all Side A, -1.00 all Side B.
               </caption>
               <thead>

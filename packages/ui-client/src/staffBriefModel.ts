@@ -187,7 +187,7 @@ export function buildStaffBrief(i: BriefInputs): StaffBrief {
       ...(i.live ? playthroughLines(i, i.live) : []),
       {
         head: "What drives the result",
-        body: `${drivers}. Points show how far the balance of combat power moves when that one assumption shifts across its cited range.`,
+        body: `${drivers}. Points show how far the balance of combat power moves when that one assumption shifts across its stated range.`,
       },
       {
         head: "Most robust course of action",

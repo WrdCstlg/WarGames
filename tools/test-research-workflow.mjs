@@ -3,7 +3,7 @@
 // MODEL_PRIOR epistemic provenance, operational MC country attribution, and UI presets.
 // Run: node tools/test-research-workflow.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -136,6 +136,15 @@ check("Given bundled Tier B manifest & countries, When checked for MODEL_PRIOR p
   assert.equal(gtm.national_performance.c2_readiness_index.tier, "MODEL_PRIOR", "formula-derived C2 readiness must be MODEL_PRIOR");
   assert.equal(gtm.national_performance.mobilization_capacity.tier, "MODEL_PRIOR", "formula-derived mobilization must be MODEL_PRIOR");
   assert.equal(gtm.military_capability.reserve_personnel.tier, "MODEL_PRIOR", "formula-derived reserves must be MODEL_PRIOR");
+});
+
+check("Given the UI source files, When scanned for source claims (PV-T06), Then no copy states a fixed source count or calls bundled model priors OSINT or cited", () => {
+  const srcDir = resolve(repoRoot, "packages/ui-client/src");
+  const banned = /\d+ OSINT|Current OSINT|OSINT snapshot|OSINT (Vintage |Data )?Year|Historical Backcast|cited (range|figures)|\d+ data sources|Academic Sources/;
+  for (const f of readdirSync(srcDir).filter((n) => /\.tsx?$/.test(n))) {
+    const hit = readFileSync(resolve(srcDir, f), "utf8").match(banned);
+    assert.ok(!hit, `${f} still carries a source claim the bundled data cannot back: "${hit?.[0]}"`);
+  }
 });
 
 check("Given mapCatalog and forceBranchCatalog, When checked for OBS-20-16 credits and Conventional labels, Then full attributions are preserved", () => {
