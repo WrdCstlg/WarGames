@@ -1,6 +1,6 @@
 {
-  "manifest_version": "2.2.0",
-  "generated_at": "2026-12-22T02:00:00Z",
+  "manifest_version": "2.3.0",
+  "generated_at": "2026-12-22T19:00:00Z",
   "selection_rule": "TierPrecedenceMostRecent",
   "datasets": [
     {
@@ -124,16 +124,16 @@
       "attribution_notice": "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against pinned raw UNROCA/UNODA filings. sha256_hex hashes the combined generated output file, not an upstream artifact."
     },
     {
-      "dataset_id": "SRC-UCDP-V26",
-      "source_name": "Uppsala Conflict Data Program (Curated Scenario Dyad Hints, Not Raw UCDP Extract)",
-      "source_version": "25.1-26.1",
-      "source_uri": "https://ucdp.uu.se/downloads/",
-      "license_tier": "CC_BY",
+      "dataset_id": "SRC-POLEMOS-SCENARIO-HINTS",
+      "source_name": "Project Polemos Hand-Authored Scenario Dyad Hints (D-049)",
+      "source_version": "2026.12-authored",
+      "source_uri": "https://polemos.local/methodology/scenario-dyad-hints",
+      "license_tier": "CC0",
       "commercial_build_allowed": false,
       "redistribution_allowed": true,
       "storage_scope": "BUNDLED",
-      "sha256_hex": "6fc1b5d50d5d02eb5fcdd3335cf23f1de66614fbb86ae8e9e24c057ecf28d768",
-      "attribution_notice": "Curated scenario dyad hints for classroom exercises (D-048), not a verified row-level extract of raw UCDP/PRIO files. sha256_hex hashes the combined generated output file, not an upstream artifact."
+      "sha256_hex": "263dfc2a73fdba62bb852b6027c4370060748fd1af3f59a6c3675306ee1191fb",
+      "attribution_notice": "24 scenario dyads written by hand for classroom exercises (D-049). They suggest which states a seminar might place on each side of a theater. They are not an extract of any conflict dataset and carry no numeric values. sha256_hex hashes flashpoint_dyads.json."
     },
     {
       "dataset_id": "SRC-COW-NMC-V7",

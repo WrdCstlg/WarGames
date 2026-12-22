@@ -534,3 +534,12 @@
 {"ts":"2026-12-22T18:17:08.685Z","task_id":"PV-T06","cmd":"node tools/test-staff-brief.mjs","duration_ms":678,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
 {"ts":"2026-12-22T18:17:09.583Z","task_id":"PV-T06","cmd":"node tools/test-roster-reducer.mjs","duration_ms":627,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
 {"ts":"2026-12-22T18:17:15.434Z","task_id":"PV-T06","cmd":"pnpm lint:boundaries","duration_ms":5586,"exit_code":0,"dirty_file_count":8,"head_sha":"6e0c932"}
+{"ts":"2026-12-22T18:19:19.917Z","task_id":"PV-T07","cmd":"node tools/check-provenance-integrity.mjs","duration_ms":69,"exit_code":1,"dirty_file_count":5,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:19:20.357Z","task_id":"PV-T07","cmd":"node tools/generate-global-bundled-data.mjs","duration_ms":206,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:19:20.650Z","task_id":"PV-T07","cmd":"node tools/check-provenance-integrity.mjs","duration_ms":120,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:19:20.985Z","task_id":"PV-T07","cmd":"node tools/check-license-leaks.mjs","duration_ms":158,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:19:35.816Z","task_id":"PV-T07","cmd":"cargo fmt --all -- --check","duration_ms":568,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:19:40.011Z","task_id":"PV-T07","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":4015,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:21:56.080Z","task_id":"PV-T07","cmd":"cargo test --workspace","duration_ms":135865,"exit_code":0,"dirty_file_count":8,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:22:23.002Z","task_id":"PV-T07","cmd":"node tools/test-research-workflow.mjs","duration_ms":386,"exit_code":0,"dirty_file_count":9,"head_sha":"3f5d333"}
+{"ts":"2026-12-22T18:22:23.375Z","task_id":"PV-T07","cmd":"node tools/check-ratchets.mjs","duration_ms":199,"exit_code":0,"dirty_file_count":9,"head_sha":"3f5d333"}

@@ -19,7 +19,7 @@ const BUNDLED_DATASET_FILE_MAP = {
   "SRC-DIA-MILPOWER": "force_inventories_seed.json",
   "SRC-MOD-WHITEPAPERS-2025": "force_inventories_seed.json",
   "SRC-UNROCA-UNODA": "force_inventories_seed.json",
-  "SRC-UCDP-V26": "ucdp_dyad_summary.json",
+  "SRC-POLEMOS-SCENARIO-HINTS": "flashpoint_dyads.json",
 };
 
 const BANNED_BUNDLED_DATA_MARKERS = [

@@ -1,6 +1,6 @@
 {
-  "dataset_id": "SRC-UCDP-V26",
-  "citation": "Davies, Shawn, Therese Pettersson & Magnus Oberg (2025). Organized violence 1989-2024, Journal of Peace Research 62(4). CC BY 4.0.",
+  "dataset_id": "SRC-POLEMOS-SCENARIO-HINTS",
+  "provenance_note": "Hand-authored scenario dyad hints for classroom exercises (Project Polemos, D-049). Not an extract of any conflict dataset.",
   "flashpoint_dyads": [
     {
       "dyad_id": "DYAD-BALTIC-NATO-RUS",

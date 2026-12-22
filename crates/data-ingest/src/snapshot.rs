@@ -18,7 +18,8 @@ pub const EMBEDDED_COUNTRIES_JSON: &str =
     include_str!("../../../data/bundled/countries_tier_b.json");
 pub const EMBEDDED_INVENTORIES_JSON: &str =
     include_str!("../../../data/bundled/force_inventories_seed.json");
-pub const EMBEDDED_UCDP_JSON: &str = include_str!("../../../data/bundled/ucdp_dyad_summary.json");
+/// Hand-authored scenario dyad hints (`D-049`); not an extract of any conflict dataset.
+pub const EMBEDDED_DYADS_JSON: &str = include_str!("../../../data/bundled/flashpoint_dyads.json");
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LocalDatasetReceipt {
@@ -50,7 +51,7 @@ pub struct FlashpointDyadHint {
 }
 
 #[derive(Debug, Deserialize)]
-struct UcdpSummaryFile {
+struct DyadHintsFile {
     flashpoint_dyads: Vec<FlashpointDyadHint>,
 }
 
@@ -81,7 +82,7 @@ impl FrozenForceSnapshot {
             EMBEDDED_MANIFEST_JSON,
             EMBEDDED_COUNTRIES_JSON.as_bytes(),
             EMBEDDED_INVENTORIES_JSON.as_bytes(),
-            EMBEDDED_UCDP_JSON.as_bytes(),
+            EMBEDDED_DYADS_JSON.as_bytes(),
             as_of_year,
         )
     }
@@ -94,23 +95,23 @@ impl FrozenForceSnapshot {
             .map_err(|e| IngestError::SnapshotIntegrityError(e.to_string()))?;
         let i_bytes = std::fs::read(bundled_dir.join("force_inventories_seed.json"))
             .map_err(|e| IngestError::SnapshotIntegrityError(e.to_string()))?;
-        let u_bytes = std::fs::read(bundled_dir.join("ucdp_dyad_summary.json"))
+        let d_bytes = std::fs::read(bundled_dir.join("flashpoint_dyads.json"))
             .map_err(|e| IngestError::SnapshotIntegrityError(e.to_string()))?;
-        Self::from_raw_bundled_blobs(&m_str, &c_bytes, &i_bytes, &u_bytes, as_of_year)
+        Self::from_raw_bundled_blobs(&m_str, &c_bytes, &i_bytes, &d_bytes, as_of_year)
     }
 
     pub fn from_raw_bundled_blobs(
         manifest_json: &str,
         countries_bytes: &[u8],
         inventories_bytes: &[u8],
-        ucdp_bytes: &[u8],
+        dyad_bytes: &[u8],
         as_of_year: u16,
     ) -> Result<Self, IngestError> {
         let manifest = validate_data_manifest_json(manifest_json)
             .map_err(|e| IngestError::RedistributionViolation(e.to_string()))?;
         let sha_c = sha256_hex_bytes(countries_bytes);
         let sha_i = sha256_hex_bytes(inventories_bytes);
-        let sha_u = sha256_hex_bytes(ucdp_bytes);
+        let sha_d = sha256_hex_bytes(dyad_bytes);
 
         let sq =
             SqliteConn::open_in_memory().map_err(|e| IngestError::SqliteError(e.to_string()))?;
@@ -148,7 +149,7 @@ impl FrozenForceSnapshot {
                     | "SRC-DIA-MILPOWER"
                     | "SRC-MOD-WHITEPAPERS-2025"
                     | "SRC-UNROCA-UNODA" => &sha_i,
-                    "SRC-UCDP-V26" => &sha_u,
+                    "SRC-POLEMOS-SCENARIO-HINTS" => &sha_d,
                     other => {
                         return Err(IngestError::SnapshotIntegrityError(format!(
                             "unregistered BUNDLED dataset `{other}`"
@@ -208,7 +209,7 @@ impl FrozenForceSnapshot {
             }
         }
 
-        let ucdp: UcdpSummaryFile = serde_json::from_slice(ucdp_bytes)
+        let dyads: DyadHintsFile = serde_json::from_slice(dyad_bytes)
             .map_err(|e| IngestError::SnapshotIntegrityError(e.to_string()))?;
 
         let mut snap = Self {
@@ -220,7 +221,7 @@ impl FrozenForceSnapshot {
             inventories,
             local_dataset_digests: BTreeMap::new(),
             alliance_hints: Vec::new(),
-            flashpoint_dyads: ucdp.flashpoint_dyads,
+            flashpoint_dyads: dyads.flashpoint_dyads,
             available_years: available_years_set.into_iter().collect(),
             snapshot_sha256_hex: String::new(),
         };

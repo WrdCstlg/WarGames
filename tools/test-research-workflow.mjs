@@ -3,6 +3,7 @@
 // MODEL_PRIOR epistemic provenance, operational MC country attribution, and UI presets.
 // Run: node tools/test-research-workflow.mjs
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,6 +137,21 @@ check("Given bundled Tier B manifest & countries, When checked for MODEL_PRIOR p
   assert.equal(gtm.national_performance.c2_readiness_index.tier, "MODEL_PRIOR", "formula-derived C2 readiness must be MODEL_PRIOR");
   assert.equal(gtm.national_performance.mobilization_capacity.tier, "MODEL_PRIOR", "formula-derived mobilization must be MODEL_PRIOR");
   assert.equal(gtm.military_capability.reserve_personnel.tier, "MODEL_PRIOR", "formula-derived reserves must be MODEL_PRIOR");
+});
+
+check("Given the bundled dyad hints (PV-T07), When read beside the manifest, Then the file is Polemos-authored, hash-pinned, and no UCDP name, dataset or citation remains", () => {
+  const bundled = resolve(repoRoot, "data/bundled");
+  assert.ok(!readdirSync(bundled).includes("ucdp_dyad_summary.json"), "legacy ucdp_dyad_summary.json must be gone");
+  const raw = readFileSync(resolve(bundled, "flashpoint_dyads.json"), "utf8");
+  const doc = JSON.parse(raw);
+  assert.equal(doc.dataset_id, "SRC-POLEMOS-SCENARIO-HINTS");
+  assert.equal(doc.flashpoint_dyads.length, 24);
+  assert.ok(!("citation" in doc) && !/UCDP|Journal of Peace Research/.test(raw), "dyad file must not cite a source it does not draw on");
+  const manifest = JSON.parse(readFileSync(resolve(bundled, "manifest.json"), "utf8"));
+  assert.ok(!manifest.datasets.some((d) => d.dataset_id === "SRC-UCDP-V26"), "manifest must not list SRC-UCDP-V26");
+  const entry = manifest.datasets.find((d) => d.dataset_id === doc.dataset_id);
+  assert.equal(entry?.sha256_hex, createHash("sha256").update(readFileSync(resolve(bundled, "flashpoint_dyads.json"))).digest("hex"));
+  assert.equal(entry.license_tier, "CC0");
 });
 
 check("Given the UI source files, When scanned for source claims (PV-T06), Then no copy states a fixed source count or calls bundled model priors OSINT or cited", () => {

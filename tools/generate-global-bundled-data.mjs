@@ -6,6 +6,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const BUNDLED_DIR = path.join(ROOT, "data", "bundled");
 const BASE_SEED_COMMIT = "60b09c1";
+const DYAD_HINTS_ID = "SRC-POLEMOS-SCENARIO-HINTS";
 const SEED_SPECS = {
   countries: {
     file: "countries_tier_b.json",
@@ -559,23 +560,25 @@ function main() {
   allCountries.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
   allInventories.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
 
-  const ucdpDoc = {
-    dataset_id: "SRC-UCDP-V26",
-    citation: "Davies, Shawn, Therese Pettersson & Magnus Oberg (2025). Organized violence 1989-2024, Journal of Peace Research 62(4). CC BY 4.0.",
+  // D-049 / PV-T07: these dyads are written by hand above (FLASHPOINT_DYADS_24). The file used to name
+  // itself SRC-UCDP-V26 and cite a journal article it does not draw on.
+  const dyadDoc = {
+    dataset_id: DYAD_HINTS_ID,
+    provenance_note: "Hand-authored scenario dyad hints for classroom exercises (Project Polemos, D-049). Not an extract of any conflict dataset.",
     flashpoint_dyads: FLASHPOINT_DYADS_24,
   };
 
   const countriesBuf = Buffer.from(JSON.stringify(allCountries, null, 2) + "\n", "utf8");
   const inventoriesBuf = Buffer.from(JSON.stringify(allInventories, null, 2) + "\n", "utf8");
-  const ucdpBuf = Buffer.from(JSON.stringify(ucdpDoc, null, 2) + "\n", "utf8");
+  const dyadBuf = Buffer.from(JSON.stringify(dyadDoc, null, 2) + "\n", "utf8");
 
   const shaC = sha256Bytes(countriesBuf);
   const shaI = sha256Bytes(inventoriesBuf);
-  const shaU = sha256Bytes(ucdpBuf);
+  const shaD = sha256Bytes(dyadBuf);
 
   const manifest = {
-    manifest_version: "2.2.0",
-    generated_at: "2026-12-22T02:00:00Z",
+    manifest_version: "2.3.0",
+    generated_at: "2026-12-22T19:00:00Z",
     selection_rule: "TierPrecedenceMostRecent",
     datasets: [
       {
@@ -699,16 +702,16 @@ function main() {
         attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against pinned raw UNROCA/UNODA filings. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
-        dataset_id: "SRC-UCDP-V26",
-        source_name: "Uppsala Conflict Data Program (Curated Scenario Dyad Hints, Not Raw UCDP Extract)",
-        source_version: "25.1-26.1",
-        source_uri: "https://ucdp.uu.se/downloads/",
-        license_tier: "CC_BY",
+        dataset_id: DYAD_HINTS_ID,
+        source_name: "Project Polemos Hand-Authored Scenario Dyad Hints (D-049)",
+        source_version: "2026.12-authored",
+        source_uri: "https://polemos.local/methodology/scenario-dyad-hints",
+        license_tier: "CC0",
         commercial_build_allowed: false,
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
-        sha256_hex: shaU,
-        attribution_notice: "Curated scenario dyad hints for classroom exercises (D-048), not a verified row-level extract of raw UCDP/PRIO files. sha256_hex hashes the combined generated output file, not an upstream artifact.",
+        sha256_hex: shaD,
+        attribution_notice: "24 scenario dyads written by hand for classroom exercises (D-049). They suggest which states a seminar might place on each side of a theater. They are not an extract of any conflict dataset and carry no numeric values. sha256_hex hashes flashpoint_dyads.json.",
       },
       {
         dataset_id: "SRC-COW-NMC-V7",
@@ -806,13 +809,13 @@ function main() {
 
   fs.writeFileSync(path.join(BUNDLED_DIR, "countries_tier_b.json"), countriesBuf);
   fs.writeFileSync(path.join(BUNDLED_DIR, "force_inventories_seed.json"), inventoriesBuf);
-  fs.writeFileSync(path.join(BUNDLED_DIR, "ucdp_dyad_summary.json"), ucdpBuf);
+  fs.writeFileSync(path.join(BUNDLED_DIR, "flashpoint_dyads.json"), dyadBuf);
   fs.writeFileSync(path.join(BUNDLED_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
   console.log(`GENERATED_OK|states=${existingIsos.size}|profiles=${allCountries.length}|inventories=${allInventories.length}|dyads=${FLASHPOINT_DYADS_24.length}`);
   console.log(`SHA_COUNTRIES=${shaC}`);
   console.log(`SHA_INVENTORIES=${shaI}`);
-  console.log(`SHA_UCDP=${shaU}`);
+  console.log(`SHA_DYADS=${shaD}`);
 }
 
 main();

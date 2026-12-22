@@ -1,5 +1,5 @@
 use data_ingest::snapshot::{
-    EMBEDDED_COUNTRIES_JSON, EMBEDDED_INVENTORIES_JSON, EMBEDDED_MANIFEST_JSON, EMBEDDED_UCDP_JSON,
+    EMBEDDED_COUNTRIES_JSON, EMBEDDED_DYADS_JSON, EMBEDDED_INVENTORIES_JSON, EMBEDDED_MANIFEST_JSON,
 };
 use data_ingest::{
     import_atop_alliances_csv, import_cow_nmc_csv, import_sipri_milex_csv, FrozenForceSnapshot,
@@ -122,7 +122,7 @@ fn rejects_tampered_bundled_payload_sha256_mismatch() {
         EMBEDDED_MANIFEST_JSON,
         &tampered_countries,
         EMBEDDED_INVENTORIES_JSON.as_bytes(),
-        EMBEDDED_UCDP_JSON.as_bytes(),
+        EMBEDDED_DYADS_JSON.as_bytes(),
         2025,
     );
     assert!(

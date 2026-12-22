@@ -5,12 +5,18 @@
 // plus an existing raw_source_file whose SHA-256 matches). Rejects misleading external source
 // locators on MODEL_PRIOR records and ensures MODEL_PRIOR always carries Low confidence.
 //
+// D-049 / PV-T07: also reads flashpoint_dyads.json. A dyad file must name a dataset this project
+// authored itself, or a dataset with a pinned raw receipt; it may not sit under an external name.
+//
 // Run: node tools/check-provenance-integrity.mjs [--root <repo-root>]
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const PRIOR_ID = "SRC-POLEMOS-MODEL-PRIOR";
+const SELF_AUTHORED_DYAD_ID = "SRC-POLEMOS-SCENARIO-HINTS";
+const DYAD_FILE = "flashpoint_dyads.json";
+const LEGACY_DYAD_FILE = "ucdp_dyad_summary.json";
 const FORBIDDEN_PRIOR_LOCATOR_SUBSTRINGS = [
   "SP.POP.TOTL",
   "NY.GDP.MKTP.CD",
@@ -52,9 +58,10 @@ function main() {
   const manifestPath = path.join(bundledDir, "manifest.json");
   const countriesPath = path.join(bundledDir, "countries_tier_b.json");
   const inventoriesPath = path.join(bundledDir, "force_inventories_seed.json");
+  const dyadPath = path.join(bundledDir, DYAD_FILE);
 
   const failures = [];
-  for (const p of [manifestPath, countriesPath, inventoriesPath]) {
+  for (const p of [manifestPath, countriesPath, inventoriesPath, dyadPath]) {
     if (!fs.existsSync(p)) {
       failures.push(`Missing required bundled file: ${p}`);
     }
@@ -73,7 +80,7 @@ function main() {
     datasetsById.set(ds.dataset_id, ds);
   }
 
-  const outputShas = new Set([sha256File(countriesPath), sha256File(inventoriesPath)]);
+  const outputShas = new Set([sha256File(countriesPath), sha256File(inventoriesPath), sha256File(dyadPath)]);
   const countries = JSON.parse(fs.readFileSync(countriesPath, "utf8"));
   const inventories = JSON.parse(fs.readFileSync(inventoriesPath, "utf8"));
 
@@ -194,11 +201,33 @@ function main() {
     }
   }
 
+  if (fs.existsSync(path.join(bundledDir, LEGACY_DYAD_FILE))) {
+    failures.push(`${LEGACY_DYAD_FILE}: hand-authored dyads may not ship under a UCDP file name (D-049)`);
+  }
+  const dyadDoc = JSON.parse(fs.readFileSync(dyadPath, "utf8"));
+  const dyadCount = Array.isArray(dyadDoc.flashpoint_dyads) ? dyadDoc.flashpoint_dyads.length : 0;
+  if (dyadCount === 0) {
+    failures.push(`${DYAD_FILE}: flashpoint_dyads is missing or empty`);
+  }
+  if ("citation" in dyadDoc) {
+    failures.push(`${DYAD_FILE}: a citation field claims an external source; use provenance_note or a pinned raw receipt`);
+  }
+  if (dyadDoc.dataset_id === SELF_AUTHORED_DYAD_ID) {
+    const ds = datasetsById.get(SELF_AUTHORED_DYAD_ID);
+    if (!ds) {
+      failures.push(`${DYAD_FILE}: dataset_id ${SELF_AUTHORED_DYAD_ID} is not registered in manifest.json`);
+    } else if (ds.sha256_hex !== sha256File(dyadPath)) {
+      failures.push(`${DYAD_FILE}: manifest sha256_hex for ${SELF_AUTHORED_DYAD_ID} does not match the file`);
+    }
+  } else {
+    checkVerifiedRawReceipt(dyadDoc.dataset_id, `${DYAD_FILE} (dataset_id=${dyadDoc.dataset_id})`);
+  }
+
   if (failures.length > 0) {
     reportAndExit(failures);
   }
   console.log(
-    `[PROVENANCE-GATE PASS] model_priors=${priorCount} verified_raw_backed=${verifiedEmpiricalCount} competing_unverified=0`
+    `[PROVENANCE-GATE PASS] model_priors=${priorCount} verified_raw_backed=${verifiedEmpiricalCount} competing_unverified=0 dyads=${dyadCount} dyad_dataset=${dyadDoc.dataset_id}`
   );
 }
 
