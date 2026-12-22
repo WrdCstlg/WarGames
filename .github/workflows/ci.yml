@@ -103,6 +103,9 @@ jobs:
       - name: Enforce Tier L license-leak & bundled SHA-256 parity gate (P-9 Gate 9)
         run: node tools/check-license-leaks.mjs
 
+      - name: Enforce bundled provenance-integrity gate (P-9 Gate 10, D-048)
+        run: node tools/check-provenance-integrity.mjs
+
   rust-determinism-and-verification:
     name: Rust Determinism, WASM & Multi-Persona Matrix
     runs-on: windows-latest

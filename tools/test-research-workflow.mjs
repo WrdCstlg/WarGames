@@ -115,7 +115,7 @@ check("Given operational MC country_loss_quantiles, When building results summar
 
 check("Given bundled Tier B manifest & countries, When checked for MODEL_PRIOR provenance, Then all 342 thresholds are MODEL_PRIOR with zero RR-2341-A/RR-3144 leaks", () => {
   const manifest = JSON.parse(readFileSync(resolve(repoRoot, "data/bundled/manifest.json"), "utf8"));
-  assert.ok(manifest.manifest_version >= "2.1.1", `expected manifest_version >= 2.1.1, got ${manifest.manifest_version}`);
+  assert.ok(manifest.manifest_version >= "2.2.0", `expected manifest_version >= 2.2.0, got ${manifest.manifest_version}`);
   const priorSrc = manifest.datasets.find((s) => s.dataset_id === "SRC-POLEMOS-MODEL-PRIOR");
   assert.ok(priorSrc, "SRC-POLEMOS-MODEL-PRIOR must be registered in manifest.json");
   assert.equal(priorSrc.license_tier, "CC0");
@@ -156,6 +156,7 @@ check("Given CI workflow and advisory configs, When audited, Then P-9 Gates 8-9,
   assert.ok(ci.includes("node tools/test-staff-brief.mjs"), "ci.yml must run test-staff-brief.mjs");
   assert.ok(ci.includes("node tools/test-research-workflow.mjs"), "ci.yml must run test-research-workflow.mjs");
   assert.ok(ci.includes("node tools/check-license-leaks.mjs"), "ci.yml must run check-license-leaks.mjs");
+  assert.ok(ci.includes("node tools/check-provenance-integrity.mjs"), "ci.yml must run check-provenance-integrity.mjs");
   assert.ok(!ci.includes("\u2014"), "ci.yml must contain zero em dashes");
   const [linuxJob, winJob] = ci.split("rust-determinism-and-verification:");
   assert.ok(linuxJob && linuxJob.includes("EmbarkStudios/cargo-deny-action@v2"), "cargo-deny-action must run in ubuntu-latest job");
