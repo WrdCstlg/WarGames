@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 22: Remote CI Supply-Chain Patch, Gateway Readiness Poll & Test-Floor Ratchet Locked Locally (D-046, CI-T01); Ready for G-SHIP-GATE",
-  "active_task": "CI-T01",
-  "resumption_checkpoint": "Phase 21 (1f8a6b6) pushed to Private Personal WrdCstlg/WarGames; remote CI run 45100987891 passed gitleaks, hygiene, flatc zero-drift, cargo fmt, clippy, wasm32, and all 114 workspace Rust tests, surfacing only RUSTSEC-2026-0592 (url 2.5.8 -> 2.5.9) and the 1s cold-start smoke sleep. Phase 22 (D-046, CI-T01) patched url to 2.5.9 in Cargo.lock, replaced Start-Sleep -Seconds 1 in ci.yml with a 30x500ms /healthz readiness loop, and ratcheted workspace_test_pass_floor from 76 to 114 (closing OBS-18-3). All P-9 gates and live smoke check pass locally.",
-  "updated_at": "2026-11-28T21:40:00-05:00",
+  "active_phase": "Phase 22: Remote CI Supply-Chain Patches, Gateway Readiness Poll & Test-Floor Ratchet Locked Locally (D-046, D-047, CI-T01..CI-T02); Ready for G-SHIP-GATE",
+  "active_task": "CI-T02",
+  "resumption_checkpoint": "Windows CI job (ID 141237988550 on 0b37585) passed 100% remotely (flatc, fmt, clippy, wasm32, 114 tests, and /healthz + PLWS smoke test). CI-T02 (D-047) patched cookie 0.18.3 (RUSTSEC-2026-0594), serde_json 1.0.157 (RUSTSEC-2026-0649/0650/0659), minimatch >=11.0.10, and cross-spawn >=7.1.1, verified at UNIGNORED_COUNT=0 across 567 crates + 292 npm packages against live api.osv.dev and MISSING_LICENSES=[] against deny.toml.",
+  "updated_at": "2026-12-21T20:35:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -700,10 +700,21 @@
       "phase": "Phase 22",
       "title": "BC Patch url 2.5.9 (RUSTSEC-2026-0592), Poll /healthz Readiness in CI Smoke Test & Ratchet Test Floor to 114 (OBS-18-3, D-046)",
       "status": "DONE",
-      "commit_sha": "HEAD",
+      "commit_sha": "0b37585",
       "verify": [
         "node -e \"const fs=require('fs'); const lk=fs.readFileSync('Cargo.lock','utf8'); const th=JSON.parse(fs.readFileSync('.quality/thresholds.json','utf8')); const ci=fs.readFileSync('.github/workflows/ci.yml','utf8'); if(!lk.includes('name = \\\"url\\\"\\nversion = \\\"2.5.9\\\"') || th.nfr_budgets.workspace_test_pass_floor<114 || ci.includes('Start-Sleep -Seconds 1')) process.exit(1);\"",
         "node tools/test-research-workflow.mjs",
+        "node tools/check-ratchets.mjs"
+      ]
+    },
+    {
+      "id": "CI-T02",
+      "phase": "Phase 22",
+      "title": "BC Patch cookie 0.18.3, serde_json 1.0.157, minimatch >=11.0.10 & cross-spawn >=7.1.1 Against Live OSV.dev (D-047)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "node -e \"const fs=require('fs'); const c=fs.readFileSync('Cargo.lock','utf8'); const p=fs.readFileSync('pnpm-lock.yaml','utf8'); if(!c.includes('name = \\\"cookie\\\"\\nversion = \\\"0.18.3\\\"') || !c.includes('name = \\\"serde_json\\\"\\nversion = \\\"1.0.157\\\"') || p.includes('cross-spawn@7.0.6') || p.includes('minimatch@11.0.7')) process.exit(1);\"",
         "node tools/check-ratchets.mjs"
       ]
     }

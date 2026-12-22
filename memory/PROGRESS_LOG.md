@@ -416,3 +416,16 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 ### 3. Open items
 - Push of `CI-T01` to Private Personal `WrdCstlg/WarGames` awaits explicit owner affirmative reply to the fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
 - Remaining non-blocking observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11` (browser/DOM tooling), `OBS-18-5` (outside this repository), and `OBS-18-7` (analyst user-input fixtures).
+
+## Checkpoint: 2026-12-21T20:35:00-05:00 (Phase 22 Follow-Up Supply-Chain Lockfile Patches Verified Against Live OSV.dev -- `D-047`, `CI-T02`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Verified SHA-256 backups of `AGENTS.md` (`DEB502DB...`), `memory/DECISION_LOG.md` (`D2DAD572...`), `memory/PROGRESS_LOG.md` (`03BF60BF...`), `docs/VALIDATION_LEDGER.md` (`762C422E...`), `.polemos-ops/state.json` (`6FD23823...`), and `pnpm-workspace.yaml` (`B3BE5E16...`) at `C:\Users\SenanSumrein\.claude\backups\WarGames-*.2026-12-21T20-31-00.bak` prior to edits.
+- Appended owner-approved `D-047 / ADR-0047` to `memory/DECISION_LOG.md`.
+
+### 2. Remote CI Run `46228233337` (`0b37585`) & `CI-T02` Deliverables
+- **Windows CI job green (`46228233337`, `ID 141237988550`):** Full `Rust Determinism, WASM & Multi-Persona Matrix` (including `flatc` zero-drift, `cargo fmt`, `clippy`, `wasm32`, `114` workspace tests, and the 30-attempt `/healthz` + `PLWS` WebSocket smoke test) passed completely on GitHub Actions.
+- **`CI-T02` (`D-047`):** Patched `cookie 0.18.2 -> 0.18.3` (`RUSTSEC-2026-0594`) and `serde_json 1.0.154 -> 1.0.157` (`RUSTSEC-2026-0649/0650/0659`) in `Cargo.lock`, plus `minimatch >=11.0.10` (`GHSA-3924-r96c-gp9w`, `GHSA-c859-jr93-m5j4`, `GHSA-hqmv-qgp3-jx75`) and `cross-spawn >=7.1.1` (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`) in `pnpm-workspace.yaml` and `pnpm-lock.yaml`. Live batch verification against `https://api.osv.dev/v1/querybatch` confirmed `OSV_SCANNED|crates=567|npm=292|UNIGNORED_COUNT=0` and `MISSING_LICENSES=[]`.
+
+### 3. Open items
+- Push of `CI-T02` to Private Personal `WrdCstlg/WarGames` awaits explicit owner affirmative reply to the fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
