@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
   "active_phase": "Phase 24: Provenance Follow-Up: Run-Derived MODEL_PRIOR Export Count, Residual Source-Claim UI Copy & Hand-Authored Dyad File Relabel (D-049, PV-T05..PV-T08)",
-  "active_task": "PV-T07",
-  "resumption_checkpoint": "Windows CI job (ID 141237988550 on 0b37585) passed 100% remotely (flatc, fmt, clippy, wasm32, 114 tests, and /healthz + PLWS smoke test). CI-T02 (D-047) patched cookie 0.18.3 (RUSTSEC-2026-0594), serde_json 1.0.157 (RUSTSEC-2026-0649/0650/0659), minimatch >=11.0.10, and cross-spawn >=7.1.1, verified at UNIGNORED_COUNT=0 across 567 crates + 292 npm packages against live api.osv.dev and MISSING_LICENSES=[] against deny.toml.",
-  "updated_at": "2026-12-22T14:30:00-05:00",
+  "active_task": "COMPLETE (local; awaiting G-SHIP-GATE for remote push)",
+  "resumption_checkpoint": "Phase 24 (D-049) closed locally: PV-T05 6e0c932 (run-derived MODEL_PRIOR count in gateway research exports, HTTP 409 SNAPSHOT_CHANGED on a changed snapshot), PV-T06 3f5d333 (residual OSINT / cited / 16-source UI copy removed), PV-T07 4cf3a66 (hand-authored dyad hints renamed to data/bundled/flashpoint_dyads.json under SRC-POLEMOS-SCENARIO-HINTS, manifest 2.3.0, provenance gate reads the file), PV-T08 (docs, tools/check-bundled-value-identity.mjs). 117 workspace tests pass (floor 114). Local main is ahead of origin/main 0b37585 by CI-T02, Phase 23 and Phase 24; nothing is pushed. Next unit: value-level raw-receipt check in the provenance gate, then raw WDI ingestion (D-049 item 6, OBS-24-3).",
+  "updated_at": "2026-12-22T15:00:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -884,8 +884,8 @@
       "id": "PV-T07",
       "phase": "Phase 24",
       "title": "BC Rename the hand-authored dyad file to data/bundled/flashpoint_dyads.json, drop its UCDP dataset ID and journal citation, register it under a Polemos-owned manifest entry, and extend the provenance gate to read it with a mutation proof (D-049)",
-      "status": "IN_PROGRESS",
-      "commit_sha": "PENDING",
+      "status": "DONE",
+      "commit_sha": "4cf3a66",
       "verify": [
         "node -e \"const fs=require('fs');if(fs.existsSync('data/bundled/ucdp_dyad_summary.json')||!fs.existsSync('data/bundled/flashpoint_dyads.json')||/SRC-UCDP|Journal of Peace Research/.test(fs.readFileSync('data/bundled/flashpoint_dyads.json','utf8')))process.exit(1)\"",
         "node tools/check-provenance-integrity.mjs",
@@ -897,8 +897,8 @@
       "id": "PV-T08",
       "phase": "Phase 24",
       "title": "Docs: sync AGENTS.md, README.md, ACADEMIC_METHODOLOGY.md, PROGRESS_LOG.md, VALIDATION_LEDGER.md and state.json to Phase 24 (D-049)",
-      "status": "TODO",
-      "commit_sha": "PENDING",
+      "status": "DONE",
+      "commit_sha": "HEAD",
       "verify": [
         "node -e \"const fs=require('fs');if(!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-049 / ADR-0049')||!fs.readFileSync('AGENTS.md','utf8').includes('PV-T08')||!fs.readFileSync('docs/VALIDATION_LEDGER.md','utf8').includes('CP-24-1'))process.exit(1)\""
       ]
@@ -1046,6 +1046,14 @@
       "commit_sha": "HEAD",
       "ledger": "docs/VALIDATION_LEDGER.md (Phase 23 Summary)",
       "open_observation_count": 5
+    },
+    {
+      "phase": "Phase 24",
+      "title": "Provenance Follow-Up: Run-Derived MODEL_PRIOR Export Count, Residual Source-Claim UI Copy & Hand-Authored Dyad File Relabel (D-049)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "ledger": "docs/VALIDATION_LEDGER.md (Phase 24 Summary)",
+      "open_observation_count": 9
     }
   ],
   "personas": [

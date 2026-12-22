@@ -20,6 +20,8 @@ A multi-scale wargaming simulation workbench exploring how to place untrusted or
 - **Caught:** Tier L (`data/local/`) leaks in git, SHA-256 drift between `data/bundled/*.json` and `manifest.json`, forbidden WMD identifiers, Ring boundary violations, `HashMap`/`HashSet` usage, schema-invalid C-BML orders, and `SL-13` redaction regressions covered by tests.
 - **Missed:** [tools/check-license-leaks.mjs](tools/check-license-leaks.mjs) checked hash parity and license markers, not whether a cited external source actually backed the stored number. As a result, formula-generated inventory counts (for example `round(activeK * 0.45)`), synthetic `x1.01`/`x0.99` "competing estimates", and constant-ratio 2021 backcasts passed `[LICENSE-GATE PASS]` while labeled `SRC-UNROCA-UNODA`, `SRC-WDI-MACRO`, `SRC-NATO-COMMUNIQUE-2025`, `SRC-MOD-WHITEPAPERS-2025`, or `SRC-DIA-MILPOWER`.
 - **Added (`D-048`):** [tools/check-provenance-integrity.mjs](tools/check-provenance-integrity.mjs) (`P-9` Gate 10) rejects any non-`MODEL_PRIOR` quantitative value (or any `competing_estimates` entry) unless `data/bundled/manifest.json` pins a real `raw_source_sha256` (distinct from generated output hashes) backed by an existing file under `data/`. It also rejects `MODEL_PRIOR` values whose confidence is not `Low` or whose locator contains external source prefixes.
+- **Still missed by the first version of that gate, fixed in `D-049`:** `data/bundled/ucdp_dyad_summary.json` held 24 hand-written scenario dyads under a UCDP dataset ID and a journal citation, in a file the gate never opened. It is now `data/bundled/flashpoint_dyads.json` under `SRC-POLEMOS-SCENARIO-HINTS`, and the gate reads it. Research export footers also printed "side members + 15" as the number of `MODEL_PRIOR` assumptions; they now count the priors among the run's own inputs (152 for a three-state run that used to print 18) and refuse to print a count when the stored data changed after the run.
+- **Known limit of the gate today:** it proves that a pinned raw file exists and matches its hash, not that the file contains the value. No bundled value should leave `MODEL_PRIOR` until that value-level check is built.
 
 ## Architecture (4-ring inward DAG)
 
@@ -50,7 +52,7 @@ node tools/check-provenance-integrity.mjs
 ## Known follow-ups before any public release
 
 1. Replace the `BASE_SEED_COMMIT = "60b09c1"` `git show` dependency in [tools/generate-global-bundled-data.mjs](tools/generate-global-bundled-data.mjs) before exporting a history-stripped snapshot repository.
-2. Ingest real World Bank WDI `SP.POP.TOTL` and `NY.GDP.MKTP.CD` snapshots (keeping `MS.MIL.*` excluded per `D-023`) with pinned raw files under `data/` so macro fields can legitimately move off `MODEL_PRIOR`.
+2. Ingest real World Bank WDI `SP.POP.TOTL` and `NY.GDP.MKTP.CD` snapshots (keeping `MS.MIL.*` excluded per `D-023`) with pinned raw files under `data/` so macro fields can legitimately move off `MODEL_PRIOR`. Extend the provenance gate first so it looks each value up in the pinned file at its locator (`D-049` item 6).
 3. Add a real LLM adapter implementing `ConstrainedC2Agent` with recorded proposed-vs-rejected tallies by invariant.
 4. Choose a public license (currently `LicenseRef-Polemos-Proprietary` with no `LICENSE` file).
 5. Scrub or replace git history via a curated snapshot repo if avoiding publication of local workstation paths in historical governance records and personal commit author email metadata.
