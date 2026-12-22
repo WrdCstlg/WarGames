@@ -349,36 +349,49 @@ function buildFull20ClassInventory(row, year) {
   };
 }
 
-function enrichCompetingEstimates(prof) {
+function normalizeCountryToModelPrior(prof) {
   const iso3 = prof.iso3;
   const yr = prof.as_of_year;
-  const act = prof.military_capability.active_personnel.value;
-  const pct = prof.military_capability.military_expenditure_pct_gdp.value;
-  const extra = Array.isArray(prof.competing_estimates) ? [...prof.competing_estimates] : [];
+  const tag = (fieldObj, locator) => {
+    fieldObj.source_id = "SRC-POLEMOS-MODEL-PRIOR";
+    fieldObj.tier = "MODEL_PRIOR";
+    fieldObj.confidence = "Low";
+    fieldObj.locator = locator;
+  };
+  tag(prof.national_resources.population, `MODEL-PRIOR-POPULATION#${iso3}-${yr}`);
+  tag(prof.national_resources.gdp_usd, `MODEL-PRIOR-GDP-USD#${iso3}-${yr}`);
+  tag(prof.national_performance.mobilization_capacity, `MODEL-PRIOR-MOBILIZATION#${iso3}-${yr}`);
+  tag(prof.national_performance.c2_readiness_index, `MODEL-PRIOR-C2-READINESS#${iso3}-${yr}`);
+  tag(prof.military_capability.active_personnel, `MODEL-PRIOR-ACTIVE-PERSONNEL#${iso3}-${yr}`);
+  tag(prof.military_capability.reserve_personnel, `MODEL-PRIOR-RESERVES#${iso3}-${yr}`);
+  tag(prof.military_capability.military_expenditure_usd, `MODEL-PRIOR-MILEX-USD#${iso3}-${yr}`);
+  tag(prof.military_capability.military_expenditure_pct_gdp, `MODEL-PRIOR-MILEX-PCT#${iso3}-${yr}`);
+  prof.deterrence_posture.source_id = "SRC-POLEMOS-MODEL-PRIOR";
+  prof.deterrence_posture.locator = `MODEL-PRIOR-DETERRENCE-POSTURE#${iso3}-${yr}`;
+  // D-048: remove synthetic x1.01 / x0.99 competing estimates; only genuinely retrieved independent sources belong here.
+  prof.competing_estimates = [];
+  return prof;
+}
 
-  if (NATO_SET.has(iso3)) {
-    extra.push({
-      field_key: "military_expenditure_pct_gdp",
-      estimate: sv(pct * 1.01, pct * 0.96, pct * 1.06, "SRC-NATO-COMMUNIQUE-2025", `NATO-PR-DEF-EXP#${iso3}-${yr}`, "High", "BUNDLED", yr),
-    });
+function normalizeInventoryToModelPrior(inv) {
+  const iso3 = inv.iso3;
+  const yr = inv.as_of_year;
+  for (const entry of inv.entries) {
+    entry.inventory_count.source_id = "SRC-POLEMOS-MODEL-PRIOR";
+    entry.inventory_count.tier = "MODEL_PRIOR";
+    entry.inventory_count.confidence = "Low";
+    entry.inventory_count.locator = `MODEL-PRIOR-INVENTORY#${iso3}-${entry.equipment_class}-${yr}`;
+    entry.readiness_rate.source_id = "SRC-POLEMOS-MODEL-PRIOR";
+    entry.readiness_rate.tier = "MODEL_PRIOR";
+    entry.readiness_rate.confidence = "Low";
+    entry.readiness_rate.locator = `MODEL-PRIOR-READINESS#${iso3}-${entry.equipment_class}-${yr}`;
   }
-  if (MOD_WHITEPAPER_SET.has(iso3)) {
-    extra.push({
-      field_key: "active_personnel",
-      estimate: svInt(act * 1.01, 0.05, "SRC-MOD-WHITEPAPERS-2025", `MOD-WHITEPAPER#${iso3}-${yr}`, "High", "BUNDLED", yr),
-    });
-  }
-  if (DIA_SET.has(iso3)) {
-    extra.push({
-      field_key: "active_personnel",
-      estimate: svInt(act * 0.99, 0.07, "SRC-DIA-MILPOWER", `DIA-MILPOWER#${iso3}-${yr}`, "High", "BUNDLED", yr),
-    });
-  }
-  if (NUCLEAR_IND_SET.has(iso3)) {
-    prof.deterrence_posture.source_id = "SRC-FAS-DETERRENCE-CTX";
-    prof.deterrence_posture.locator = `FAS-NOTEBOOK-CTX#${iso3}-${yr}`;
-  }
-  prof.competing_estimates = extra;
+  return inv;
+}
+
+function enrichCompetingEstimates(prof) {
+  // D-048: synthetic x1.01 / x0.99 perturbations attributed to external bodies were removed.
+  prof.competing_estimates = [];
   return prof;
 }
 
@@ -541,6 +554,8 @@ function main() {
   }
 
   allCountries.forEach(stripThresholdAttribution);
+  allCountries.forEach(normalizeCountryToModelPrior);
+  allInventories.forEach(normalizeInventoryToModelPrior);
   allCountries.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
   allInventories.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.as_of_year - b.as_of_year);
 
@@ -559,13 +574,13 @@ function main() {
   const shaU = sha256Bytes(ucdpBuf);
 
   const manifest = {
-    manifest_version: "2.1.1",
-    generated_at: "2026-11-22T21:20:00Z",
+    manifest_version: "2.2.0",
+    generated_at: "2026-12-22T02:00:00Z",
     selection_rule: "TierPrecedenceMostRecent",
     datasets: [
       {
         dataset_id: "SRC-CIA-WFB-2026",
-        source_name: "CIA World Factbook Final Archived Edition (Sovereign Macro & Service Branch Profiles)",
+        source_name: "CIA World Factbook Final Archived Edition (Catalog Reference Only)",
         source_version: "2026.01-final",
         source_uri: "https://www.cia.gov/stories/story/spotlighting-the-world-factbook-as-we-bid-a-fond-farewell/",
         license_tier: "PUBLIC_DOMAIN",
@@ -573,11 +588,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "US Government public domain work (17 U.S.C. 105); CIA Agency seal excluded (50 U.S.C. 403m).",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled countries_tier_b.json are currently verified against a pinned raw Factbook snapshot. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-WDI-MACRO",
-        source_name: "World Bank World Development Indicators (SP.POP.TOTL & NY.GDP.MKTP.CD)",
+        source_name: "World Bank World Development Indicators SP.POP.TOTL & NY.GDP.MKTP.CD (Catalog Reference Only)",
         source_version: "2025-CCBY4",
         source_uri: "https://datacatalog.worldbank.org/public-licenses",
         license_tier: "CC_BY",
@@ -585,11 +600,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "World Bank WDI SP.POP.TOTL and NY.GDP.MKTP.CD licensed under CC BY 4.0 (excludes SIPRI/IISS MS.MIL.* series per D-023).",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled countries_tier_b.json are currently verified against a pinned raw WDI API pull (MS.MIL.* remains excluded per D-023). sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-NE-110M",
-        source_name: "Natural Earth 1:110m Sovereign Capitals, Coastlines & Contiguity Vectors",
+        source_name: "Natural Earth 1:110m Sovereign Capitals, Coastlines & Contiguity Vectors (Catalog Reference Only)",
         source_version: "5.1.2",
         source_uri: "https://github.com/nvkelso/natural-earth-vector/blob/master/LICENSE.md",
         license_tier: "PUBLIC_DOMAIN",
@@ -597,11 +612,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Natural Earth public domain geographic reference.",
+        attribution_notice: "Catalog reference only (D-048): capital coordinates have not yet been verified against a pinned raw Natural Earth archive hash. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-NATO-COMMUNIQUE-2025",
-        source_name: "NATO Public Diplomacy Defence Expenditure & Personnel Tables (32 Allies)",
+        source_name: "NATO Public Diplomacy Defence Expenditure & Personnel Tables (Catalog Reference Only)",
         source_version: "2025.06",
         source_uri: "https://www.nato.int/cps/en/natohq/topics_49198.htm",
         license_tier: "PUBLIC_DOMAIN",
@@ -609,11 +624,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Official NATO public-release allied defense expenditure and force structure statistics.",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled countries_tier_b.json are currently verified against a pinned raw NATO release. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-FAS-DETERRENCE-CTX",
-        source_name: "Federation of American Scientists Public Deterrence Posture & Alliance Umbrella Context",
+        source_name: "Federation of American Scientists Public Deterrence Posture (Catalog Reference Only)",
         source_version: "2025-open",
         source_uri: "https://fas.org/initiative/status-world-nuclear-forces/",
         license_tier: "CC_BY",
@@ -621,23 +636,23 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Read-only strategic deterrence context per D-019, a model assumption of this tool; zero WMD systems playable.",
+        attribution_notice: "Catalog reference only (D-048): 0 posture records in bundled countries_tier_b.json are currently verified against a pinned raw FAS snapshot. Zero WMD systems playable; sha256_hex hashes the combined generated output file.",
       },
       {
         dataset_id: "SRC-POLEMOS-MODEL-PRIOR",
-        source_name: "Project Polemos Explicit Model Priors (Existential Thresholds, Formula Scaling & Weapon Pk Assumptions)",
-        source_version: "2026.11-prior",
+        source_name: "Project Polemos Explicit Model Priors & Unverified Bundled Baseline Values (D-048)",
+        source_version: "2026.12-prior",
         source_uri: "https://polemos.local/methodology/model-priors",
         license_tier: "CC0",
         commercial_build_allowed: false,
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaC,
-        attribution_notice: "Explicit Polemos model assumptions (tier MODEL_PRIOR, Low confidence, precedence rank 0 under TierPrecedenceMostRecent; envelope-merged under EnvelopeSpanningAllSources). Not external empirical observations.",
+        attribution_notice: "Explicit Polemos model assumptions and unverified bundled baseline values (tier MODEL_PRIOR, Low confidence, precedence rank 0 under TierPrecedenceMostRecent; envelope-merged under EnvelopeSpanningAllSources). Covers formula-derived inventories, synthetic 2021 backcasts, thresholds, weapon Pk priors, and unverified seed values until pinned raw upstream snapshots are ingested (D-048). Not external empirical observations.",
       },
       {
         dataset_id: "SRC-USGOV-CRS-DOD",
-        source_name: "US Congressional Research Service & DoD Unclassified Force Assessments",
+        source_name: "US Congressional Research Service & DoD Unclassified Force Assessments (Catalog Reference Only)",
         source_version: "2025.11",
         source_uri: "https://crsreports.congress.gov/",
         license_tier: "PUBLIC_DOMAIN",
@@ -645,11 +660,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaI,
-        attribution_notice: "US Government public domain CRS and DoD unclassified conventional force interval estimates (17 U.S.C. 105).",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against pinned raw CRS/DoD reports. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-DIA-MILPOWER",
-        source_name: "US Defense Intelligence Agency Unclassified Military Power Series",
+        source_name: "US Defense Intelligence Agency Unclassified Military Power Series (Catalog Reference Only)",
         source_version: "2025-open",
         source_uri: "https://www.dia.mil/Military-Power-Publications/",
         license_tier: "PUBLIC_DOMAIN",
@@ -657,11 +672,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaI,
-        attribution_notice: "US Defense Intelligence Agency unclassified Military Power series (17 U.S.C. 105).",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against a pinned raw DIA publication. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-MOD-WHITEPAPERS-2025",
-        source_name: "Official National Ministries of Defense White Papers & Statistical Abstracts",
+        source_name: "Official National Ministries of Defense White Papers (Catalog Reference Only)",
         source_version: "2025-compendium",
         source_uri: "https://www.mod.go.jp/en/publ/w_paper/",
         license_tier: "CC_BY",
@@ -669,11 +684,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaI,
-        attribution_notice: "Compiled from official open-government MoD Defense White Papers (UK, Japan, ROK, ROC, Australia, Poland, France, Germany, India).",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against pinned raw MoD white papers. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-UNROCA-UNODA",
-        source_name: "UN Register of Conventional Arms (7 Categories) & UNODA Standardized Force Reports",
+        source_name: "UN Register of Conventional Arms & UNODA Force Reports (Catalog Reference Only)",
         source_version: "2025-unoda",
         source_uri: "https://www.unroca.org/",
         license_tier: "PUBLIC_DOMAIN",
@@ -681,11 +696,11 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaI,
-        attribution_notice: "United Nations Office for Disarmament Affairs (UNROCA/UNODA) public member-state conventional holdings and transfer reports.",
+        attribution_notice: "Catalog reference only (D-048): 0 numeric records in bundled force_inventories_seed.json are currently verified against pinned raw UNROCA/UNODA filings. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-UCDP-V26",
-        source_name: "Uppsala Conflict Data Program (UCDP/PRIO Global Security-Competition Dyad Summary)",
+        source_name: "Uppsala Conflict Data Program (Curated Scenario Dyad Hints, Not Raw UCDP Extract)",
         source_version: "25.1-26.1",
         source_uri: "https://ucdp.uu.se/downloads/",
         license_tier: "CC_BY",
@@ -693,7 +708,7 @@ function main() {
         redistribution_allowed: true,
         storage_scope: "BUNDLED",
         sha256_hex: shaU,
-        attribution_notice: "Davies, Pettersson & Oberg (2025), Journal of Peace Research, licensed under CC BY 4.0.",
+        attribution_notice: "Curated scenario dyad hints for classroom exercises (D-048), not a verified row-level extract of raw UCDP/PRIO files. sha256_hex hashes the combined generated output file, not an upstream artifact.",
       },
       {
         dataset_id: "SRC-COW-NMC-V7",
