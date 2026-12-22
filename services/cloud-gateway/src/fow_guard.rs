@@ -3,7 +3,7 @@
 //! role-scoped ledger/BDA/salvo redaction, adaptive `dt_s` track isolation, and order-oracle protection.
 
 use crate::{
-    coalition_types::{AssumptionLedgerEntry, CoalitionRunRecord},
+    coalition_types::AssumptionLedgerEntry,
     wargame_types::{BdaEventDto, SalvoVectorDto},
     PerceptualTrackInput, SessionRole,
 };
@@ -287,11 +287,4 @@ pub fn apply_role_scoped_order(
     world
         .apply_validated_order(&reval)
         .map_err(|_| "Order rejected due to magazine, cooldown, or target-domain constraint")
-}
-
-/// Counts explicit `MODEL_PRIOR` parameters participating in a coalition run (`OBS-20-13`).
-pub fn count_run_model_priors(rec: &CoalitionRunRecord) -> usize {
-    let member_priors: usize = rec.scenario.sides.iter().map(|s| s.members.len()).sum();
-    let weapon_priors: usize = 15;
-    member_priors.saturating_add(weapon_priors)
 }

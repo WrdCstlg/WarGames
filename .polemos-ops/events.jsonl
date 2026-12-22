@@ -521,3 +521,9 @@
 {"ts":"2026-12-22T01:38:36.600Z","task_id":"CI-T02","cmd":"node tools/test-staff-brief.mjs","duration_ms":358,"exit_code":0,"dirty_file_count":9,"head_sha":"0b37585"}
 {"ts":"2026-12-22T01:38:37.137Z","task_id":"CI-T02","cmd":"node tools/test-research-workflow.mjs","duration_ms":410,"exit_code":0,"dirty_file_count":9,"head_sha":"0b37585"}
 {"ts":"2026-12-22T01:38:37.378Z","task_id":"CI-T02","cmd":"node tools/check-license-leaks.mjs","duration_ms":117,"exit_code":0,"dirty_file_count":9,"head_sha":"0b37585"}
+{"ts":"2026-12-22T18:11:18.245Z","task_id":"PV-T05","cmd":"cargo test -p cloud-gateway --test phase24_export_prior_count","duration_ms":94211,"exit_code":101,"dirty_file_count":3,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:12:17.103Z","task_id":"PV-T05","cmd":"cargo test -p cloud-gateway --test phase24_export_prior_count --test phase20_export_api --test phase21_strict_sl13_remediation","duration_ms":21308,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:12:23.705Z","task_id":"PV-T05","cmd":"cargo fmt --all -- --check","duration_ms":500,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:12:34.984Z","task_id":"PV-T05","cmd":"cargo clippy --workspace --all-targets -- -D warnings","duration_ms":11107,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:15:26.788Z","task_id":"PV-T05","cmd":"cargo test --workspace","duration_ms":166198,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
+{"ts":"2026-12-22T18:15:27.461Z","task_id":"PV-T05","cmd":"node tools/check-ratchets.mjs","duration_ms":367,"exit_code":0,"dirty_file_count":6,"head_sha":"1db99f3"}
