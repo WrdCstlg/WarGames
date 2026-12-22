@@ -429,3 +429,20 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 
 ### 3. Open items
 - Push of `CI-T02` to Private Personal `WrdCstlg/WarGames` awaits explicit owner affirmative reply to the fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
+
+## Checkpoint: 2026-12-22T02:05:00-05:00 (Phase 23 Provenance Honesty, `MODEL_PRIOR` Bundled Baseline, Provenance-Integrity Gate, Overclaim Cleanup & `README.md` -- `D-048`, `PV-T01`..`PV-T04`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Backed up all 12 governance/instruction/config/doc/generator files before editing at `~/.claude/backups/WarGames-*.2026-12-22T01-55-42.bak` with SHA-256 equality verified.
+- Appended owner-approved `D-048 / ADR-0048` to `memory/DECISION_LOG.md` (quoting `ask_question` A1..A4 verbatim).
+
+### 2. Phase 23 Deliverables (`PV-T01`..`PV-T04`, `BC`/`BP` Separated)
+- **`PV-T01` (`BC`):** Updated `tools/generate-global-bundled-data.mjs` to remove synthetic `x1.01`/`x0.99` `competing_estimates` (`118` rows removed) and relabel all `3,078` country `SourcedValue` entries, `12,908` inventory `SourcedValue` entries, and `342` `deterrence_posture` references to `SRC-POLEMOS-MODEL-PRIOR` / `MODEL_PRIOR` / `Low` (`manifest_version = 2.2.0`; `SHA_COUNTRIES=55793216...`, `SHA_INVENTORIES=616ef461...`). Clarified in `manifest.json` that external `SRC-*` rows are catalog references only and `sha256_hex` hashes output files, not upstream snapshots.
+- **`PV-T02` (`BC`):** Added `tools/check-provenance-integrity.mjs` (`P-9` Gate 10, wired into `.github/workflows/ci.yml` and `tools/test-research-workflow.mjs`). Mutation-proven: exit `1` on pre-fix `HEAD` data (`15,348` violations), exit `1` on single-record `GTM` MBT mutation, exit `1` on synthetic `competing_estimates` mutation, exit `0` on clean tree (`model_priors=15986 verified_raw_backed=0 competing_unverified=0`).
+- **`PV-T03` (`BP`):** Added `README.md` framed around verification engineering; cleaned overclaims across `docs/ACADEMIC_METHODOLOGY.md` (Section 11), `docs/ARCHITECTURE.md`, `docs/INSTRUCTOR_AND_STUDENT_GUIDE.md` (Section 7 + 171 states), `packages/ui-client/public/reader-guide.json`, 5 UI files (`ui_total_js_bytes = 399,137 <= 400,000`), `deterrence_and_rdm.rs` `exploratory_notice`, and Rust docstrings (keeping `sim-core/src/lib.rs` at `1077 <= B_f=1077`).
+- **`PV-T04` (`BP`):** Synced `AGENTS.md`, `.polemos-ops/state.json` (Phase 23 + `PV-T01`..`PV-T04` + tighter `PERSONA-2`/`4`/`6` descriptions), and `docs/VALIDATION_LEDGER.md`.
+
+### 3. Open items
+- Push of `CI-T02` (`3f04ac6`) and Phase 23 (`PV-T01`..`PV-T04`) to Private Personal `WrdCstlg/WarGames` awaits explicit owner affirmative reply to a fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
+- Deferred follow-ups: replace `BASE_SEED_COMMIT = "60b09c1"` in `tools/generate-global-bundled-data.mjs` before any snapshot-repo export, ingest real WDI `SP.POP.TOTL`/`NY.GDP.MKTP.CD` with raw hashes, add a real LLM `ConstrainedC2Agent` adapter, tighten `compute_world_sha256` / `rng_tick` / pinned `libm`, run historical empirical validation, and select a public `LICENSE`.
+- Remaining observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11`, `OBS-18-5`, `OBS-18-7`.
