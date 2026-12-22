@@ -197,7 +197,7 @@ export function buildStaffBrief(i: BriefInputs): StaffBrief {
       },
       {
         head: "Confidence and limits",
-        body: `Exploratory estimate from ${n} runs on ${i.dataYear} open-source data. It shows what follows from the stated assumptions and is not a prediction. The confidence range covers run-to-run variation only.`,
+        body: `Exploratory estimate from ${n} runs on ${i.dataYear} snapshot data (bundled defaults are MODEL_PRIOR). Not a prediction. Confidence range covers run-to-run variation only.`,
       },
       { head: "Reference", body: i.reference },
     ],

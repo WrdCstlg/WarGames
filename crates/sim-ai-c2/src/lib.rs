@@ -2,8 +2,9 @@
 #![deny(clippy::float_cmp)]
 
 //! Ring 2 Command AI & C2 Adapter (`sim-ai-c2`).
-//! Isolates HTN planners and local/cloud LLM agents behind `cbml_order.schema.json` and
-//! `sim_invariants::OrderValidator` so AI agents can never mutate `sim-core` state directly.
+//! Defines the `ConstrainedC2Agent` boundary behind `cbml_order.schema.json` and
+//! `sim_invariants::OrderValidator` so candidate order JSON cannot mutate `sim-core` state directly.
+//! Only deterministic HTN adapters exist today; no LLM adapter is implemented yet.
 
 pub mod doctrine;
 pub mod planner;

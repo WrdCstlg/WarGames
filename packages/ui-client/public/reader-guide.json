@@ -1,8 +1,8 @@
 {
   "title": "Reader's guide",
   "schema_version": "1.1.0",
-  "decision_ref": "D-036, D-039, D-045",
-  "updated": "2026-11-22",
+  "decision_ref": "D-036, D-039, D-045, D-048",
+  "updated": "2026-12-22",
   "sections": [
     {
       "title": "What this tool is",
@@ -13,8 +13,8 @@
           "text": "Nuclear, biological, chemical and radiological weapons cannot be played. Nuclear deterrence appears only as a threshold: a nuclear-backed side that loses more than a stated share of its committed force is assumed to refuse a conventional defeat."
         },
         {
-          "term": "Open-source data",
-          "text": "Force numbers come from public sources. Each is stored with a low, most likely and high value and a citation. Open Data sources to see where any number came from."
+          "term": "Bundled defaults are model priors",
+          "text": "As of D-048, all numeric values bundled in data/bundled/ are tagged MODEL_PRIOR (Low confidence, SRC-POLEMOS-MODEL-PRIOR) because none are backed by pinned raw upstream snapshot files. Open Data sources to inspect each tier, range and tag, or load your own verified data locally."
         },
         {
           "term": "Two engines, two kinds of answer",
@@ -147,8 +147,8 @@
           "text": "They describe variation between runs. Uncertainty about the data and about the model itself is larger and is not shown as a number."
         },
         {
-          "term": "Data are estimates",
-          "text": "Open-source counts of equipment and readiness carry wide error. Check the range and the source behind any number that drives your conclusion."
+          "term": "Data are unverified priors",
+          "text": "Bundled equipment counts, readiness rates, macro figures and 2021 backcasts are currently MODEL_PRIOR defaults (Low confidence), not verified empirical extracts. Synthetic x1.01/x0.99 competing estimates were removed under D-048. Replace any driver with verified sources before drawing substantive conclusions."
         }
       ]
     },
@@ -237,8 +237,8 @@
       "intro": "Terms the tool or its exports may still use, with their meaning.",
       "items": [
         { "term": "Simulation run", "text": "One pass of the campaign model with one set of drawn inputs. Also called a Monte Carlo trial." },
-        { "term": "Replication number", "text": "The number that fixes the sequence of random draws. The same number and the same data always give the same result. Also called the seed." },
-        { "term": "Fingerprint", "text": "A short code computed from the data or from a result. If anything changes, the code changes. Two matching fingerprints prove two things are identical. Also called a SHA-256 hash." },
+        { "term": "Replication number", "text": "The number that fixes the sequence of random draws. On the same platform and binary, the same number and data give the same result. Cross-OS or browser bit-identity is not guaranteed because standard floating-point trig functions are used. Also called the seed." },
+        { "term": "Fingerprint", "text": "A short SHA-256 code computed from data or core simulation state. Changing any hashed byte changes the code. Matching fingerprints show the hashed fields match (note: the state hash omits master_seed, pending salvos, weapon profiles and cumulative destroyed hulls)." },
         { "term": "Replication package", "text": "A White-Cell-only archive holding everything needed to re-run a game: scenario, settings, assumptions, bundled snapshot fingerprint and expected final-state fingerprint." },
         { "term": "Step", "text": "One advance of the playthrough (30 seconds, 5 minutes, 30 minutes, or Auto-adaptive sub-steps of simulated time). Also called a tick." },
         { "term": "White, Blue, Red and Green cells", "text": "White Cell is control and sees ground truth. Blue commands Side A and Red commands Side B, each through its own sensors only. Green observes and cannot give orders." },

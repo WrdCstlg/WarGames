@@ -99,6 +99,8 @@ pub(crate) fn adjudicate_substep_salvos(
             continue;
         }
 
+        // Note (D-048): `tick_index * 1_000 + sub_idx` aliases `(tick 0, sub_idx 1)` with `(tick 1, sub_idx 0)`;
+        // left unchanged per owner decision to keep this cleanup docs/comments-only.
         let rng_tick = if sub_idx == 0 {
             world.tick_index
         } else {

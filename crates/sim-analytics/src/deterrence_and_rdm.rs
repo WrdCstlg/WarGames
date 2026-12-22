@@ -258,7 +258,7 @@ pub fn run_coalition_analytical_sweep(
     let mean_sh = shadows.iter().sum::<f64>() / (shadows.len() as f64);
 
     Ok(CoalitionAnalyticalSweepReport {
-        exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar, RAND CB-399; Davis, RAND MR-638-AF/A/OSD): Outputs show outcome distributions conditional on the stated assumptions, some from cited open sources and some this tool's own, never point predictions. Conventional forces only; zero WMD playable.".to_string(),
+        exploratory_notice: "EXPLORATORY MODELING ONLY (Dewar, RAND CB-399; Davis, RAND MR-638-AF/A/OSD): Outputs show outcome distributions conditional on the stated assumptions (bundled defaults are MODEL_PRIOR / Low confidence unless replaced with verified sources), never point predictions. Conventional forces only; zero WMD playable.".to_string(),
         run_count: n,
         regime_probabilities: probs.clone(),
         conventional_outcome_probabilities: conv_probs,

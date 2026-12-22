@@ -1,4 +1,4 @@
-//! Phase 9 Bit-Exact Replication Package & Zero Tier-L Leakage Endpoints (`GW-T07` / `UC-5`).
+//! Phase 9 Seeded Replay Package & Tier-L Exclusion Endpoints (`GW-T07` / `UC-5`).
 
 use crate::{
     api::ApiSuccessEnvelope,

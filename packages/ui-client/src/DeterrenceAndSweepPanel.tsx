@@ -54,7 +54,7 @@ export function DeterrenceAndSweepPanel({ validation, run }: DeterrenceAndSweepP
         <strong>Conventional forces only.</strong> Nuclear, biological, chemical and radiological weapons cannot be played. Nuclear deterrence enters only as a loss threshold.
       </div>
       <div className="wg-banner-exp">
-        <strong>Exploratory analysis.</strong> These tables show the spread of outcomes that follows from cited open-source assumptions. They are not predictions.
+        <strong>Exploratory analysis.</strong> These tables show outcome spreads from stated model priors and any loaded data. Not predictions.
       </div>
 
       {validation && (

@@ -23,7 +23,7 @@
 
 ## 2. Optional Local Academic Dataset Setup (`Tier L`, `data/local/`)
 
-Polemos runs out-of-the-box on **Tier B (`data/bundled/`)** public-domain and `CC BY 4.0` datasets (`45` states, `2025` baseline + `2021` backcast). Instructors or quantitative students who hold personal/institutional research copies of non-redistributable datasets may place CSVs in git-ignored `data/local/` (never commit them to git; see `docs/DATA_SOURCES.md`):
+Polemos ships out-of-the-box with **bundled baseline profiles (`data/bundled/`, 171 sovereign entries, `2025` + `2021` vintages)**. **Important (`D-048`):** all bundled numeric values are currently tagged `MODEL_PRIOR` (`Low` confidence, `SRC-POLEMOS-MODEL-PRIOR`) because they are not yet verified against pinned raw upstream snapshots (see Section 7). Instructors or quantitative students who hold personal/institutional research copies of non-redistributable datasets may place CSVs in git-ignored `data/local/` (never commit them to git; see `docs/DATA_SOURCES.md`):
 - **Correlates of War (`COW NMC v7.0`):** Download from `https://correlatesofwar.org/data-sets/national-material-capabilities/` (`stateabb,ccode,year,milex,milper,irst,pec,tpop,upop,cinc`).
 - **SIPRI Military Expenditure Database:** Download from `https://www.sipri.org/databases/milex`.
 - **ATOP v5.1 Alliances:** Download from `http://www.atopdata.org/`.
@@ -59,7 +59,7 @@ Following the RAND **Model-Game-Model (`MGM`)** pedagogy (`WR-1179`) and Elizabe
 - **Quantitative Assignment:**
   1. Inspect the **Parameter Sensitivity Tornado (`UC-3`)** to identify which uncertain assumption (`Committed Force`, `Readiness`, or `Salvo Pk`) drives the largest net-advantage swing.
   2. Analyze the **Lempert `RDM` Regret Matrix (`MR-1626`)** across futures `F1_Baseline`, `F2_LowReadiness`, `F3_AdversarySurge`, and `F4_AcuteEscalationShadow`. Write a 500-word policy memo explaining why `calibrated_denial` minimizes maximum regret when facing a nuclear-armed adversary.
-  3. Click `EXPORT REPLICATION PACKAGE (.JSON, UC-5)` and exchange the `.json` file with a classmate. Verify via `VERIFY BIT-IDENTICAL REPLAY (SHA-256)` (or `POST /api/v1/runs/replicate`) that the reproduced ECS state SHA-256 matches bit-for-bit (`bit_identical: true`) with zero restricted Tier L data leaked.
+  3. Click `EXPORT REPLICATION PACKAGE (.JSON, UC-5)` and exchange the `.json` file with a classmate. Verify via `VERIFY BIT-IDENTICAL REPLAY (SHA-256)` (or `POST /api/v1/runs/replicate`) that the reproduced ECS state SHA-256 matches on the same platform/binary (`bit_identical: true`; cross-OS/`wasm32` bit-identity is not guaranteed because `sim-geodesy` uses `std` trig without pinned `libm`, `D-048`) with zero restricted Tier L data leaked.
 
 ---
 
@@ -117,3 +117,10 @@ Phases 20 and 21 add specialist research controls inside the unified Command Cen
      cargo run -p sim-analytics --bin polemos_sweep -- --matrix path\to\matrix.json --out out\sweep_results
      ```
      Each batch directory contains per-case `.csv`, `.parquet`, `.tex`, and `.md` artifacts, `matrix_summary.csv`, and real `SHA256SUMS.txt` digests.
+
+## 7. Addendum: `D-048` Data-Provenance, Determinism & Scope Corrections (2026-12-22)
+
+1. **Bundled defaults are `MODEL_PRIOR`, not verified empirical OSINT:** All numeric values in `data/bundled/countries_tier_b.json` and `data/bundled/force_inventories_seed.json` (plus `deterrence_posture` references) are now tagged `SRC-POLEMOS-MODEL-PRIOR` (`tier = "MODEL_PRIOR"`, `confidence = "Low"`), and the 118 synthetic `x1.01`/`x0.99` `competing_estimates` rows were removed. In **Data sources -> Country data**, **Model priors** therefore shows all bundled defaults until you import verified local/analyst data. Treat bundled figures as classroom scaffolding, not cited real-world statistics.
+2. **Same-platform repeatability:** `Verify reproducibility` checks exact match on the same platform/binary build for the fields covered by `compute_world_sha256` (core unit state, `run_id`, `tick_index`). Cross-OS/`wasm32` bit-identity is unverified because `sim-geodesy` uses `std` `f64` trig functions without a pinned pure-Rust `libm`.
+3. **No LLM adapter is wired in yet:** Automated commanders are deterministic HTN planners only.
+4. **No empirical campaign validation:** Outputs have not been validated against a historical conflict using independently verified data.

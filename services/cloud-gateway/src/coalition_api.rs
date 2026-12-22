@@ -1,4 +1,4 @@
-//! Phase 9 Global Coalition, Open-Source Catalog & RFLEX REST Endpoints (`GW-T05b`).
+//! Phase 9 Global Coalition, Catalog & RFLEX REST Endpoints (`GW-T05b`).
 
 use crate::{
     api::ApiSuccessEnvelope,

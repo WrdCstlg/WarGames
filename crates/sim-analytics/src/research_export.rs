@@ -1,4 +1,4 @@
-//! Publication-Grade Research Export Formatters (`RS-T07`): CSV, DuckDB Parquet, `booktabs` LaTeX, and Markdown.
+//! Structured Research Export Formatters (`RS-T07`): CSV, DuckDB Parquet, `booktabs` LaTeX, and Markdown.
 //! Attaches automatic provenance & `MODEL_PRIOR` footnotes; zero Tier L raw row bytes; zero em dashes.
 
 use crate::deterrence_and_rdm::CoalitionAnalyticalSweepReport;
@@ -196,7 +196,7 @@ pub fn format_sweep_research_csv(
     out
 }
 
-/// Formats publication-ready `booktabs` LaTeX table with provenance & `MODEL_PRIOR` footnote.
+/// Formats structured `booktabs` LaTeX table with provenance & `MODEL_PRIOR` footnote.
 pub fn format_sweep_research_latex(
     meta: &ResearchExportMetadata,
     sw: &CoalitionAnalyticalSweepReport,
@@ -246,7 +246,7 @@ pub fn format_sweep_research_latex(
     out
 }
 
-/// Formats structured publication Markdown table with provenance & `MODEL_PRIOR` footer.
+/// Formats structured Markdown table with provenance & `MODEL_PRIOR` footer.
 pub fn format_sweep_research_markdown(
     meta: &ResearchExportMetadata,
     sw: &CoalitionAnalyticalSweepReport,

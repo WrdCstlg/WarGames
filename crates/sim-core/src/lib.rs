@@ -984,7 +984,7 @@ impl DeterministicWorldEcs {
         multiscale_step::execute_world_step_with_hook(self, dt_seconds, c2_hook)
     }
 
-    /// Computes a canonical SHA-256 digest over the ordered `IndexMap` unit table and tick index.
+    /// Core-unit SHA-256 (omits seed/salvos/weapons/destroyed; same-platform only, std trig).
     pub fn compute_state_sha256(&self) -> [u8; 32] {
         salvo_adjudicator::compute_world_sha256(self)
     }

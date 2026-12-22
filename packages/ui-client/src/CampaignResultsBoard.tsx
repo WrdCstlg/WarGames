@@ -180,7 +180,7 @@ export function CampaignResultsBoard(p: CampaignResultsBoardProps): React.JSX.El
             </tbody>
           </table>
           <p className="wg-guide-p">
-            Exploratory analysis: these results show what follows from cited open-source assumptions. They are not a prediction.
+            Exploratory analysis: results follow from stated model priors and any data you load. Not a prediction.
           </p>
         </section>
       </div>

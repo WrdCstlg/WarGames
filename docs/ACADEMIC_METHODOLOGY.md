@@ -1,6 +1,6 @@
 # Polemos Phase 9 -- Open-Source Force Data & Exploratory Wargaming Methodology
 
-**Governance Scope:** `D-015`..`D-025` (`GW-T00`..`GW-T08`) | **Posture:** Academic, Non-Commercial (`D-016`), Exploratory Modeling (`Dewar CB-399` / `Davis MR-638`), Conventional Playable Forces Only (`D-014` `NoWmdInvariant`).
+- **Posture:** Academic, Non-Commercial (`D-016`), Exploratory Modeling (`Dewar CB-399` / `Davis MR-638`), Conventional Playable Forces Only (`D-014` `NoWmdInvariant`). **Note (`D-048`):** See Section 11 for the current `MODEL_PRIOR` status of all bundled numeric values and determinism caveats; no run has been empirically validated against a historical campaign.
 
 ---
 
@@ -9,7 +9,7 @@
 Polemos follows the RAND exploratory analysis tradition established by Paul K. Davis (*Aggregation, Disaggregation, and the 3:1 Rules in Ground Combat*, RAND `MR-638-AF/A/OSD`, 1995) and James A. Dewar (*Assumption-Based Planning* / exploratory modeling under deep uncertainty, RAND `CB-399`, 2002). Combat outcomes in coalition warfare depend on deeply uncertain operational factors -- sortie generation under suppression, C4ISR resilience, logistics interdiction, alliance cohesion, and political war-termination thresholds -- that no open-source static table can measure without error.
 
 Accordingly, Polemos enforces two non-negotiable methodological guardrails:
-1. **No Unsourced Scalars (`GWS-5`):** Every quantitative national or force parameter enters the simulation as a `SourcedValue` carrying `{ value, low, high, source_id, locator, retrieved_on, confidence, tier }`.
+1. **No Unlabeled Scalars (`GWS-5`, clarified `D-048`):** Every quantitative national or force parameter enters the simulation as a `SourcedValue` carrying `{ value, low, high, source_id, locator, retrieved_on, confidence, tier }`. As of `D-048`, **all** bundled numeric values in `data/bundled/` carry `tier = "MODEL_PRIOR"`, `confidence = "Low"`, and `source_id = "SRC-POLEMOS-MODEL-PRIOR"` because none are yet backed by a pinned raw upstream snapshot hash.
 2. **Outcome Distributions, Never Single-Winner Verdicts (Guardrail 5):** Every campaign run pairs a deterministic baseline trajectory (`ChaCha8Rng`, `D-002`) with a seeded Monte Carlo sweep across triangular `[low, mode, high]` intervals, one-at-a-time sensitivity tornado charts (`UC-3`), and Robert J. Lempert's Robust Decision Making (`RDM`) minimax regret matrix (*Shaping the Next One Hundred Years*, RAND `MR-1626-RPC`, 2003, `10.7249/MR1626`).
 
 ---
@@ -20,9 +20,9 @@ Open-source military balance research faces a structural tension: no single publ
 
 | Tier | Enum Tag | Examples | Redistribution & Storage Policy |
 |---|---|---|---|
-| **Tier B (`BUNDLED`)** | `BUNDLED` | CIA World Factbook final edition (`PUBLIC_DOMAIN`, archived Jan 2026), World Bank WDI `SP.POP.TOTL` & `NY.GDP.MKTP.CD` (`CC_BY`), Natural Earth `1:110m` (`PUBLIC_DOMAIN`), UCDP v26.1 conflict dyads (`CC_BY`), US DoD / CRS public force structure baselines (`PUBLIC_DOMAIN`) | Committed in `data/bundled/` with SHA-256 verification (`tools/check-license-leaks.mjs`). Note: WDI `MS.MIL.*` series derived from IISS/SIPRI are explicitly excluded from Tier B (`D-023`). |
+| **Tier B (`BUNDLED`)** | `BUNDLED` | Intended for redistributable public-domain / `CC BY 4.0` datasets backed by pinned raw upstream snapshots (Factbook, WDI `SP.POP.TOTL` & `NY.GDP.MKTP.CD`, Natural Earth `1:110m`, UCDP, DoD/CRS). **Current state (`D-048`):** zero bundled numeric values carry `BUNDLED` today; all are downgraded to `MODEL_PRIOR` (`Low`) until pinned raw files are ingested under `tools/check-provenance-integrity.mjs`. WDI `MS.MIL.*` series remain excluded (`D-023`). | Committed in `data/bundled/` with SHA-256 verification (`tools/check-license-leaks.mjs`) and raw-snapshot provenance gating (`tools/check-provenance-integrity.mjs`). |
 | **Tier L (`LOCAL_ONLY`)** | `LOCAL_IMPORT` / `INSTITUTION_IMPORT` | Correlates of War (`COW NMC v7.0`), SIPRI Military Expenditure Database, ATOP v5.1 Alliances, IISS *The Military Balance* institutional CSV exports | Placed by the researcher in git-ignored `data/local/`. Read locally via DuckDB `read_csv_auto`. Portable replication packages record **only** the file SHA-256 digest, row count, and download instructions -- zero Tier L data rows ever enter git or exports (`GWS-2` / `SL-15`). |
-| **Tier A (`ANALYST_AUTHORED`)** | `ANALYST_AUTHORED` | Graduate seminar / thesis `ForceInventory` JSON overrides and White-Cell `RFLEX` modifiers | Portable and redistributable when every number carries an explicit `SourcedValue` citation and uncertainty band. |
+| **Tier A (`ANALYST_AUTHORED`)** | `ANALYST_AUTHORED` | Graduate seminar / thesis `ForceInventory` JSON overrides and White-Cell `RFLEX` modifiers | Portable and redistributable when the analyst supplies explicit `SourcedValue` citations and uncertainty bands (`D-048`: prior seed rows labeled `ANALYST_AUTHORED` without verifiable tables were downgraded to `MODEL_PRIOR`). |
 
 ### Multi-Source Precedence Without Silent Averaging (`D-023` / `GWS-8`)
 Different open sources define personnel and expenditure differently (for example, active-duty troops vs paramilitary gendarmerie, or NATO-definition defense outlays vs off-budget procurement). Polemos **never averages competing sources**. All competing `SourcedValue` entries remain inspectable in the UI provenance drawer, while simulation scalar resolution follows deterministic precedence:
@@ -156,3 +156,19 @@ Phases 20 and 21 (`RS-T01`..`RS-T09`, `RM-T01`..`RM-T06`, `D-043`, `D-045`) addr
 5. **Structured Exports & Headless Batch Sweep CLI (`RS-T07`, `OBS-20-13`):**
    - `GET /api/v1/runs/:run_id/export?role=...&format=csv|parquet|latex|markdown` emits role-filtered tables (`booktabs` LaTeX with full `\ _ % & # $ { } ^ ~` escaping, CSV, Markdown, and Ring 2 DuckDB Parquet) with dynamic `MODEL_PRIOR` counts.
    - `cargo run -p sim-analytics --bin polemos_sweep -- --matrix <spec.json> --out <dir>` computes real input/output SHA-256 digests, rejects Tier L inputs dynamically, and writes per-case exports, `matrix_summary.csv`, and `SHA256SUMS.txt`.
+
+## 11. Provenance, Determinism & Scope Audit Corrections (`2026-12-22`, `D-048`)
+
+Section 10 above is preserved as written for historical traceability, with the following corrections superseding any overstated claims in Sections 1 through 10:
+
+1. **All bundled numeric values are currently `MODEL_PRIOR` (`Low` confidence, `manifest_version = 2.2.0`):** Prior revisions stamped formula-derived equipment counts (`round(activeK * 0.45)`, etc.), computed `military_expenditure_usd`, synthetic constant-ratio `2021` backcasts (including `0.9800` pop / `0.9100` GDP across the 45 seed states in `60b09c1` and `0.9650` / `0.8850` for the 126 added states), synthetic `x1.01` / `x0.99` `competing_estimates` attributed to NATO/MoD/DIA, and unverified seed values as `BUNDLED` or `ANALYST_AUTHORED` (`Likely`/`High`). Under `D-048`:
+   - All `118` synthetic `competing_estimates` rows were deleted (`competing_estimates = []`).
+   - All numeric `SourcedValue` fields in `data/bundled/countries_tier_b.json` and `data/bundled/force_inventories_seed.json`, plus `deterrence_posture` citations, were downgraded to `SRC-POLEMOS-MODEL-PRIOR` (`tier = "MODEL_PRIOR"`, `confidence = "Low"`).
+   - `data/bundled/manifest.json` `sha256_hex` hashes the combined generated output file, not an upstream raw artifact.
+   - `data/bundled/ucdp_dyad_summary.json` holds curated scenario dyad hints, not a verified row-level extract of raw UCDP files.
+   - `tools/check-provenance-integrity.mjs` (`P-9` Gate 10) now blocks any non-`MODEL_PRIOR` entry or `competing_estimates` entry unless `manifest.json` pins a distinct `raw_source_sha256` backed by an existing file under `data/`.
+   - Note on `D-045`: its text cited "252 formula-derived capability fields" (there were 252 *each* across 3 fields = 756, plus 342 thresholds = 1,098 `MODEL_PRIOR` fields prior to `D-048`).
+2. **Same-platform seeded repeatability vs. cross-platform bit-identity:** `sim-core` derives `ChaCha8Rng` streams deterministically, bans `HashMap`/`HashSet`, and avoids wall-clock/UUID calls. However, `sim-geodesy` uses `std` `f64::{sin, cos, tan, atan2}` and `sim-analytics` uses `powf`/`exp` without a pinned pure-Rust `libm`, so cross-OS / `wasm32` bit-identity is **not guaranteed** (`UNVERIFIED`). In addition, `compute_world_sha256` omits `master_seed`, `pending_salvos`, `weapon_profiles`, and `total_hulls_destroyed`, and `salvo_adjudicator.rs` aliases `rng_tick` on `(tick 0, sub_idx 1)` vs `(tick 1, sub_idx 0)`.
+3. **No LLM in the loop yet:** `ConstrainedC2Agent` (`crates/sim-ai-c2/src/lib.rs`) has only two deterministic implementations (`DeterministicHtnAdapter` and `HtnDoctrinePlanner`). Tests mentioning `LLM-AGENT` pass hand-written JSON strings.
+4. **Tests vs. formal proofs & empirical validation:** Invariants, conservation, and Fog-of-War redaction are verified by Rust visibility rules, clippy lints, unit/integration tests, and `proptest` fuzzing, not by SMT/formal theorem proving. References to "publication-grade" or "research-grade" in earlier sections describe export formatting, not empirical validation; no run has been compared against a historical campaign using verified empirical data.
+5. **Honest-seminar Fog-of-War:** `?role=` in `services/cloud-gateway` is client-selected without authentication (`D-045` `A1`).

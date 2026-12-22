@@ -1,4 +1,4 @@
-//! Publication Research Export REST Endpoint (`RS-T07`): `GET /api/v1/runs/:run_id/export`.
+//! Structured Research Export REST Endpoint (`RS-T07`): `GET /api/v1/runs/:run_id/export`.
 //! Enforces `SL-13` via `redact_run_record_for_role` and `GWS-2` (zero Tier L raw bytes).
 
 use crate::{run_fow_and_compare::redact_run_record_for_role, GatewayAppState, WsSessionQuery};

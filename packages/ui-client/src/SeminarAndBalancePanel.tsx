@@ -143,11 +143,11 @@ export function SeminarAndBalancePanel(p: SeminarAndBalancePanelProps): React.JS
                   <span className="wg-tag">{plainLabel(prof.deterrence_posture.posture)}</span>
                 </div>
                 <div className="wg-controls" style={{ justifyContent: "space-between" }}>
-                  <span className="wg-muted">Select any figure to see its source, date and range.</span>
+                  <span className="wg-muted">Select any figure to see its tier, date and range.</span>
                   <div className="wg-btn-strip" style={{ marginTop: 0 }} role="group" aria-label="Filter by provenance tier">
                     {(["ALL", "PRIOR", "EMPIRICAL"] as const).map((f) => (
                       <button key={f} type="button" aria-pressed={tierFilter === f} className={tierFilter === f ? "wg-btn-xs wg-chip-on" : "wg-btn-xs"} onClick={() => setTierFilter(f)}>
-                        {f === "ALL" ? "All" : f === "PRIOR" ? "Model priors" : "Empirical"}
+                        {f === "ALL" ? "All" : f === "PRIOR" ? "Model priors" : "Non-prior"}
                       </button>
                     ))}
                   </div>
