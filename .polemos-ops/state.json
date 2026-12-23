@@ -923,6 +923,16 @@
       "verify": [
         "node -e \"const {execSync}=require('child_process');const m=JSON.parse(execSync('cargo metadata --format-version 1 --no-deps',{encoding:'utf8'}));const bad=m.packages.filter(p=>!Array.isArray(p.publish)||p.publish.length!==0);if(m.packages.length!==10||bad.length>0)process.exit(1)\""
       ]
+    },
+    {
+      "id": "CI-T05",
+      "phase": "Phase 26",
+      "title": "BP Wildcards (OD-2): Add version = \"0.1.0\" to all 8 internal workspace path dependencies in root Cargo.toml",
+      "status": "DONE",
+      "commit_sha": "PENDING_CI_T07",
+      "verify": [
+        "node -e \"const fs=require('fs');const q=String.fromCharCode(34);const sec=fs.readFileSync('Cargo.toml','utf8').split('[workspace.dependencies]')[1].split('[profile.')[0];const deps=['polemos-schemas','sim-geodesy','sim-invariants','sim-core','sim-compute-gpu','sim-ai-c2','sim-analytics','data-ingest'];for(const d of deps){const ln=sec.split(/\\r?\\n/).find(l=>l.startsWith(d+' '));if(!ln||!/path\\s*=/.test(ln)||!new RegExp('version\\\\s*=\\\\s*'+q+'0\\\\.1\\\\.0'+q).test(ln))process.exit(1)}\""
+      ]
     }
   ],
   "milestones": [
