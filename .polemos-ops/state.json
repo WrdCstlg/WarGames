@@ -933,6 +933,17 @@
       "verify": [
         "node -e \"const fs=require('fs');const q=String.fromCharCode(34);const sec=fs.readFileSync('Cargo.toml','utf8').split('[workspace.dependencies]')[1].split('[profile.')[0];const deps=['polemos-schemas','sim-geodesy','sim-invariants','sim-core','sim-compute-gpu','sim-ai-c2','sim-analytics','data-ingest'];for(const d of deps){const ln=sec.split(/\\r?\\n/).find(l=>l.startsWith(d+' '));if(!ln||!/path\\s*=/.test(ln)||!new RegExp('version\\\\s*=\\\\s*'+q+'0\\\\.1\\\\.0'+q).test(ln))process.exit(1)}\""
       ]
+    },
+    {
+      "id": "CI-T06",
+      "phase": "Phase 26",
+      "title": "BC Yanked Crates (OD-3): Update pin-project-lite 0.2.19 and serde/serde_core/serde_derive 1.0.230 in Cargo.lock + Planted Failure Proof",
+      "status": "DONE",
+      "commit_sha": "PENDING_CI_T07",
+      "verify": [
+        "node -e \"const fs=require('fs');const q=String.fromCharCode(34);const lk=fs.readFileSync('Cargo.lock','utf8');const req=[['pin-project-lite','0.2.19'],['serde','1.0.230'],['serde_core','1.0.230'],['serde_derive','1.0.230']];for(const [n,v] of req){if(!lk.includes('name = '+q+n+q+'\\nversion = '+q+v+q)&&!lk.includes('name = '+q+n+q+'\\r\\nversion = '+q+v+q))process.exit(1)}\"",
+        "node tools/check-cargo-deny.mjs"
+      ]
     }
   ],
   "milestones": [
