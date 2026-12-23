@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 rust-version.workspace = true
+publish = false
 description = "Ring 1B deterministic ECS simulation core, ChaCha8Rng seed hierarchy, and repository port traits"
 
 [lints]

@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 rust-version.workspace = true
+publish = false
 description = "Ring 2 HTN doctrine planner and grammar-constrained LLM C-BML order adapter"
 
 [lints]

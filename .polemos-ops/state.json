@@ -913,6 +913,16 @@
         "node -e \"const fs=require('fs');if(!fs.existsSync('tools/check-cargo-deny.mjs')||!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-050 / ADR-0050'))process.exit(1)\"",
         "git ls-files --error-unmatch docs/PHASE_26_EXECUTION_PROMPT.md"
       ]
+    },
+    {
+      "id": "CI-T04",
+      "phase": "Phase 26",
+      "title": "BP Licences (OD-1): Add publish = false to all 10 workspace member Cargo.toml files",
+      "status": "DONE",
+      "commit_sha": "PENDING_CI_T07",
+      "verify": [
+        "node -e \"const {execSync}=require('child_process');const m=JSON.parse(execSync('cargo metadata --format-version 1 --no-deps',{encoding:'utf8'}));const bad=m.packages.filter(p=>!Array.isArray(p.publish)||p.publish.length!==0);if(m.packages.length!==10||bad.length>0)process.exit(1)\""
+      ]
     }
   ],
   "milestones": [

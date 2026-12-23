@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 rust-version.workspace = true
+publish = false
 description = "Ring 2 ETL pipeline interfaces, triple-engine SQL schema verifiers, and provenance licensing guard"
 
 [lints]
