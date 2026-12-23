@@ -1,9 +1,9 @@
 {
   "project": "PROJECT POLEMOS",
-  "active_phase": "Phase 24: Provenance Follow-Up: Run-Derived MODEL_PRIOR Export Count, Residual Source-Claim UI Copy & Hand-Authored Dyad File Relabel (D-049, PV-T05..PV-T08)",
+  "active_phase": "Phase 26: Hosted CI Repair (cargo-deny on Linux), Pinned Local Container Gate 11 & Governance Sync (D-050, CI-T03..CI-T07)",
   "active_task": "COMPLETE (local; awaiting G-SHIP-GATE for remote push)",
-  "resumption_checkpoint": "Phase 24 (D-049) closed locally: PV-T05 6e0c932 (run-derived MODEL_PRIOR count in gateway research exports, HTTP 409 SNAPSHOT_CHANGED on a changed snapshot), PV-T06 3f5d333 (residual OSINT / cited / 16-source UI copy removed), PV-T07 4cf3a66 (hand-authored dyad hints renamed to data/bundled/flashpoint_dyads.json under SRC-POLEMOS-SCENARIO-HINTS, manifest 2.3.0, provenance gate reads the file), PV-T08 (docs, tools/check-bundled-value-identity.mjs). 117 workspace tests pass (floor 114). Local main is ahead of origin/main 0b37585 by CI-T02, Phase 23 and Phase 24; nothing is pushed. Next unit: value-level raw-receipt check in the provenance gate, then raw WDI ingestion (D-049 item 6, OBS-24-3).",
-  "updated_at": "2026-12-22T15:00:00-05:00",
+  "resumption_checkpoint": "Phase 26 (D-050) closed locally: CI-T03 6b36f80 (tools/check-cargo-deny.mjs pinned bb119f7, D-050, prompt lock), CI-T04 016411e (publish=false on 10 crates), CI-T05 d4143ae (version=0.1.0 on 8 internal deps), CI-T06 b596052 (pin-project-lite 0.2.19, serde/serde_core/serde_derive 1.0.230 + planted failure proof), CI-T07 (AGENTS.md P-9 Gate 11 / P-10 / P-12, README.md, VALIDATION_LEDGER.md, PROGRESS_LOG.md, state.json). All 11 P-9 gates exit 0 locally (117 workspace tests pass, floor 114). Local main is ahead of origin/main 997bdc6 by 5028279 and CI-T03..CI-T07; nothing is pushed (awaiting G-SHIP-GATE). Next unit: Phase 25 or value-level raw-receipt check (D-049 item 6, OBS-24-3).",
+  "updated_at": "2026-12-23T11:05:00-05:00",
   "rings": {
     "ring_0": {
       "name": "Ring 0: Wire Contracts & Geodesy",
@@ -908,7 +908,7 @@
       "phase": "Phase 26",
       "title": "BP Local Container Gate (tools/check-cargo-deny.mjs), D-050, and Phase 26 Prompt Lock",
       "status": "DONE",
-      "commit_sha": "PENDING_CI_T07",
+      "commit_sha": "6b36f80",
       "verify": [
         "node -e \"const fs=require('fs');if(!fs.existsSync('tools/check-cargo-deny.mjs')||!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-050 / ADR-0050'))process.exit(1)\"",
         "git ls-files --error-unmatch docs/PHASE_26_EXECUTION_PROMPT.md"
@@ -919,7 +919,7 @@
       "phase": "Phase 26",
       "title": "BP Licences (OD-1): Add publish = false to all 10 workspace member Cargo.toml files",
       "status": "DONE",
-      "commit_sha": "PENDING_CI_T07",
+      "commit_sha": "016411e",
       "verify": [
         "node -e \"const {execSync}=require('child_process');const m=JSON.parse(execSync('cargo metadata --format-version 1 --no-deps',{encoding:'utf8'}));const bad=m.packages.filter(p=>!Array.isArray(p.publish)||p.publish.length!==0);if(m.packages.length!==10||bad.length>0)process.exit(1)\""
       ]
@@ -929,7 +929,7 @@
       "phase": "Phase 26",
       "title": "BP Wildcards (OD-2): Add version = \"0.1.0\" to all 8 internal workspace path dependencies in root Cargo.toml",
       "status": "DONE",
-      "commit_sha": "PENDING_CI_T07",
+      "commit_sha": "d4143ae",
       "verify": [
         "node -e \"const fs=require('fs');const q=String.fromCharCode(34);const sec=fs.readFileSync('Cargo.toml','utf8').split('[workspace.dependencies]')[1].split('[profile.')[0];const deps=['polemos-schemas','sim-geodesy','sim-invariants','sim-core','sim-compute-gpu','sim-ai-c2','sim-analytics','data-ingest'];for(const d of deps){const ln=sec.split(/\\r?\\n/).find(l=>l.startsWith(d+' '));if(!ln||!/path\\s*=/.test(ln)||!new RegExp('version\\\\s*=\\\\s*'+q+'0\\\\.1\\\\.0'+q).test(ln))process.exit(1)}\""
       ]
@@ -939,10 +939,20 @@
       "phase": "Phase 26",
       "title": "BC Yanked Crates (OD-3): Update pin-project-lite 0.2.19 and serde/serde_core/serde_derive 1.0.230 in Cargo.lock + Planted Failure Proof",
       "status": "DONE",
-      "commit_sha": "PENDING_CI_T07",
+      "commit_sha": "b596052",
       "verify": [
         "node -e \"const fs=require('fs');const q=String.fromCharCode(34);const lk=fs.readFileSync('Cargo.lock','utf8');const req=[['pin-project-lite','0.2.19'],['serde','1.0.230'],['serde_core','1.0.230'],['serde_derive','1.0.230']];for(const [n,v] of req){if(!lk.includes('name = '+q+n+q+'\\nversion = '+q+v+q)&&!lk.includes('name = '+q+n+q+'\\r\\nversion = '+q+v+q))process.exit(1)}\"",
         "node tools/check-cargo-deny.mjs"
+      ]
+    },
+    {
+      "id": "CI-T07",
+      "phase": "Phase 26",
+      "title": "Governance Records, README.md Gate 11, AGENTS.md Sync, Displacement Check & Phase 26 Close (D-050)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "verify": [
+        "node -e \"const fs=require('fs');if(!fs.readFileSync('AGENTS.md','utf8').includes('check-cargo-deny.mjs')||!fs.readFileSync('AGENTS.md','utf8').includes('CI-T07')||!fs.readFileSync('README.md','utf8').includes('check-cargo-deny.mjs')||!fs.readFileSync('docs/VALIDATION_LEDGER.md','utf8').includes('CP-26-1')||!fs.readFileSync('.polemos-ops/state.json','utf8').includes('CI-T07'))process.exit(1)\""
       ]
     }
   ],
@@ -1096,6 +1106,14 @@
       "commit_sha": "HEAD",
       "ledger": "docs/VALIDATION_LEDGER.md (Phase 24 Summary)",
       "open_observation_count": 9
+    },
+    {
+      "phase": "Phase 26",
+      "title": "Hosted CI Repair (cargo-deny on Linux), Pinned Local Container Gate 11 & Governance Sync (D-050)",
+      "status": "DONE",
+      "commit_sha": "HEAD",
+      "ledger": "docs/VALIDATION_LEDGER.md (Phase 26 Summary)",
+      "open_observation_count": 5
     }
   ],
   "personas": [

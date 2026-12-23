@@ -463,3 +463,23 @@ After restarting the computer, resume immediately at **Task `P1-T06`** by runnin
 - Local `main` is ahead of `origin/main` (`0b37585`) by `CI-T02`, Phase 23 and Phase 24. Any push to Private Personal `WrdCstlg/WarGames` awaits an owner reply to a fresh 5-line `G-SHIP-GATE` pre-flight (`S-8`).
 - Not exercised from the approved draft: removing catalog-reference manifest entries (withdrawn, `D-049` item 5) and the value-level raw-receipt check (deferred to the WDI ingestion unit, `D-049` item 6, `OBS-24-3`).
 - Remaining observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11`, `OBS-18-5`, `OBS-18-7`, `OBS-24-1`..`OBS-24-4`.
+
+
+## Checkpoint: 2026-12-23T11:05:00-05:00 (Phase 26 Hosted CI Repair: `cargo-deny` on Linux, Pinned Local Container Gate 11 & Governance Sync -- `D-050`, `CI-T03`..`CI-T07`)
+
+### 1. Governance & SHA-256 Backups (`G-LOG-DECISIONS`, `R-BACKUP-FIRST`)
+- Acknowledged out-of-band commit `5028279` (`README.md` only; `CIS-1` cleared by owner approval); verified `docs/PHASE_26_EXECUTION_PROMPT.md` SHA-256 `DB0B21E798C13537795910DEBF65C1EF34CA368536DE4C556FC260AE5AA9D36A`.
+- Backed up all 7 files (`AGENTS.md`, `README.md`, `memory/DECISION_LOG.md`, `memory/PROGRESS_LOG.md`, `docs/VALIDATION_LEDGER.md`, `.polemos-ops/state.json`, `Cargo.toml`) to `C:\Users\SenanSumrein\.claude\backups\WarGames-*.2026-12-23T10-45-30.bak` with exact SHA-256 equality verified.
+- Appended owner-approved `D-050 / ADR-0050` (`OD-1`..`OD-5`) to `memory/DECISION_LOG.md`.
+
+### 2. Phase 26 Deliverables (`CI-T03`..`CI-T07`)
+- **`CI-T03` (`6b36f80`):** Added `tools/check-cargo-deny.mjs` (Gate 11, pinned `EmbarkStudios/cargo-deny-action` commit `bb119f768ea239e765aeaef5769558d4f21213aa` as `p26-cargo-deny:bb119f7` against clean `git archive` / `--dir` exports), appended `D-050`, and committed `docs/PHASE_26_EXECUTION_PROMPT.md`. Reproduces hosted baseline `H3` (`advisories FAILED, bans FAILED, licenses FAILED, sources ok`, `rejected=10, wildcard=9, yanked=4`, exit `1`).
+- **`CI-T04` (`016411e`, `OD-1`):** Added `publish = false` under `[package]` in all 10 workspace member `Cargo.toml` files; `cargo-deny` Gate 11 clears `licenses ok` (`rejected=0`, `wildcard=9, yanked=4`, exit `1`).
+- **`CI-T05` (`d4143ae`, `OD-2`):** Added `version = "0.1.0"` to all 8 internal workspace path dependencies in root `Cargo.toml:49-56`; `Cargo.lock` unchanged; `cargo-deny` Gate 11 clears `bans ok` (`wildcard=0`, `yanked=4`, exit `1`).
+- **`CI-T06` (`b596052`, `OD-3`):** Updated strictly the 4 yanked crates in `Cargo.lock` (`pin-project-lite 0.2.17 -> 0.2.19`, `serde 1.0.229 -> 1.0.230`, `serde_core 1.0.229 -> 1.0.230`, `serde_derive 1.0.229 -> 1.0.230`); Gate 11 passes locally in the CI container (`[CARGO-DENY-GATE PASS] advisories ok, bans ok, licenses ok, sources ok`, exit `0`); planted failure proof (dropping `version = "0.1.0"` from `polemos-schemas` in an exported temp dir) fails with exit `1` (`bans FAILED`, `wildcard=7`).
+- **`CI-T07`:** Synced `AGENTS.md` (`P-9` Gate 11, `P-10`, `P-12`, Section 2), `README.md` (`## The checks`), `docs/VALIDATION_LEDGER.md` (`CP-26-1`..`CP-26-6`, `OBS-26-1`..`OBS-26-5`), `.polemos-ops/state.json`, and this checkpoint. Ran `pwsh -File "C:\AI Projects\_governance\Test-InstructionDisplacement.ps1"`: 0 findings in `WarGames`, 3 pre-existing external findings (`2 CLAUDE-TOO-OLD` for `.antigravity extension` and `PATH` `claude.ps1`; `1 GEMINI-NO-IMPORT` in `C:\AI Projects\Asset Trading System\Asset Finance Management\GEMINI.md`).
+
+### 3. Open items
+- Push of `5028279` + `CI-T03`..`CI-T07` to Private Personal `WrdCstlg/WarGames` awaits explicit owner approval of the 5-line `G-SHIP-GATE` pre-flight (`S-8` / `CIS-9`); hosted runner execution is not proven until the push completes.
+- `docs/PHASE_25_EXECUTION_PROMPT.md` remains untracked and untouched (`0FAD60D62499C101B11C8690488CC865D00F441DD128DA87430C9F33BF58C6E9`).
+- Remaining observations: `OBS-17-8`, `OBS-17-10`, `OBS-17-11`, `OBS-18-5`, `OBS-18-7`, `OBS-24-1`..`OBS-24-4`, `OBS-26-1`..`OBS-26-5`.

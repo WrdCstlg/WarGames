@@ -138,15 +138,16 @@ node tools/test-staff-brief.mjs
 node tools/test-research-workflow.mjs
 node tools/check-license-leaks.mjs
 node tools/check-provenance-integrity.mjs
+node tools/check-cargo-deny.mjs
 ```
 
-In order: the first two check the TypeScript module boundaries and types. The next three are Rust formatting, lints, and a build of the inner crates for WebAssembly, which shows they do not depend on an operating system. Then the whole test suite. `check-ratchets` holds file sizes, bundle size and the test count to limits that only tighten. The three `test-` scripts exercise the interface and research-workflow logic without a browser. The last two are the licence check and the provenance check.
+In order: the first two check the TypeScript module boundaries and types. The next three are Rust formatting, lints, and a build of the inner crates for WebAssembly, which shows they do not depend on an operating system. Then the whole test suite. `check-ratchets` holds file sizes, bundle size and the test count to limits that only tighten. The three `test-` scripts exercise the interface and research-workflow logic without a browser. Next are the licence check and the provenance check. The final command (Gate 11) requires Docker running and executes `cargo-deny` inside the pinned Linux container image matching hosted CI against a clean `git archive` export.
 
 ### What the checks catch, and what they miss
 
-- **They catch:** restricted data that has slipped into git, a bundled file that no longer matches its recorded hash, banned weapon identifiers, a module importing from a ring it should not, `HashMap` or `HashSet` in the core, orders that do not fit the schema, any bundled value that claims an outside source without a pinned copy of it, and outside dataset IDs or citations on the hand-written scenario file.
+- **They catch:** restricted data that has slipped into git, a bundled file that no longer matches its recorded hash, banned weapon identifiers, a module importing from a ring it should not, `HashMap` or `HashSet` in the core, orders that do not fit the schema, any bundled value that claims an outside source without a pinned copy of it, outside dataset IDs or citations on the hand-written scenario file, and (when Docker is running for Gate 11) unapproved crate licences, wildcard path dependencies, yanked crates, and known Rust advisories matching `deny.toml`.
 - **They missed, until an audit:** everything in "Sources get checked, not taken on trust" above. The first version of the provenance check also skipped the scenario file, and gateway export footers used to guess the number of model priors as "members plus 15". Both are fixed.
-- **They still miss:** the provenance check confirms that a pinned source file exists and matches its hash. It does not yet open that file and find the number in it. Until it does, no bundled value leaves the model-prior label. Its output today: 15,986 model priors and 0 values backed by a pinned source.
+- **They still miss:** the provenance check confirms that a pinned source file exists and matches its hash. It does not yet open that file and find the number in it. Until it does, no bundled value leaves the model-prior label. Its output today: 15,986 model priors and 0 values backed by a pinned source. Also, `gitleaks` and `osv-scanner` have no local `P-9` gate and run on hosted CI only.
 
 ---
 
