@@ -902,6 +902,17 @@
       "verify": [
         "node -e \"const fs=require('fs');if(!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-049 / ADR-0049')||!fs.readFileSync('AGENTS.md','utf8').includes('PV-T08')||!fs.readFileSync('docs/VALIDATION_LEDGER.md','utf8').includes('CP-24-1'))process.exit(1)\""
       ]
+    },
+    {
+      "id": "CI-T03",
+      "phase": "Phase 26",
+      "title": "BP Local Container Gate (tools/check-cargo-deny.mjs), D-050, and Phase 26 Prompt Lock",
+      "status": "DONE",
+      "commit_sha": "PENDING_CI_T07",
+      "verify": [
+        "node -e \"const fs=require('fs');if(!fs.existsSync('tools/check-cargo-deny.mjs')||!fs.readFileSync('memory/DECISION_LOG.md','utf8').includes('D-050 / ADR-0050'))process.exit(1)\"",
+        "git ls-files --error-unmatch docs/PHASE_26_EXECUTION_PROMPT.md"
+      ]
     }
   ],
   "milestones": [
