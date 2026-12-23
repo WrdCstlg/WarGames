@@ -618,3 +618,4 @@
 {"ts":"2026-12-23T16:04:38.572Z","task_id":"CI-T07","cmd":"node tools/test-research-workflow.mjs","duration_ms":461,"exit_code":0,"dirty_file_count":7,"head_sha":"b596052"}
 {"ts":"2026-12-23T16:04:38.855Z","task_id":"CI-T07","cmd":"node tools/check-license-leaks.mjs","duration_ms":147,"exit_code":0,"dirty_file_count":7,"head_sha":"b596052"}
 {"ts":"2026-12-23T16:04:39.101Z","task_id":"CI-T07","cmd":"node tools/check-provenance-integrity.mjs","duration_ms":109,"exit_code":0,"dirty_file_count":7,"head_sha":"b596052"}
+{"ts":"2026-12-23T16:10:38.559Z","task_id":"CI-T03","cmd":"node tools/check-ratchets.mjs","duration_ms":149,"exit_code":0,"dirty_file_count":2,"head_sha":"9c27ec6"}

@@ -204,7 +204,8 @@ function main() {
       mountDir = path.resolve(parsed.dirPath);
       if (!fs.existsSync(mountDir) || !fs.statSync(mountDir).isDirectory()) {
         console.error(`[CARGO-DENY-GATE FAIL] Export directory not found: ${mountDir}`);
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
       if (
         !fs.existsSync(path.join(mountDir, "Cargo.toml")) ||
@@ -213,7 +214,8 @@ function main() {
         console.error(
           `[CARGO-DENY-GATE FAIL] Directory must contain Cargo.toml and deny.toml: ${mountDir}`
         );
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
     } else {
       mountDir = exportCommit(parsed.commitRef);
@@ -278,13 +280,14 @@ function main() {
           console.error(tail);
         }
       }
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     console.log(`[CARGO-DENY-GATE PASS] ${summaryLine}`);
   } catch (err) {
     console.error(`[CARGO-DENY-GATE FAIL] ${err instanceof Error ? err.message : String(err)}`);
-    process.exit(1);
+    process.exitCode = 1;
   } finally {
     if (shouldCleanupMount && mountDir) {
       fs.rmSync(mountDir, { recursive: true, force: true });
